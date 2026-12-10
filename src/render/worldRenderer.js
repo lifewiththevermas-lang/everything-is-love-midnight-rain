@@ -436,8 +436,180 @@ export class WorldRenderer {
         ctx.strokeStyle = '#1E1A24';
         ctx.lineWidth = 2.5;
         ctx.strokeRect(b.x + 14, topY + 72, b.w - 28, 14);
+        // Twinkling warm gold & red Christmas fairy lights draped along colonial balcony
+        this._drawFairyLightStrand(ctx, b.x + 14, topY + 74, b.x + b.w - 14, topY + 74, 6, 7, b.seed);
+      }
+
+      // Potted red Nochebuena (poinsettia) beside select colonial doorways
+      if (b.seed % 2 === 0) {
+        this._drawNochebuenaPot(ctx, doorX - 10, sidewalkY, 0.85);
       }
     }
+  }
+
+  _drawFairyLightStrand(ctx, x1, y1, x2, y2, sag = 16, bulbCount = 9, seed = 0) {
+    ctx.strokeStyle = 'rgba(255, 224, 170, 0.35)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.quadraticCurveTo((x1 + x2) * 0.5, (y1 + y2) * 0.5 + sag, x2, y2);
+    ctx.stroke();
+
+    for (let i = 1; i < bulbCount; i++) {
+      const t = i / bulbCount;
+      const bx = x1 + (x2 - x1) * t;
+      const by = y1 + (y2 - y1) * t + 4 * t * (1 - t) * sag;
+      const twinkle = 0.62 + 0.38 * Math.sin(this.time * 4.2 + seed * 1.9 + i * 1.3);
+      const isRed = (i + seed) % 3 === 0;
+      const color = isRed ? `rgba(255, 92, 102, ${twinkle})` : `rgba(255, 222, 128, ${twinkle})`;
+      const halo = isRed ? `rgba(255, 84, 96, ${0.26 * twinkle})` : `rgba(255, 208, 104, ${0.3 * twinkle})`;
+
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(bx, by + 1, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(bx, by + 1, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  _drawNochebuenaPot(ctx, x, groundY, scale = 1) {
+    ctx.save();
+    ctx.translate(x, groundY);
+    ctx.scale(scale, scale);
+
+    // Warm terracotta pot
+    ctx.fillStyle = '#A84E32';
+    ctx.beginPath();
+    ctx.moveTo(-8, -12);
+    ctx.lineTo(8, -12);
+    ctx.lineTo(6, 0);
+    ctx.lineTo(-6, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#C46240';
+    ctx.fillRect(-9.5, -14, 19, 3.5);
+
+    // Deep evergreen leaves
+    ctx.fillStyle = '#1E5A3B';
+    ctx.beginPath();
+    ctx.ellipse(-6, -16, 6, 3.2, -0.45, 0, Math.PI * 2);
+    ctx.ellipse(6, -16, 6, 3.2, 0.45, 0, Math.PI * 2);
+    ctx.ellipse(0, -19, 5, 3, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Vivid crimson Mexican Nochebuena (poinsettia) petals
+    ctx.fillStyle = '#D93848';
+    for (let p = 0; p < 5; p++) {
+      const a = (p * Math.PI * 2) / 5 - Math.PI / 2;
+      ctx.save();
+      ctx.translate(0, -21);
+      ctx.rotate(a);
+      ctx.beginPath();
+      ctx.ellipse(0, -4.5, 2.6, 5.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    // Golden center stamens
+    ctx.fillStyle = '#FFD36B';
+    ctx.beginPath();
+    ctx.arc(0, -21, 2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  _drawPineWreath(ctx, x, y, r = 13) {
+    ctx.save();
+    ctx.translate(x, y);
+
+    // Lush evergreen ring
+    ctx.strokeStyle = '#1F6340';
+    ctx.lineWidth = r * 0.48;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#2E8053';
+    ctx.lineWidth = r * 0.22;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Little holly berries & golden sparkles
+    for (let i = 0; i < 6; i++) {
+      const a = (i * Math.PI) / 3;
+      ctx.fillStyle = i % 2 === 0 ? '#E84855' : '#FFD36B';
+      ctx.beginPath();
+      ctx.arc(Math.cos(a) * r, Math.sin(a) * r, Math.max(1.8, r * 0.16), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Crimson holiday bow at bottom of wreath
+    ctx.fillStyle = '#D93848';
+    ctx.beginPath();
+    ctx.moveTo(0, r - 1);
+    ctx.lineTo(-r * 0.55, r - 4);
+    ctx.lineTo(-r * 0.45, r + 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(0, r - 1);
+    ctx.lineTo(r * 0.55, r - 4);
+    ctx.lineTo(r * 0.45, r + 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(0, r, Math.max(2.2, r * 0.2), 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  _drawEstrellaNavidena(ctx, x, y, r = 16) {
+    // Traditional Mexican 7-pointed star lantern (estrella navideña)
+    const pulse = 0.86 + Math.sin(this.time * 3.1) * 0.14;
+    const glow = ctx.createRadialGradient(x, y, 3, x, y, r * 4.2);
+    glow.addColorStop(0, `rgba(255, 224, 126, ${0.72 * pulse})`);
+    glow.addColorStop(0.5, `rgba(255, 178, 72, ${0.22 * pulse})`);
+    glow.addColorStop(1, 'rgba(255, 178, 72, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(x, y, r * 4.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(Math.sin(this.time * 1.4) * 0.06);
+
+    const points = 7;
+    ctx.fillStyle = '#FFCE5C';
+    ctx.strokeStyle = '#D94E3B';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    for (let i = 0; i < points * 2; i++) {
+      const a = (i * Math.PI) / points - Math.PI / 2;
+      const rad = i % 2 === 0 ? r : r * 0.42;
+      const px = Math.cos(a) * rad;
+      const py = Math.sin(a) * rad;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Glowing inner saffron core
+    ctx.fillStyle = '#FFF6CF';
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
   }
 
   _drawShadowAlcove(ctx, shadowDevil, scooter, policeVan) {
@@ -480,6 +652,30 @@ export class WorldRenderer {
     ctx.fillStyle = '#060812';
     ctx.beginPath();
     ctx.roundRect(archX, archY, archW, archH, [34, 34, 0, 0]);
+    ctx.fill();
+
+    // Tiny dangling red Santa cap & festive ornament inside the hiding devil's archway
+    const sway = Math.sin(this.time * 2.1) * 2.5;
+    const capX = archX + archW - 15 + sway;
+    const capY = archY + 26;
+    ctx.strokeStyle = 'rgba(255, 224, 165, 0.42)';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(archX + archW - 15, archY + 6);
+    ctx.lineTo(capX, capY - 6);
+    ctx.stroke();
+    // Little crimson Santa cap dangling gently
+    ctx.fillStyle = '#D93B4B';
+    ctx.beginPath();
+    ctx.moveTo(capX - 7, capY + 2);
+    ctx.lineTo(capX + 1, capY - 9);
+    ctx.lineTo(capX + 7, capY + 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#FFF3DF';
+    ctx.fillRect(capX - 8, capY + 1, 16, 3.2);
+    ctx.beginPath();
+    ctx.arc(capX + 1, capY - 9.5, 2.2, 0, Math.PI * 2);
     ctx.fill();
 
     // Subtle shadowed upper window grating
@@ -742,12 +938,110 @@ export class WorldRenderer {
         ctx.strokeStyle = '#F3D299';
         ctx.lineWidth = 2;
         ctx.stroke();
+
+        // Potted Nochebuenas flanking the Parroquia doors
+        this._drawNochebuenaPot(ctx, lm.x - 46, sidewalkY, 1.0);
+        this._drawNochebuenaPot(ctx, lm.x + 46, sidewalkY, 1.0);
+
+        // Glowing Courtyard Christmas Tree (left of Parroquia doors)
+        const treeX = lm.x - 118;
+        const treeBaseY = sidewalkY;
+        const treeGlow = ctx.createRadialGradient(treeX, treeBaseY - 64, 8, treeX, treeBaseY - 64, 88);
+        treeGlow.addColorStop(0, 'rgba(255, 212, 112, 0.34)');
+        treeGlow.addColorStop(0.55, 'rgba(54, 158, 98, 0.14)');
+        treeGlow.addColorStop(1, 'rgba(54, 158, 98, 0)');
+        ctx.fillStyle = treeGlow;
+        ctx.beginPath();
+        ctx.arc(treeX, treeBaseY - 64, 88, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#5D3624';
+        ctx.fillRect(treeX - 7, treeBaseY - 16, 14, 16);
+        const tiers = [
+          { y: treeBaseY - 16, w: 46, h: 40, c: '#194D33' },
+          { y: treeBaseY - 46, w: 38, h: 36, c: '#1E5E3E' },
+          { y: treeBaseY - 74, w: 28, h: 34, c: '#25704A' },
+          { y: treeBaseY - 98, w: 18, h: 28, c: '#2C8256' },
+        ];
+        tiers.forEach((t) => {
+          ctx.fillStyle = t.c;
+          ctx.beginPath();
+          ctx.moveTo(treeX - t.w, t.y);
+          ctx.lineTo(treeX, t.y - t.h);
+          ctx.lineTo(treeX + t.w, t.y);
+          ctx.closePath();
+          ctx.fill();
+        });
+        // Twinkling ornaments & fairy garland on the Parroquia Christmas Tree
+        const treeOrnaments = [
+          [-24, -24], [2, -26], [24, -22],
+          [-18, -52], [6, -54], [20, -48],
+          [-12, -78], [8, -80], [0, -102],
+        ];
+        treeOrnaments.forEach(([ox, oy], idx) => {
+          const tw = 0.65 + 0.35 * Math.sin(this.time * 4.5 + idx * 1.4);
+          ctx.fillStyle = idx % 2 === 0 ? `rgba(255, 214, 102, ${tw})` : `rgba(255, 92, 102, ${tw})`;
+          ctx.beginPath();
+          ctx.arc(treeX + ox, treeBaseY + oy, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        // Glowing golden star topper
+        this._drawEstrellaNavidena(ctx, treeX, treeBaseY - 130, 9);
+
+        // Warm Nativity Lantern Display (Nacimiento) on right side of Parroquia courtyard
+        const natX = lm.x + 118;
+        const natY = sidewalkY;
+        const natGlow = ctx.createRadialGradient(natX, natY - 28, 6, natX, natY - 28, 74);
+        natGlow.addColorStop(0, 'rgba(255, 208, 108, 0.52)');
+        natGlow.addColorStop(1, 'rgba(255, 178, 72, 0)');
+        ctx.fillStyle = natGlow;
+        ctx.beginPath();
+        ctx.arc(natX, natY - 28, 74, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Rustic wooden nativity stable silhouette
+        ctx.fillStyle = '#4B2B1E';
+        ctx.fillRect(natX - 34, natY - 46, 6, 46);
+        ctx.fillRect(natX + 28, natY - 46, 6, 46);
+        ctx.beginPath();
+        ctx.moveTo(natX - 42, natY - 42);
+        ctx.lineTo(natX, natY - 68);
+        ctx.lineTo(natX + 42, natY - 42);
+        ctx.closePath();
+        ctx.fill();
+
+        // Warm golden candlelight glow inside the stable + serene silhouetted figures
+        ctx.fillStyle = 'rgba(255, 224, 146, 0.72)';
+        ctx.beginPath();
+        ctx.roundRect(natX - 28, natY - 44, 56, 44, [16, 16, 0, 0]);
+        ctx.fill();
+        ctx.fillStyle = '#4C2A22';
+        // Mary, Joseph & manger silhouettes
+        ctx.beginPath();
+        ctx.arc(natX - 13, natY - 26, 5, 0, Math.PI * 2);
+        ctx.arc(natX + 13, natY - 29, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(natX - 18, natY - 21, 10, 21);
+        ctx.fillRect(natX + 8, natY - 24, 11, 24);
+        // Tiny golden glowing manger cradle in center
+        ctx.fillStyle = '#D9863B';
+        ctx.fillRect(natX - 6, natY - 10, 12, 8);
+        ctx.fillStyle = '#FFF6CC';
+        ctx.beginPath();
+        ctx.arc(natX, natY - 12, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        // Hanging warm star lantern above the stable peak
+        this._drawEstrellaNavidena(ctx, natX, natY - 76, 7.5);
       } else if (lm.type === 'chef') {
         // Warm striped awning + steaming open kitchen counter
         for (let i = 0; i < 8; i++) {
           ctx.fillStyle = i % 2 === 0 ? '#C94436' : '#F8E3B4';
           ctx.fillRect(left + 14 + i * 33, topY + 72, 33, 24);
         }
+        // Festive golden & red fairy lights along Chef Diana's storefront awning + Nochebuenas
+        this._drawFairyLightStrand(ctx, left + 12, topY + 95, left + lm.width - 12, topY + 95, 8, 12, 11);
+        this._drawNochebuenaPot(ctx, left + 18, sidewalkY, 1.0);
+        this._drawNochebuenaPot(ctx, left + lm.width - 18, sidewalkY, 1.0);
         // Bright golden kitchen serving window
         ctx.fillStyle = '#FFE099';
         ctx.fillRect(left + 32, topY + 100, lm.width - 64, 72);
@@ -786,6 +1080,22 @@ export class WorldRenderer {
         ctx.beginPath();
         ctx.roundRect(lm.x - 24, sidewalkY - 82, 48, 82, [22, 22, 0, 0]);
         ctx.fill();
+
+        // Cozy Navidad porch fairy lights, potted Nochebuenas & traditional 7-pointed Estrella Navideña
+        this._drawFairyLightStrand(ctx, left + 12, topY + 48, left + lm.width - 12, topY + 48, 10, 11, 3);
+        this._drawNochebuenaPot(ctx, lm.x - 36, sidewalkY, 1.05);
+        this._drawNochebuenaPot(ctx, lm.x + 36, sidewalkY, 1.05);
+
+        // Traditional 7-pointed Mexican star lantern (estrella navideña) welcoming Mr. Homemaker home!
+        const starX = lm.x - 42;
+        const starY = sidewalkY - 102;
+        ctx.strokeStyle = 'rgba(255, 224, 165, 0.55)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(starX, topY + 48);
+        ctx.lineTo(starX, starY - 14);
+        ctx.stroke();
+        this._drawEstrellaNavidena(ctx, starX, starY, isRideHome ? 15 : 12);
 
         // Suman silhouette waiting by a warm porch lantern & welcoming golden fireflies during Ride Home!
         // Warm hanging porch lantern
@@ -867,6 +1177,10 @@ export class WorldRenderer {
           ctx.lineTo(lm.x + r, topY + 118);
           ctx.stroke();
         }
+        // Twinkling holiday fairy lights draped along Alejandra's balcony railing + doorway Nochebuenas
+        this._drawFairyLightStrand(ctx, lm.x - 54, topY + 96, lm.x + 54, topY + 96, 8, 9, 7);
+        this._drawNochebuenaPot(ctx, lm.x - 36, sidewalkY, 0.95);
+        this._drawNochebuenaPot(ctx, lm.x + 36, sidewalkY, 0.95);
         // Lower door
         ctx.fillStyle = '#3A231E';
         ctx.beginPath();
@@ -884,7 +1198,7 @@ export class WorldRenderer {
         ctx.fillRect(left + 26, topY + 110, 44, 42);
         ctx.fillRect(left + lm.width - 70, topY + 110, 44, 42);
       } else {
-        // Warm Mexican house / plaza arch
+        // Warm Mexican house / plaza arch + potted Nochebuenas beside doorway
         ctx.fillStyle = '#FFE09E';
         ctx.fillRect(left + 28, topY + 55, 44, 48);
         ctx.fillRect(left + lm.width - 72, topY + 55, 44, 48);
@@ -892,6 +1206,8 @@ export class WorldRenderer {
         ctx.beginPath();
         ctx.roundRect(lm.x - 23, sidewalkY - 76, 46, 76, [20, 20, 0, 0]);
         ctx.fill();
+        this._drawNochebuenaPot(ctx, lm.x - 36, sidewalkY, 0.95);
+        this._drawFairyLightStrand(ctx, left + 14, topY + 46, left + lm.width - 14, topY + 46, 7, 9, lm.x % 13);
 
         // Isaac's lively puppy Barto wagging his tail outside Casa de Isaac & Barto (barks & leaps on Honk!)
         if (lm.id === 'isaac') {
@@ -925,12 +1241,19 @@ export class WorldRenderer {
           ctx.ellipse(bx - 3, sidewalkY - 9 - hop, 5, 4, 0, 0, Math.PI * 2);
           ctx.fill();
 
-          // Little red bandana collar
-          ctx.fillStyle = '#E04F5F';
+          // Cozy red-and-white striped holiday scarf on Puppy Barto!
+          ctx.fillStyle = '#D93848';
           ctx.beginPath();
-          ctx.moveTo(bx - 10, sidewalkY - 14 - hop);
-          ctx.lineTo(bx - 2, sidewalkY - 14 - hop);
-          ctx.lineTo(bx - 6, sidewalkY - 7 - hop);
+          ctx.roundRect(bx - 12, sidewalkY - 15 - hop, 11, 5, 2.5);
+          ctx.fill();
+          ctx.fillStyle = '#FFF4DF';
+          ctx.fillRect(bx - 9, sidewalkY - 15 - hop, 2.5, 5);
+          // Fluttering little scarf tail
+          ctx.fillStyle = '#D93848';
+          ctx.beginPath();
+          ctx.moveTo(bx - 4, sidewalkY - 11 - hop);
+          ctx.lineTo(bx + 2, sidewalkY - 5 - hop + tailWag * 0.15);
+          ctx.lineTo(bx - 2, sidewalkY - 4 - hop + tailWag * 0.15);
           ctx.closePath();
           ctx.fill();
 
@@ -996,10 +1319,15 @@ export class WorldRenderer {
   _drawPapelPicado(ctx) {
     const colors = ['#E76F51', '#F4A261', '#E9C46A', '#2A9D8F', '#D95D78'];
     for (let i = 0; i < STREETLAMP_POSITIONS.length - 1; i++) {
-      if (i % 2 === 1) continue;
       const x1 = STREETLAMP_POSITIONS[i];
       const x2 = STREETLAMP_POSITIONS[i + 1];
       if (x2 < this.cameraX - 60 || x1 > this.cameraX + this.width + 60) continue;
+
+      // Drape warm golden & red twinkling fairy lights between streetlamps across the rainy avenue
+      const lightY = 338;
+      this._drawFairyLightStrand(ctx, x1, lightY, x2, lightY, 26, 10, i);
+
+      if (i % 2 === 1) continue;
 
       const yBase = 328;
       ctx.strokeStyle = 'rgba(255, 224, 178, 0.35)';
@@ -1074,13 +1402,24 @@ export class WorldRenderer {
     ctx.roundRect(bx - boardW / 2 + 6, boardY + 6, boardW - 12, boardH - 12, 8);
     ctx.stroke();
 
-    // Warm mini spotlight bulbs along top edge of board
-    for (let i = -2; i <= 2; i++) {
-      ctx.fillStyle = '#FFF1C2';
+    // Warm twinkling holiday border bulbs framing the Aguascalientes welcome board
+    const borderBulbs = 12;
+    for (let i = 0; i < borderBulbs; i++) {
+      const bxBulb = bx - boardW / 2 + 12 + (i * (boardW - 24)) / (borderBulbs - 1);
+      const tw = 0.65 + 0.35 * Math.sin(this.time * 4.5 + i * 1.2);
+      ctx.fillStyle = i % 2 === 0 ? `rgba(255, 224, 128, ${tw})` : `rgba(255, 92, 102, ${tw})`;
       ctx.beginPath();
-      ctx.arc(bx + i * 42, boardY + 2, 3, 0, Math.PI * 2);
+      ctx.arc(bxBulb, boardY + 2, 3, 0, Math.PI * 2);
+      ctx.arc(bxBulb, boardY + boardH - 2, 2.8, 0, Math.PI * 2);
       ctx.fill();
     }
+
+    // Festive evergreen pine wreath crowned atop the Aguascalientes entrance board!
+    this._drawPineWreath(ctx, bx, boardY - 2, 13);
+
+    // Potted Nochebuenas at the base of the welcome sign pillars
+    this._drawNochebuenaPot(ctx, bx - boardW / 2 + 18, sidewalkY, 0.9);
+    this._drawNochebuenaPot(ctx, bx + boardW / 2 - 18, sidewalkY, 0.9);
 
     // Crisp gilded lettering: BIENVENIDOS A AGUASCALIENTES
     ctx.textAlign = 'center';
@@ -1191,6 +1530,9 @@ export class WorldRenderer {
     ctx.beginPath();
     ctx.arc(2, -63, 44, 0, Math.PI * 2);
     ctx.fill();
+
+    // Small festive pine wreath mounted on the front grille of Officer Victor's police van!
+    this._drawPineWreath(ctx, 54, -22, 7.5);
 
     // Wheels
     [-34, 34].forEach((wx) => {
@@ -1505,14 +1847,16 @@ export class WorldRenderer {
       ctx.fill();
     }
 
-    // Wet courtyard stained-glass reflections in front of Parroquia de Aguascalientes
+    // Wet courtyard stained-glass, Christmas tree & nativity lantern reflections in front of Parroquia de Aguascalientes
     const cx = LANDMARKS.church.x;
-    if (cx > this.cameraX - 260 && cx < this.cameraX + this.width + 260) {
+    if (cx > this.cameraX - 280 && cx < this.cameraX + this.width + 280) {
       const shimmer = 0.82 + Math.sin(this.time * 3.2) * 0.18;
       [
+        { dx: -118, color: `rgba(62, 186, 114, ${0.24 * shimmer})` }, // Christmas tree emerald & gold shimmer
         { dx: -82, color: `rgba(232, 93, 117, ${0.22 * shimmer})` },
         { dx: 0, color: `rgba(255, 205, 112, ${0.28 * shimmer})` },
         { dx: 82, color: `rgba(78, 168, 222, ${0.22 * shimmer})` },
+        { dx: 118, color: `rgba(255, 198, 92, ${0.3 * shimmer})` }, // Warm nativity lantern reflection
       ].forEach((pool) => {
         const g = ctx.createRadialGradient(cx + pool.dx, ROAD_Y + 34, 8, cx + pool.dx, ROAD_Y + 34, 72);
         g.addColorStop(0, pool.color);
@@ -1930,6 +2274,17 @@ export class WorldRenderer {
     ctx.arc(-34, -24, 3.5, 0, Math.PI * 2);
     ctx.fill();
 
+    // Subtle warm fairy light strand wrapped along Mr. Homemaker's scooter chassis
+    for (let f = 0; f < 5; f++) {
+      const fx = -28 + f * 12;
+      const fy = -22 + Math.sin(f * 1.4) * 2;
+      const tw = 0.62 + 0.38 * Math.sin(this.time * 5 + f * 1.5);
+      ctx.fillStyle = f % 2 === 0 ? `rgba(255, 224, 128, ${tw})` : `rgba(255, 96, 108, ${tw})`;
+      ctx.beginPath();
+      ctx.arc(fx, fy, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
     // Insulated Delivery Bag (bounces & wobbles on bumps, with diegetic Temp & Packaging gauges!)
     const bagY = -58 + scooter.bagBounceY * 0.16;
     const bagWobble =
@@ -1961,6 +2316,15 @@ export class WorldRenderer {
     ctx.roundRect(-16, -15, 32, 29, 6);
     ctx.fill();
     ctx.stroke();
+
+    // Subtle twinkling fairy lights strung across top rim of the insulated delivery bag
+    [-12, -4, 4, 12].forEach((bx, idx) => {
+      const tw = 0.65 + 0.35 * Math.sin(this.time * 5.2 + idx * 1.7);
+      ctx.fillStyle = idx % 2 === 0 ? `rgba(255, 228, 132, ${tw})` : `rgba(255, 102, 112, ${tw})`;
+      ctx.beginPath();
+      ctx.arc(bx, -15, 2.1, 0, Math.PI * 2);
+      ctx.fill();
+    });
 
     if (scooter.carryingFood) {
       // Two crisp integrated mini gauges drawn directly onto the insulated delivery box
@@ -2092,16 +2456,31 @@ export class WorldRenderer {
     // Friendly mustache
     ctx.fillStyle = '#3B251B';
     ctx.fillRect(6, -63, 6, 2.5);
-    // Warm cream helmet with amber stripe
+    // Warm cream helmet topped with Mr. Homemaker's cozy red Santa hat!
     ctx.fillStyle = '#F7EAD2';
     ctx.beginPath();
     ctx.arc(1, -67, 11.5, Math.PI * 0.95, Math.PI * 2.08);
     ctx.fill();
-    ctx.strokeStyle = '#D95D48';
-    ctx.lineWidth = 2.5;
+    // Cozy red Santa hat leaning slightly back with speed
+    const hatTipX = -13 - scooter.speedRatio * 5;
+    const hatTipY = -78 + Math.sin(this.time * 7) * 1.5;
+    ctx.fillStyle = '#D93644';
     ctx.beginPath();
-    ctx.arc(1, -67, 10.5, Math.PI * 1.1, Math.PI * 1.9);
-    ctx.stroke();
+    ctx.moveTo(-10, -72);
+    ctx.quadraticCurveTo(2, -88, 11, -72);
+    ctx.lineTo(1, -76);
+    ctx.quadraticCurveTo(-5, -82, hatTipX, hatTipY);
+    ctx.quadraticCurveTo(-11, -76, -10, -72);
+    ctx.closePath();
+    ctx.fill();
+    // Fluffy white Santa trim & pom-pom
+    ctx.fillStyle = '#FFF9EE';
+    ctx.beginPath();
+    ctx.roundRect(-11, -74, 23, 4.5, 2.5);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(hatTipX, hatTipY, 3.4, 0, Math.PI * 2);
+    ctx.fill();
 
     // Honk ring animation
     if (scooter.honkPulse > 0) {

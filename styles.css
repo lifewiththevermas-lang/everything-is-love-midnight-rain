@@ -1198,31 +1198,35 @@ body {
 
 .postcard-stamp {
   position: absolute;
-  top: 20px;
-  right: 22px;
-  width: 66px;
-  height: 66px;
-  padding: 0 4px;
-  border: 2px dashed #c85c48;
-  border-radius: 6px;
-  background: #fff8ea;
+  top: 18px;
+  right: 20px;
+  width: 72px;
+  height: 70px;
+  padding: 4px;
+  border: 2px dashed #c84b44;
+  border-radius: 8px;
+  background: linear-gradient(155deg, #fff9ec, #fde7d2);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  color: #c85c48;
+  gap: 1px;
+  color: #b83738;
   font-weight: 800;
   transform: rotate(5deg);
+  box-shadow: 0 3px 10px rgba(155, 58, 45, 0.18);
 }
 
 .postcard-stamp span {
-  font-size: 1.4rem;
+  font-size: 1.2rem;
   line-height: 1;
+  color: #d98c2b;
 }
 
 .postcard-stamp small {
-  font-size: 0.56rem;
+  font-size: 0.54rem;
   letter-spacing: 0.08em;
+  line-height: 1.1;
 }
 
 .postcard-eyebrow {

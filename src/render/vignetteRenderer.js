@@ -433,7 +433,7 @@ export class VignetteRenderer {
     ctx.roundRect(w * 0.52, 34, 210, h - 34, [90, 90, 0, 0]);
     ctx.fill();
 
-    // Mr. Homemaker on left handing over hot food
+    // Mr. Homemaker on left handing over hot food (wearing cozy Santa hat!)
     const mx = w * 0.34;
     ctx.fillStyle = '#F2B93B';
     ctx.beginPath();
@@ -446,6 +446,20 @@ export class VignetteRenderer {
     ctx.fillStyle = '#F7EAD2';
     ctx.beginPath();
     ctx.arc(mx, 114, 28, Math.PI, 0);
+    ctx.fill();
+    // Cozy Santa hat on Mr. Homemaker
+    ctx.fillStyle = '#D93644';
+    ctx.beginPath();
+    ctx.moveTo(mx - 24, 102);
+    ctx.quadraticCurveTo(mx - 4, 62, mx + 24, 102);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#FFF9EE';
+    ctx.beginPath();
+    ctx.roundRect(mx - 28, 96, 56, 10, 5);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(mx - 26, 86, 7, 0, Math.PI * 2);
     ctx.fill();
 
     // Smiling customer in doorway
@@ -500,12 +514,18 @@ export class VignetteRenderer {
       ctx.ellipse(bx - 6, by + 3, 12, 9, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Cute red bandana collar
-      ctx.fillStyle = '#E04F5F';
+      // Festive red-and-white striped holiday scarf on Puppy Barto!
+      ctx.fillStyle = '#D93848';
       ctx.beginPath();
-      ctx.moveTo(bx - 24, by - 10);
-      ctx.lineTo(bx - 6, by - 10);
-      ctx.lineTo(bx - 15, by + 6);
+      ctx.roundRect(bx - 25, by - 12, 22, 9, 4);
+      ctx.fill();
+      ctx.fillStyle = '#FFF4DF';
+      ctx.fillRect(bx - 18, by - 12, 5, 9);
+      ctx.fillStyle = '#D93848';
+      ctx.beginPath();
+      ctx.moveTo(bx - 9, by - 4);
+      ctx.lineTo(bx + 2, by + 10);
+      ctx.lineTo(bx - 6, by + 12);
       ctx.closePath();
       ctx.fill();
 
@@ -911,39 +931,105 @@ export class VignetteRenderer {
     ctx.fillStyle = doorGlow;
     ctx.fillRect(0, 0, w, h);
 
-    // Porch wood arch & glowing warm hanging porch lantern
+    // Porch wood arch draped with twinkling Navidad fairy lights & 7-pointed Estrella Navideña
     ctx.strokeStyle = '#6B3629';
     ctx.lineWidth = 18;
     ctx.beginPath();
     ctx.roundRect(105, 16, w - 210, h + 20, [110, 110, 0, 0]);
     ctx.stroke();
 
-    // Warm hanging porch lantern centered above Mr. Homemaker & Suman
+    // Twinkling warm golden & crimson fairy lights strung along Suman's porch arch
+    for (let i = 0; i < 15; i++) {
+      const t = i / 14;
+      const fx = 148 + t * (w - 296);
+      const fy = 26 + Math.sin(t * Math.PI) * -4 + Math.sin(i * 1.4) * 3;
+      const tw = 0.65 + 0.35 * Math.sin(this.time * 4.5 + i * 1.3);
+      const isRed = i % 3 === 0;
+      ctx.fillStyle = isRed ? `rgba(255, 92, 102, ${0.32 * tw})` : `rgba(255, 224, 128, ${0.36 * tw})`;
+      ctx.beginPath();
+      ctx.arc(fx, fy, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = isRed ? `rgba(255, 98, 108, ${tw})` : `rgba(255, 232, 146, ${tw})`;
+      ctx.beginPath();
+      ctx.arc(fx, fy, 3.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Traditional 7-pointed star lantern (estrella navideña) glowing warmly above Mr. Homemaker & Suman!
     const lanX = w * 0.5;
-    const lanY = 64;
+    const lanY = 74;
     ctx.strokeStyle = '#3B231B';
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(lanX, 16);
-    ctx.lineTo(lanX, lanY - 14);
+    ctx.lineTo(lanX, lanY - 22);
     ctx.stroke();
-    const lanGlow = ctx.createRadialGradient(lanX, lanY, 6, lanX, lanY, 125);
-    lanGlow.addColorStop(0, 'rgba(255, 232, 148, 0.85)');
-    lanGlow.addColorStop(0.5, 'rgba(255, 198, 92, 0.28)');
+    const lanGlow = ctx.createRadialGradient(lanX, lanY, 8, lanX, lanY, 138);
+    lanGlow.addColorStop(0, 'rgba(255, 232, 142, 0.88)');
+    lanGlow.addColorStop(0.5, 'rgba(255, 194, 88, 0.3)');
     lanGlow.addColorStop(1, 'rgba(255, 190, 85, 0)');
     ctx.fillStyle = lanGlow;
     ctx.beginPath();
-    ctx.arc(lanX, lanY, 125, 0, Math.PI * 2);
+    ctx.arc(lanX, lanY, 138, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#FFF3C4';
-    ctx.strokeStyle = '#6B3D24';
-    ctx.lineWidth = 2.5;
+
+    ctx.save();
+    ctx.translate(lanX, lanY);
+    ctx.rotate(Math.sin(this.time * 1.3) * 0.05);
+    ctx.fillStyle = '#FFCE5C';
+    ctx.strokeStyle = '#D94E3B';
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.roundRect(lanX - 11, lanY - 14, 22, 28, 7);
+    for (let i = 0; i < 14; i++) {
+      const a = (i * Math.PI) / 7 - Math.PI / 2;
+      const rad = i % 2 === 0 ? 25 : 10.5;
+      const px = Math.cos(a) * rad;
+      const py = Math.sin(a) * rad;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
+    ctx.fillStyle = '#FFF7D4';
+    ctx.beginPath();
+    ctx.arc(0, 0, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
 
-    // Mr. Homemaker (left) holding helmet under arm
+    // Potted red Nochebuenas (poinsettias) flanking Suman's cozy porch doorway
+    [156, w - 156].forEach((px) => {
+      ctx.fillStyle = '#A84E32';
+      ctx.beginPath();
+      ctx.moveTo(px - 18, h - 32);
+      ctx.lineTo(px + 18, h - 32);
+      ctx.lineTo(px + 13, h - 4);
+      ctx.lineTo(px - 13, h - 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#1E5A3B';
+      ctx.beginPath();
+      ctx.ellipse(px - 12, h - 40, 12, 6, -0.4, 0, Math.PI * 2);
+      ctx.ellipse(px + 12, h - 40, 12, 6, 0.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#D93848';
+      for (let p = 0; p < 5; p++) {
+        const a = (p * Math.PI * 2) / 5 - Math.PI / 2;
+        ctx.save();
+        ctx.translate(px, h - 48);
+        ctx.rotate(a);
+        ctx.beginPath();
+        ctx.ellipse(0, -9, 5, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.fillStyle = '#FFD36B';
+      ctx.beginPath();
+      ctx.arc(px, h - 48, 3.8, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Mr. Homemaker (left) wearing his cozy Santa hat
     const mx = w * 0.38;
     ctx.fillStyle = '#F2B93B';
     ctx.beginPath();
@@ -958,6 +1044,20 @@ export class VignetteRenderer {
     ctx.arc(mx, 114, 26, Math.PI, 0);
     ctx.fill();
     ctx.fillRect(mx - 4, 129, 14, 3.5);
+    // Cozy Santa hat
+    ctx.fillStyle = '#D93644';
+    ctx.beginPath();
+    ctx.moveTo(mx - 23, 104);
+    ctx.quadraticCurveTo(mx - 4, 66, mx + 22, 104);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#FFF9EE';
+    ctx.beginPath();
+    ctx.roundRect(mx - 26, 98, 52, 9, 5);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(mx - 24, 88, 6.5, 0, Math.PI * 2);
+    ctx.fill();
 
     // Suman (right) smiling warmly beneath the porch lantern, hands outstretched
     const ex = w * 0.62;
