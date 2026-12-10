@@ -260,9 +260,12 @@ export class MapRenderer {
     const h = this.minimapCanvas.height;
     ctx.clearRect(0, 0, w, h);
 
-    const padL = 24;
-    const padR = 24;
-    const roadY = 24;
+    const cssWidth = this.minimapCanvas.getBoundingClientRect().width || w;
+    const compact = cssWidth < 245;
+    const padL = compact ? 18 : 24;
+    const padR = compact ? 18 : 24;
+    const roadY = compact ? Math.round(h * 0.56) : 21;
+    const iconScale = compact ? 1.15 : 0.92;
 
     // Soft cobblestone street track
     ctx.strokeStyle = 'rgba(255, 224, 178, 0.18)';
@@ -323,11 +326,11 @@ export class MapRenderer {
 
     // Aguascalientes City Welcome Board icon
     const boardX = this._worldToX(CITY_BOARD.x, padL, padR, w);
-    this._drawCityBoardIcon(ctx, boardX, roadY - 10, 0.72);
+    this._drawCityBoardIcon(ctx, boardX, roadY - 10, compact ? 0.85 : 0.72);
 
     // Shadowy Devil's Archway icon
     const devilX = this._worldToX(SHADOW_ALCOVE.x, padL, padR, w);
-    this._drawDevilIcon(ctx, devilX, roadY - 11, 0.78, Boolean(state.shadowDevil?.discovered));
+    this._drawDevilIcon(ctx, devilX, roadY - 11, compact ? 0.92 : 0.78, Boolean(state.shadowDevil?.discovered));
 
     // Home with Suman (far west)
     const homeX = this._worldToX(LANDMARKS.home.x, padL, padR, w);
@@ -336,18 +339,18 @@ export class MapRenderer {
       ctx,
       homeX,
       roadY - 2,
-      homeActive ? 1.15 : 0.9,
+      homeActive ? iconScale * 1.2 : iconScale,
       homeActive ? '#FFE08A' : '#E8B26B',
       homeActive ? 'rgba(255, 206, 102, 0.78)' : 'rgba(255, 198, 102, 0.22)'
     );
 
     // Chef Diana's Kitchen pin
     const chefX = this._worldToX(LANDMARKS.chef.x, padL, padR, w);
-    this._drawChefPin(ctx, chefX, roadY - 1, 0.9, state.phase === 'TO_CHEF');
+    this._drawChefPin(ctx, chefX, roadY - 1, iconScale, state.phase === 'TO_CHEF');
 
     // Parroquia Colonial Church icon
     const churchX = this._worldToX(LANDMARKS.church.x, padL, padR, w);
-    this._drawChurchIcon(ctx, churchX, roadY - 3, 0.88);
+    this._drawChurchIcon(ctx, churchX, roadY - 3, iconScale);
 
     // Customer / Super Bounty doors (Isaac, Alejandra, Officer Victor, Sofía)
     ORDERS.forEach((ord, idx) => {
@@ -355,7 +358,7 @@ export class MapRenderer {
       const cx = this._worldToX(lm.x, padL, padR, w);
       const completed = idx < state.orderIndex;
       const active = state.phase === 'TO_CUSTOMER' && idx === state.orderIndex;
-      this._drawHeartPin(ctx, cx, roadY - 1, 0.92, active, Boolean(ord.superBounty), completed);
+      this._drawHeartPin(ctx, cx, roadY - 1, iconScale, active, Boolean(ord.superBounty), completed);
     });
 
     // Subtle muted dots for ambient cars & trucks along the street (never crowding Officer Victor's distinct van)
@@ -373,21 +376,21 @@ export class MapRenderer {
     // Officer Victor's live moving police van beacon
     if (state.policeVan) {
       const vanX = this._worldToX(state.policeVan.x, padL, padR, w);
-      this._drawPoliceVanIcon(ctx, vanX, roadY - 9, 0.72, state.policeVan.facing, state.policeVan.lightTime);
+      this._drawPoliceVanIcon(ctx, vanX, roadY - 9, compact ? 0.96 : 0.74, state.policeVan.facing, state.policeVan.lightTime);
     }
 
     // Mr. Homemaker's live scooter beacon
-    const riderGlow = ctx.createRadialGradient(riderX, roadY, 2, riderX, roadY, 14);
-    riderGlow.addColorStop(0, 'rgba(255, 240, 178, 0.9)');
+    const riderGlow = ctx.createRadialGradient(riderX, roadY, 2, riderX, roadY, compact ? 18 : 14);
+    riderGlow.addColorStop(0, 'rgba(255, 240, 178, 0.92)');
     riderGlow.addColorStop(1, 'rgba(255, 210, 110, 0)');
     ctx.fillStyle = riderGlow;
     ctx.beginPath();
-    ctx.arc(riderX, roadY, 14, 0, Math.PI * 2);
+    ctx.arc(riderX, roadY, compact ? 18 : 14, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.save();
     ctx.translate(riderX, roadY);
-    ctx.scale(state.scooter.facing, 1);
+    ctx.scale(state.scooter.facing * (compact ? 1.25 : 1), compact ? 1.25 : 1);
     ctx.fillStyle = '#F7C948';
     ctx.strokeStyle = '#FFFDF5';
     ctx.lineWidth = 1.8;
@@ -401,17 +404,19 @@ export class MapRenderer {
     ctx.stroke();
     ctx.restore();
 
-    // Clean landmark scale along bottom edge
-    ctx.fillStyle = 'rgba(210, 218, 238, 0.56)';
-    ctx.font = '700 9.5px Nunito, sans-serif';
-    ctx.textBaseline = 'alphabetic';
-    ctx.textAlign = 'left';
-    ctx.fillText("Suman's Home", padL - 10, h - 3);
-    ctx.textAlign = 'center';
-    ctx.fillText('Diana', chefX, h - 3);
-    ctx.fillText('Parroquia', churchX, h - 3);
-    ctx.textAlign = 'right';
-    ctx.fillText('Clinic (360m)', w - padR + 10, h - 3);
+    // Clean landmark scale along bottom edge when minimap has room
+    if (!compact) {
+      ctx.fillStyle = 'rgba(210, 218, 238, 0.56)';
+      ctx.font = '700 9.5px Nunito, sans-serif';
+      ctx.textBaseline = 'alphabetic';
+      ctx.textAlign = 'left';
+      ctx.fillText("Suman's Home", padL - 10, h - 2);
+      ctx.textAlign = 'center';
+      ctx.fillText('Diana', chefX, h - 2);
+      ctx.fillText('Parroquia', churchX, h - 2);
+      ctx.textAlign = 'right';
+      ctx.fillText('Clinic (360m)', w - padR + 10, h - 2);
+    }
   }
 
   renderTownMap(dt, state) {

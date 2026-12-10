@@ -158,8 +158,9 @@ export class WorldRenderer {
   update(dt, scooter, rainIntensity = 1.0) {
     this.time += dt;
 
-    // Smooth look-ahead camera
-    const lookAhead = scooter.facing * 120 + scooter.vx * 0.22;
+    // Smooth look-ahead camera (scaled down on narrow portrait phones so scooter & delivery bag stay comfortably in frame)
+    const maxLead = Math.min(120, this.width * 0.16);
+    const lookAhead = scooter.facing * maxLead + scooter.vx * Math.min(0.22, this.width / 3200);
     const targetCamX = Math.max(
       0,
       Math.min(WORLD_WIDTH - this.width, scooter.x - this.width * 0.5 + lookAhead)
@@ -1929,33 +1930,133 @@ export class WorldRenderer {
     ctx.arc(-34, -24, 3.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Insulated Delivery Bag (bounces with scooter.bagBounceY!)
-    const bagY = -56 + scooter.bagBounceY * 0.14;
-    ctx.fillStyle = '#C44536';
-    ctx.strokeStyle = '#F5DFB8';
-    ctx.lineWidth = 2;
+    // Insulated Delivery Bag (bounces & wobbles on bumps, with diegetic Temp & Packaging gauges!)
+    const bagY = -58 + scooter.bagBounceY * 0.16;
+    const bagWobble =
+      scooter.bagFlashTimer > 0
+        ? Math.sin(this.time * 48) * 0.14 * (scooter.bagFlashTimer / 0.5)
+        : 0;
+    const flashActive = scooter.bagFlashTimer > 0 && Math.sin(this.time * 36) > -0.15;
+
+    ctx.save();
+    ctx.translate(-33, bagY + 14);
+    ctx.rotate(bagWobble);
+
+    // Subtle flash halo on bump/splash
+    if (scooter.bagFlashTimer > 0) {
+      const fGlow = ctx.createRadialGradient(0, 0, 6, 0, 0, 32);
+      fGlow.addColorStop(0, `rgba(255, 108, 96, ${0.55 * (scooter.bagFlashTimer / 0.5)})`);
+      fGlow.addColorStop(1, 'rgba(255, 108, 96, 0)');
+      ctx.fillStyle = fGlow;
+      ctx.beginPath();
+      ctx.arc(0, 0, 32, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Delivery box shell
+    ctx.fillStyle = flashActive ? '#E85A4F' : '#C44536';
+    ctx.strokeStyle = flashActive ? '#FFF4D4' : '#F5DFB8';
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.roundRect(-45, bagY, 27, 26, 6);
+    ctx.roundRect(-16, -15, 32, 29, 6);
     ctx.fill();
     ctx.stroke();
-    // Little heart emblem on the delivery box
-    ctx.fillStyle = '#FFE3A3';
-    ctx.font = 'bold 12px Nunito, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('♥', -31.5, bagY + 17);
 
-    // Rising steam from delivery box when carrying hot food
-    if (scooter.carryingFood && scooter.foodTemp > 30) {
-      const steamAlpha = Math.min(0.75, scooter.foodTemp / 120);
-      for (let s = 0; s < 3; s++) {
-        const phase = (this.time * 1.6 + s * 0.35) % 1;
-        const stx = -34 - phase * 12 + Math.sin(this.time * 5 + s) * 3;
-        const sty = bagY - 4 - phase * 22;
-        ctx.fillStyle = `rgba(255, 246, 229, ${(1 - phase) * steamAlpha})`;
+    if (scooter.carryingFood) {
+      // Two crisp integrated mini gauges drawn directly onto the insulated delivery box
+      const tempRatio = Math.max(0, Math.min(1, scooter.foodTemp / 100));
+      const packRatio = Math.max(0, Math.min(1, scooter.packaging / 100));
+
+      // Dark recessed gauge plate on box panel
+      ctx.fillStyle = 'rgba(13, 18, 34, 0.86)';
+      ctx.beginPath();
+      ctx.roundRect(-13, -11, 26, 21, 4);
+      ctx.fill();
+
+      // Top mini-bar: Food Temp (warm orange/red)
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+      ctx.fillRect(-10.5, -7, 21, 5);
+      ctx.fillStyle = tempRatio >= 0.65 ? '#FF9A3C' : tempRatio >= 0.4 ? '#F2B94B' : '#7CA8E8';
+      ctx.fillRect(-10.5, -7, 21 * tempRatio, 5);
+
+      // Bottom mini-bar: Packaging Integrity (green/teal)
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+      ctx.fillRect(-10.5, 2, 21, 5);
+      ctx.fillStyle = packRatio >= 0.7 ? '#4CE0A8' : packRatio >= 0.45 ? '#F2C15A' : '#FF6B6B';
+      ctx.fillRect(-10.5, 2, 21 * packRatio, 5);
+    } else {
+      // Little heart emblem when box is empty
+      ctx.fillStyle = '#FFE3A3';
+      ctx.font = 'bold 13px Nunito, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('♥', 0, 4);
+    }
+    ctx.restore();
+
+    // Rising gentle steam wisps from delivery box when Food Temp is warm/high
+    if (scooter.carryingFood && scooter.foodTemp > 38) {
+      const wispCount = scooter.foodTemp >= 72 ? 4 : 2;
+      const steamAlpha = Math.min(0.82, scooter.foodTemp / 115);
+      for (let s = 0; s < wispCount; s++) {
+        const phase = (this.time * 1.55 + s * (1 / wispCount)) % 1;
+        const stx = -34 - phase * 10 + Math.sin(this.time * 5 + s * 1.7) * 4;
+        const sty = bagY - 4 - phase * 26;
+        ctx.fillStyle = `rgba(255, 248, 232, ${(1 - phase) * steamAlpha})`;
         ctx.beginPath();
-        ctx.arc(stx, sty, 3 + phase * 4, 0, Math.PI * 2);
+        ctx.arc(stx, sty, 2.8 + phase * 4.2, 0, Math.PI * 2);
         ctx.fill();
       }
+    }
+
+    // Compact, high-contrast live percentage badge (Temp% • Bag%) floating upright right above the bag!
+    if (scooter.carryingFood) {
+      const tempPct = Math.round(scooter.foodTemp);
+      const packPct = Math.round(scooter.packaging);
+      const tempRatio = Math.max(0, Math.min(1, tempPct / 100));
+      const packRatio = Math.max(0, Math.min(1, packPct / 100));
+
+      ctx.save();
+      // Clamp badge X neatly inside visible viewport so both percentages never clip on narrow phones
+      const rawWorldX = sx + scooter.facing * -33;
+      const clampedWorldX = Math.max(
+        this.cameraX + 58,
+        Math.min(this.cameraX + this.width - 58, rawWorldX)
+      );
+      const localBadgeX = (clampedWorldX - sx) * scooter.facing;
+      ctx.translate(localBadgeX, bagY - 26);
+      ctx.scale(scooter.facing, 1); // Un-mirror so text always reads crisply left-to-right!
+
+      const pillW = 104;
+      const pillH = 26;
+      ctx.fillStyle = flashActive ? 'rgba(92, 24, 24, 0.94)' : 'rgba(12, 18, 38, 0.9)';
+      ctx.strokeStyle = flashActive ? '#FF7B73' : 'rgba(255, 206, 118, 0.72)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.roundRect(-pillW / 2, -pillH / 2, pillW, pillH, 9);
+      ctx.fill();
+      ctx.stroke();
+
+      // Crisp Temp% • Bag% text
+      ctx.font = '800 10.5px Nunito, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = tempPct >= 65 ? '#FFC06E' : '#A6C8FF';
+      ctx.fillText(`🌡${tempPct}%`, -25, -3);
+      ctx.fillStyle = 'rgba(255, 232, 190, 0.5)';
+      ctx.fillText('•', 0, -3);
+      ctx.fillStyle = packPct >= 70 ? '#7EF2C1' : packPct >= 45 ? '#FFD16B' : '#FF8A80';
+      ctx.fillText(`📦${packPct}%`, 25, -3);
+
+      // Tiny twin live bars under the percentages for instant visual scan
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+      ctx.fillRect(-44, 6, 40, 3.5);
+      ctx.fillRect(4, 6, 40, 3.5);
+      ctx.fillStyle = tempPct >= 65 ? '#FF9442' : '#7CA8E8';
+      ctx.fillRect(-44, 6, 40 * tempRatio, 3.5);
+      ctx.fillStyle = packPct >= 70 ? '#4CE0A8' : packPct >= 45 ? '#F2C15A' : '#FF6B6B';
+      ctx.fillRect(4, 6, 40 * packRatio, 3.5);
+
+      ctx.restore();
     }
 
     // Mr. Homemaker (warm mustard raincoat, cozy scarf, round helmet)

@@ -45,7 +45,8 @@ class MidnightRainGame {
     // On-Screen Touch Controls Elements
     this.btnTouchToggle = document.getElementById('btn-touch-toggle');
     this.touchToggleLabel = document.getElementById('touch-toggle-label');
-    this.touchControlsLayer = document.getElementById('touch-controls-layer');
+    this.touchDrivePad = document.getElementById('touch-drive-pad');
+    this.touchActionPad = document.getElementById('touch-action-pad');
     this.btnTouchLeft = document.getElementById('btn-touch-left');
     this.btnTouchRight = document.getElementById('btn-touch-right');
     this.btnTouchHop = document.getElementById('btn-touch-hop');
@@ -105,15 +106,17 @@ class MidnightRainGame {
 
   _isMobileOrTouchViewport() {
     const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-    const hasTouch = 'ontouchstart' in window || (navigator.maxTouchPoints || 0) > 0;
-    return coarse || hasTouch || window.innerWidth <= 920;
+    return window.innerWidth <= 920 || (coarse && window.innerWidth <= 1180);
   }
 
   _setTouchControlsEnabled(enabled) {
     this.touchControlsEnabled = Boolean(enabled);
     document.body.classList.toggle('touch-controls-on', this.touchControlsEnabled);
-    if (this.touchControlsLayer) {
-      this.touchControlsLayer.classList.toggle('hidden', !this.touchControlsEnabled);
+    if (this.touchDrivePad) {
+      this.touchDrivePad.classList.toggle('hidden', !this.touchControlsEnabled);
+    }
+    if (this.touchActionPad) {
+      this.touchActionPad.classList.toggle('hidden', !this.touchControlsEnabled);
     }
     if (this.btnTouchToggle) {
       this.btnTouchToggle.classList.toggle('active', this.touchControlsEnabled);
@@ -857,6 +860,7 @@ class MidnightRainGame {
           if (this.scooter.carryingFood) {
             this.scooter.packaging = Math.max(12, this.scooter.packaging - 4);
             this.scooter.bagBounceVy = -68;
+            this.scooter.triggerBagFlash(0.5);
             this.hud.triggerBagJolt();
             this.world.spawnFloatingText(this.scooter.x, ROAD_Y - 94, 'Truck puddle spray! -4% Pack', '#9FD2FF');
           } else {

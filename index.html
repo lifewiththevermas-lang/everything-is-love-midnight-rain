@@ -82,50 +82,6 @@
         <div id="yt-iframe-host" class="yt-iframe-host"></div>
       </div>
 
-      <!-- Bottom Left: Live Delivery Bag Monitor -->
-      <div id="bag-panel" class="hud-panel bag-panel hidden">
-        <div class="bag-header">
-          <div class="bag-icon-wrap" id="bag-icon-wrap">
-            <span class="bag-emoji" aria-hidden="true">🛵</span>
-            <span class="steam-dot s1"></span>
-            <span class="steam-dot s2"></span>
-          </div>
-          <div>
-            <div class="bag-title" id="bag-dish-name">Tamales Oaxaqueños</div>
-            <div class="bag-sub" id="bag-dish-note">Keep warm &amp; steady over topes</div>
-          </div>
-        </div>
-
-        <div class="meter-row">
-          <div class="meter-label">
-            <span>🌡️ Food Temp</span>
-            <strong id="temp-value">100%</strong>
-          </div>
-          <div class="meter-track">
-            <div id="temp-bar" class="meter-fill temp-fill" style="width: 100%"></div>
-          </div>
-        </div>
-
-        <div class="meter-row">
-          <div class="meter-label">
-            <span>📦 Packaging</span>
-            <strong id="pack-value">100%</strong>
-          </div>
-          <div class="meter-track">
-            <div id="pack-bar" class="meter-fill pack-fill" style="width: 100%"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Bottom Center: Live Street Route Minimap Bar -->
-      <div id="minimap-panel" class="hud-panel minimap-panel" title="Click or press M for Aguascalientes Night Map">
-        <div class="minimap-header">
-          <span class="minimap-title">Aguascalientes Route</span>
-          <span class="minimap-route-dist" id="minimap-route-dist">Fonda de Diana · 121 m →</span>
-        </div>
-        <canvas id="minimap-canvas" width="460" height="44" aria-label="Live street route minimap"></canvas>
-      </div>
-
       <!-- Floating Action Prompt & Toast (directly tappable on touch & desktop) -->
       <button id="floating-prompt" class="floating-prompt hidden" type="button">
         <span class="keycap">E</span>
@@ -134,7 +90,7 @@
 
       <div id="toast-banner" class="toast-banner hidden"></div>
 
-      <!-- Bottom Right: Compact Desktop Controls Legend -->
+      <!-- Bottom Right: Compact Desktop Controls Legend (Hidden when Touch Controls are ON) -->
       <div class="hud-panel controls-panel">
         <div class="ctrl-item"><span class="keycap">A/D</span> or <span class="keycap">←/→</span> Ride</div>
         <div class="ctrl-item"><span class="keycap">W/↑</span> Hop Puddles</div>
@@ -142,10 +98,10 @@
         <div class="ctrl-item"><span class="keycap">E</span> Act &nbsp;<span class="keycap">M</span> Map &nbsp;<span class="keycap">H</span> Honk</div>
       </div>
 
-      <!-- On-Screen Touch Controls Overlay (Auto-shown on phones/tablets or via Controls: ON/OFF) -->
-      <div id="touch-controls-layer" class="touch-controls-layer hidden" aria-label="On-screen scooter controls">
+      <!-- Unified Flush Bottom-Edge Dock: Left Pedals | Center Live Minimap | Right Actions -->
+      <div id="bottom-dock" class="bottom-dock" aria-label="Bottom route minimap and touch controls">
         <!-- Bottom-Left Drive Pad -->
-        <div class="touch-drive-pad">
+        <div id="touch-drive-pad" class="touch-drive-pad hidden">
           <button id="btn-touch-hop" class="touch-mini-btn touch-hop-btn" type="button" aria-label="Hop over puddles and topes">
             <span>⬆</span>
             <small>Hop</small>
@@ -162,8 +118,17 @@
           </div>
         </div>
 
+        <!-- Bottom-Center: Live Street Route Minimap Bar (Always flush at bottom center) -->
+        <div id="minimap-panel" class="hud-panel minimap-panel" title="Click or press M for Aguascalientes Night Map">
+          <div class="minimap-header">
+            <span class="minimap-title">Aguascalientes Route</span>
+            <span class="minimap-route-dist" id="minimap-route-dist">Fonda de Diana · 121 m →</span>
+          </div>
+          <canvas id="minimap-canvas" width="460" height="40" aria-label="Live street route minimap"></canvas>
+        </div>
+
         <!-- Bottom-Right Action Cluster -->
-        <div class="touch-action-pad">
+        <div id="touch-action-pad" class="touch-action-pad hidden">
           <div class="touch-utility-row">
             <button id="btn-touch-honk" class="touch-mini-btn" type="button" aria-label="Honk Scooter Horn">
               <span>📯</span>

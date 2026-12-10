@@ -16,6 +16,7 @@ export class Scooter {
     this.leanAngle = 0;
     this.bagBounceY = 0;
     this.bagBounceVy = 0;
+    this.bagFlashTimer = 0;
     this.brakeJoltCooldown = 0;
     this.obstacleCooldowns = new Map();
 
@@ -55,6 +56,10 @@ export class Scooter {
     this.foodTemp = Math.max(15, this.foodTemp - this.coolRate * seconds);
   }
 
+  triggerBagFlash(duration = 0.48) {
+    this.bagFlashTimer = Math.max(this.bagFlashTimer, duration);
+  }
+
   update(dt, input, rainIntensity = 1.0) {
     const events = [];
     const maxSpeed = 345;
@@ -66,6 +71,7 @@ export class Scooter {
     this.hopCooldown = Math.max(0, this.hopCooldown - dt);
     this.brakeJoltCooldown = Math.max(0, this.brakeJoltCooldown - dt);
     this.honkPulse = Math.max(0, this.honkPulse - dt * 2.4);
+    this.bagFlashTimer = Math.max(0, this.bagFlashTimer - dt);
 
     for (const [key, val] of this.obstacleCooldowns.entries()) {
       if (val - dt <= 0) this.obstacleCooldowns.delete(key);
@@ -84,6 +90,7 @@ export class Scooter {
         const loss = 4.2 * this.fragility;
         this.packaging = Math.max(12, this.packaging - loss);
         this.bagBounceVy = -110;
+        this.triggerBagFlash(0.45);
         events.push({ type: 'jolt', x: this.x, text: 'Easy on the brake!' });
       }
 
@@ -179,6 +186,7 @@ export class Scooter {
             if (this.carryingFood) {
               this.foodTemp = Math.max(15, this.foodTemp - 4.5 * this.puddleSensitivity * obs.severity);
               this.packaging = Math.max(12, this.packaging - 3.0 * this.puddleSensitivity * this.fragility * obs.severity);
+              this.triggerBagFlash(0.5);
             }
             this.bagBounceVy = -(62 + 48 * this.puddleSensitivity);
             const splashMsg = !this.carryingFood
@@ -202,6 +210,7 @@ export class Scooter {
             this.obstacleCooldowns.set(obs.id, 1.2);
             if (this.carryingFood) {
               this.packaging = Math.max(12, this.packaging - 10.5 * this.fragility * obs.severity);
+              this.triggerBagFlash(0.58);
             }
             this.bagBounceVy = -155;
             events.push({

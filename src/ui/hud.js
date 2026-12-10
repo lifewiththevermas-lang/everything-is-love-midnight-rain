@@ -12,14 +12,6 @@ export class HudManager {
     this.pickupTimerPill = document.getElementById('pickup-timer-pill');
     this.pickupTimerVal = document.getElementById('pickup-timer-val');
 
-    this.bagPanel = document.getElementById('bag-panel');
-    this.bagDishName = document.getElementById('bag-dish-name');
-    this.bagDishNote = document.getElementById('bag-dish-note');
-    this.tempValue = document.getElementById('temp-value');
-    this.tempBar = document.getElementById('temp-bar');
-    this.packValue = document.getElementById('pack-value');
-    this.packBar = document.getElementById('pack-bar');
-
     this.floatingPrompt = document.getElementById('floating-prompt');
     this.floatingPromptText = document.getElementById('floating-prompt-text');
     this.toastBanner = document.getElementById('toast-banner');
@@ -94,41 +86,12 @@ export class HudManager {
     }
   }
 
-  updateBag(scooter, order) {
-    if (!scooter.carryingFood || !order) {
-      this.bagPanel.classList.add('hidden');
-      return;
-    }
-    this.bagPanel.classList.remove('hidden');
-    this.bagDishName.textContent = order.dish;
-    this.bagDishNote.textContent = order.trait;
-
-    const temp = Math.round(scooter.foodTemp);
-    const pack = Math.round(scooter.packaging);
-
-    this.tempValue.textContent = `${temp}%`;
-    this.tempBar.style.width = `${temp}%`;
-    this.tempBar.style.background =
-      temp >= 68
-        ? 'linear-gradient(90deg, #e76f51, #ffbe55)'
-        : temp >= 42
-          ? 'linear-gradient(90deg, #d97a45, #f2b94b)'
-          : 'linear-gradient(90deg, #6283b8, #9bb8e6)';
-
-    this.packValue.textContent = `${pack}%`;
-    this.packBar.style.width = `${pack}%`;
-    this.packBar.style.background =
-      pack >= 70
-        ? 'linear-gradient(90deg, #4db884, #87e0b2)'
-        : pack >= 45
-          ? 'linear-gradient(90deg, #d8963e, #f2c15a)'
-          : 'linear-gradient(90deg, #cf4f4f, #eb7872)';
+  updateBag() {
+    // Food Temp & Packaging gauges are rendered diegetically on Mr. Homemaker's scooter delivery bag
   }
 
   triggerBagJolt() {
-    this.bagPanel.classList.remove('jolt');
-    void this.bagPanel.offsetWidth;
-    this.bagPanel.classList.add('jolt');
+    // Visual wobble & flash happen directly on the scooter's delivery bag
   }
 
   setPrompt(text, interaction = null) {
