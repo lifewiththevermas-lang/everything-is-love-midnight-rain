@@ -1,0 +1,768 @@
+import { LANDMARKS, ORDERS, ROAD_Y, SHADOW_ALCOVE, STREET_ENCOUNTERS } from './data/shiftData.js';
+import { AudioEngine } from './engine/audio.js';
+import { InputManager } from './engine/input.js';
+import { PoliceVan } from './engine/policeVan.js';
+import { Scooter } from './engine/scooter.js';
+import { MapRenderer } from './render/mapRenderer.js';
+import { WorldRenderer } from './render/worldRenderer.js';
+import { HudManager } from './ui/hud.js';
+import { VignetteController } from './ui/vignetteController.js';
+
+const BAIRAN_YOUTUBE_ID = 'oafxkMv4xnc';
+
+class MidnightRainGame {
+  constructor() {
+    this.canvas = document.getElementById('world-canvas');
+    this.audio = new AudioEngine();
+    this.input = new InputManager();
+    this.scooter = new Scooter();
+    this.policeVan = new PoliceVan();
+    this.world = new WorldRenderer(this.canvas);
+    this.hud = new HudManager();
+    this.vignette = new VignetteController(this.audio);
+    this.mapRenderer = new MapRenderer(
+      document.getElementById('minimap-canvas'),
+      document.getElementById('town-map-canvas')
+    );
+
+    // Overlays & Buttons
+    this.titleOverlay = document.getElementById('title-overlay');
+    this.orderSlipOverlay = document.getElementById('order-slip-overlay');
+    this.townMapOverlay = document.getElementById('town-map-overlay');
+    this.finaleOverlay = document.getElementById('finale-overlay');
+
+    this.btnStart = document.getElementById('btn-start-game');
+    this.btnAcceptOrder = document.getElementById('btn-accept-order');
+    this.btnPlayAgain = document.getElementById('btn-play-again');
+    this.btnAudio = document.getElementById('btn-audio');
+    this.btnMap = document.getElementById('btn-map');
+    this.btnCloseMap = document.getElementById('btn-close-map');
+    this.minimapPanel = document.getElementById('minimap-panel');
+
+    // Custom Audio File Picker & Mini YouTube Widget
+    this.customSongInput = document.getElementById('custom-song-input');
+    this.customSongStatus = document.getElementById('custom-song-status');
+    this.customSongName = document.getElementById('custom-song-name');
+    this.btnClearSong = document.getElementById('btn-clear-song');
+
+    this.btnYtMusic = document.getElementById('btn-yt-music');
+    this.ytBtnLabel = document.getElementById('yt-btn-label');
+    this.ytPopover = document.getElementById('yt-player-popover');
+    this.ytIframeHost = document.getElementById('yt-iframe-host');
+    this.btnYtStop = document.getElementById('btn-yt-stop');
+    this.ytOpen = false;
+    this.ytLoaded = false;
+
+    // Game State
+    this.mode = 'TITLE'; // TITLE | ORDER_SLIP | RIDING | VIGNETTE | MAP | FINALE
+    this.modeBeforeMap = 'RIDING';
+    this.phase = 'TO_CHEF'; // TO_CHEF | TO_CUSTOMER | RIDE_HOME
+    this.orderIndex = 0;
+    this.pickupTimer = 0;
+    this.hearts = 0;
+    this.helpedEncounters = new Set();
+    this.careScores = [];
+    this.bountiesCompleted = 0;
+    this.guitarPassbyCooldown = 0;
+    this.churchBellCooldown = 0;
+    this.bartoJumpTimer = 0;
+    this.devilTemptedOrder = false;
+    this.shadowDevil = {
+      peek: 0,
+      duck: 0,
+      holdTimer: 0,
+      duckTimer: 0,
+      whisperTimer: 0,
+      discovered: false,
+      cooldown: 0,
+    };
+    this.activeInteraction = null;
+    this.lastTime = performance.now();
+
+    this._bindEvents();
+    this._loop(this.lastTime);
+  }
+
+  _bindEvents() {
+    this.btnStart.addEventListener('click', () => this.startShift());
+    this.btnAcceptOrder.addEventListener('click', () => this.acceptCurrentOrder());
+    this.btnPlayAgain.addEventListener('click', () => this.startShift());
+    this.btnAudio.addEventListener('click', () => {
+      this.audio.init();
+      const muted = this.audio.toggleMute();
+      this.hud.setAudioMuted(muted);
+    });
+    this.btnMap.addEventListener('click', () => this.toggleTownMap());
+    this.minimapPanel.addEventListener('click', () => this.toggleTownMap());
+    this.btnCloseMap.addEventListener('click', () => this.closeTownMap());
+    this.townMapOverlay.addEventListener('click', (e) => {
+      if (e.target === this.townMapOverlay) {
+        this.closeTownMap();
+      }
+    });
+
+    // Local MP3 / M4A Custom Song File Picker (Bairan / Banjaare support)
+    this.customSongInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const loadedName = this.audio.loadCustomTrack(file);
+      if (loadedName) {
+        this.customSongName.textContent = `♪ Loaded: ${loadedName}`;
+        this.customSongStatus.classList.remove('hidden');
+        this.audio.init();
+        this.audio.startCustomTrackPlayback();
+      }
+    });
+
+    this.btnClearSong.addEventListener('click', () => {
+      this.audio.clearCustomTrack();
+      this.customSongInput.value = '';
+      this.customSongStatus.classList.add('hidden');
+    });
+
+    // Mini YouTube Audio Widget Toggle (Bairan - Animated Love Story | Banjaare)
+    this.btnYtMusic.addEventListener('click', () => this.toggleYoutubeWidget());
+    this.btnYtStop.addEventListener('click', () => this.stopYoutubeWidget());
+  }
+
+  toggleYoutubeWidget() {
+    this.audio.init();
+    if (!this.ytLoaded) {
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube.com/embed/${BAIRAN_YOUTUBE_ID}?autoplay=1&loop=1&playlist=${BAIRAN_YOUTUBE_ID}&rel=0&modestbranding=1`;
+      iframe.title = 'Bairan - Animated Love Story | Banjaare';
+      iframe.allow = 'autoplay; encrypted-media';
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      this.ytIframeHost.innerHTML = '';
+      this.ytIframeHost.appendChild(iframe);
+      this.ytLoaded = true;
+      this.ytOpen = true;
+      this.ytPopover.classList.remove('hidden');
+      this.btnYtMusic.classList.add('playing');
+      this.ytBtnLabel.textContent = 'Bairan · Live';
+      this.audio.setYoutubeActive(true);
+    } else {
+      this.ytOpen = !this.ytOpen;
+      this.ytPopover.classList.toggle('hidden', !this.ytOpen);
+    }
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+  }
+
+  stopYoutubeWidget() {
+    this.ytLoaded = false;
+    this.ytOpen = false;
+    this.ytIframeHost.innerHTML = '';
+    this.ytPopover.classList.add('hidden');
+    this.btnYtMusic.classList.remove('playing');
+    this.ytBtnLabel.textContent = 'Bairan · YT';
+    this.audio.setYoutubeActive(false);
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+  }
+
+  toggleTownMap() {
+    if (this.mode === 'MAP') {
+      this.closeTownMap();
+    } else if (this.mode === 'RIDING') {
+      this.modeBeforeMap = this.mode;
+      this.mode = 'MAP';
+      this.scooter.vx = 0;
+      this.townMapOverlay.classList.remove('hidden');
+      this.audio.setRainIntensity(this.currentRainIntensity, true);
+      this.input.clearPressed();
+    }
+  }
+
+  closeTownMap() {
+    if (this.mode !== 'MAP') return;
+    this.townMapOverlay.classList.add('hidden');
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+    this.mode = this.modeBeforeMap || 'RIDING';
+    this.audio.setRainIntensity(this.currentRainIntensity, false);
+    this.input.clearPressed();
+  }
+
+  startShift() {
+    this.audio.init();
+    this.audio.playOrderBell();
+    this.audio.setMusicMix('riding');
+    this.audio.startCustomTrackPlayback();
+
+    this.scooter.reset();
+    this.policeVan.reset();
+    this.orderIndex = 0;
+    this.hearts = 0;
+    this.helpedEncounters.clear();
+    this.careScores = [];
+    this.bountiesCompleted = 0;
+    this.churchBellCooldown = 0;
+    this.bartoJumpTimer = 0;
+    this.devilTemptedOrder = false;
+    this.shadowDevil = {
+      peek: 0,
+      duck: 0,
+      holdTimer: 0,
+      duckTimer: 0,
+      whisperTimer: 0,
+      discovered: false,
+      cooldown: 0,
+    };
+    this.phase = 'TO_CHEF';
+    this.activeInteraction = null;
+
+    this.titleOverlay.classList.add('hidden');
+    this.townMapOverlay.classList.add('hidden');
+    this.finaleOverlay.classList.add('hidden');
+    this.hud.setVisible(true);
+    this.hud.setHearts(0, false);
+    this.hud.updateBag(this.scooter, null);
+
+    this._presentOrderSlip();
+  }
+
+  get currentOrder() {
+    return ORDERS[this.orderIndex] || null;
+  }
+
+  get currentRainIntensity() {
+    if (this.phase === 'RIDE_HOME') {
+      // Calm the rain smoothly into hushed silver mist as Mr. Homemaker approaches Suman's warm porch lantern!
+      const distHome = Math.abs(this.scooter.x - LANDMARKS.home.x);
+      return 0.18 + Math.min(0.42, (distHome / 4200) * 0.42);
+    }
+    return this.currentOrder ? this.currentOrder.rainIntensity : 0.72;
+  }
+
+  get targetLandmarkId() {
+    if (this.phase === 'RIDE_HOME') return 'home';
+    if (this.phase === 'TO_CHEF') return 'chef';
+    return this.currentOrder ? this.currentOrder.landmarkId : 'home';
+  }
+
+  _presentOrderSlip() {
+    const order = this.currentOrder;
+    if (!order) {
+      this._beginRideHome();
+      return;
+    }
+
+    this.mode = 'ORDER_SLIP';
+    this.phase = 'TO_CHEF';
+    this.devilTemptedOrder = false;
+    this.audio.setMusicMix('ducked');
+    this.audio.setRainIntensity(order.rainIntensity, true);
+    this.audio.playOrderBell();
+
+    const dest = LANDMARKS[order.landmarkId];
+    document.getElementById('slip-order-num').textContent = `NEW ORDER • #${order.number} OF ${ORDERS.length}`;
+    document.getElementById('slip-dish-name').textContent = order.dish;
+    document.getElementById('slip-customer-line').textContent = `For ${order.customerName} — ${dest.name}`;
+    document.getElementById('slip-note').textContent = order.note;
+    document.getElementById('slip-pickup-time').textContent = `${order.pickupSeconds}s`;
+    document.getElementById('slip-trait').textContent = order.trait;
+    document.getElementById('slip-reward').textContent = `♥ ${order.baseHearts}+ Hearts`;
+
+    const bountyTag = document.getElementById('slip-bounty-tag');
+    if (order.superBounty) {
+      bountyTag.textContent =
+        order.superBounty.type === 'serenade'
+          ? '🎸 Special Super Bounty: Balcony Serenade with Alejandra'
+          : '🕯️ Special Super Bounty: Dinner Company with Officer Victor';
+      bountyTag.classList.remove('hidden');
+    } else {
+      bountyTag.classList.add('hidden');
+    }
+
+    this.hud.setShiftMeta(`Order ${order.number} / ${ORDERS.length}`, order.clockTime);
+    this.hud.updateSignpost({
+      objective: `Incoming Order #${order.number}: ${order.dish}`,
+      deltaX: LANDMARKS.chef.x - this.scooter.x,
+      targetName: LANDMARKS.chef.name,
+      pickupTimer: null,
+    });
+    this.orderSlipOverlay.classList.remove('hidden');
+    this.input.clearPressed();
+  }
+
+  acceptCurrentOrder() {
+    if (this.mode !== 'ORDER_SLIP') return;
+    const order = this.currentOrder;
+    this.orderSlipOverlay.classList.add('hidden');
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+    this.mode = 'RIDING';
+    this.phase = 'TO_CHEF';
+    this.pickupTimer = order.pickupSeconds;
+    this.audio.setMusicMix('riding');
+    this.audio.setRainIntensity(order.rainIntensity, false);
+    this.hud.showToast(`Ride to Fonda de Diana for ${order.dish}!`, 2.8);
+    this.input.clearPressed();
+  }
+
+  _beginRideHome() {
+    this.phase = 'RIDE_HOME';
+    this.mode = 'RIDING';
+    this.audio.setMusicMix('homecoming');
+    this.audio.setRainIntensity(this.currentRainIntensity, false);
+    this.audio.playHomecomingChord();
+    this.hud.setShiftMeta('Shift Complete', '12:14 AM');
+    this.hud.updateBag(this.scooter, null);
+    this.hud.showToast('The rain calms... Ride west home to Suman\'s porch lantern ♥', 4.2);
+  }
+
+  _addHearts(amount, worldX = this.scooter.x) {
+    if (amount <= 0) return;
+    this.hearts += amount;
+    this.hud.setHearts(this.hearts, true);
+    this.world.spawnHearts(worldX, ROAD_Y - 72, Math.min(10, amount + 2));
+    this.world.spawnFloatingText(worldX, ROAD_Y - 102, `♥ +${amount}`, '#FF8A98');
+  }
+
+  _detectNearbyInteraction() {
+    const x = this.scooter.x;
+
+    // 1. Primary objective interaction takes priority if within door range
+    const targetLm = LANDMARKS[this.targetLandmarkId];
+    if (targetLm && Math.abs(x - targetLm.x) < 92) {
+      if (this.phase === 'TO_CHEF') {
+        return { type: 'chef', prompt: `Pick up ${this.currentOrder.dish} from Chef Diana` };
+      }
+      if (this.phase === 'TO_CUSTOMER') {
+        return {
+          type: 'deliver',
+          prompt: `Deliver ${this.currentOrder.dish} to ${this.currentOrder.customerName}`,
+        };
+      }
+      if (this.phase === 'RIDE_HOME') {
+        return { type: 'home', prompt: 'Step under the porch lantern & give Hearts to Suman ♥' };
+      }
+    }
+
+    // 2. Officer Victor's Roaming Police Van check-in when pulled up alongside
+    if (Math.abs(x - this.policeVan.x) < 120) {
+      return {
+        type: 'police_van',
+        prompt: this.policeVan.coffeeCheckedIn
+          ? 'Wave & greet Officer Victor ☕'
+          : 'Night-watch coffee check-in with Officer Victor (+4 ♥)',
+      };
+    }
+
+    // 3. Nearby unhelped Street Kindness encounter
+    for (const enc of STREET_ENCOUNTERS) {
+      if (!this.helpedEncounters.has(enc.id) && Math.abs(x - enc.x) < 78) {
+        return { type: 'encounter', encounter: enc, prompt: enc.prompt };
+      }
+    }
+
+    return null;
+  }
+
+  _openVictorCoffeeCheckIn() {
+    this.scooter.vx = 0;
+    this.policeVan.triggerGreeting();
+    this.mode = 'VIGNETTE';
+    this.hud.setPrompt(null);
+    this.audio.setMusicMix('ducked');
+    this.audio.setRainIntensity(this.currentRainIntensity, true);
+
+    this.vignette.showPoliceCoffeeCheckIn((bonusHearts) => {
+      if (bonusHearts > 0) {
+        this.policeVan.coffeeCheckedIn = true;
+        this._addHearts(bonusHearts, this.policeVan.x);
+        this.hud.showToast(`Night-watch coffee with Officer Victor! +${bonusHearts} Hearts ♥`, 3.0);
+      }
+      this.mode = 'RIDING';
+      this.audio.setMusicMix(this.phase === 'RIDE_HOME' ? 'homecoming' : 'riding');
+      this.audio.setRainIntensity(this.currentRainIntensity, false);
+    });
+  }
+
+  _triggerInteraction(interaction) {
+    if (!interaction) return;
+
+    if (interaction.type === 'police_van') {
+      if (!this.policeVan.coffeeCheckedIn) {
+        this._openVictorCoffeeCheckIn();
+      } else {
+        this.audio.playPatrolChirp();
+        this.policeVan.triggerGreeting();
+        this.world.spawnFloatingText(this.policeVan.x, ROAD_Y - 96, '☕ Stay safe, amigo!', '#BEE6FF');
+      }
+      return;
+    }
+
+    this.scooter.vx = 0;
+    this.mode = 'VIGNETTE';
+    this.hud.setPrompt(null);
+    this.audio.setMusicMix(interaction.type === 'home' ? 'homecoming' : 'ducked');
+    this.audio.setRainIntensity(this.currentRainIntensity, true);
+
+    if (interaction.type === 'chef') {
+      const order = this.currentOrder;
+      const onTime = this.pickupTimer > 0;
+      this.vignette.showChefPickup(order, onTime, ({ startTemp, onTimeBonus }) => {
+        if (onTimeBonus > 0) this._addHearts(onTimeBonus, LANDMARKS.chef.x);
+        this.scooter.loadFood({
+          temp: startTemp,
+          coolRate: order.coolRate,
+          fragility: order.fragility,
+          dishType: order.dishType || 'wrapped',
+          puddleSensitivity: order.puddleSensitivity || 1.0,
+        });
+        this.phase = 'TO_CUSTOMER';
+        this.mode = 'RIDING';
+        this.audio.setMusicMix('riding');
+        this.audio.setRainIntensity(order.rainIntensity, false);
+        const liquidTip =
+          order.dishType === 'liquid'
+            ? 'Hot liquid inside—watch puddles & topes closely!'
+            : `Watch puddles & topes on the way to ${order.customerName}.`;
+        this.hud.showToast(`Hot ${order.dish} loaded! ${liquidTip}`, 3.2);
+      });
+    } else if (interaction.type === 'encounter') {
+      const enc = interaction.encounter;
+      this.vignette.showStreetEncounter(enc, this.scooter.carryingFood, (helped) => {
+        if (helped) {
+          this.helpedEncounters.add(enc.id);
+          this.scooter.applyStreetPauseCooling(2.6);
+          this._addHearts(enc.hearts, enc.x);
+          this.hud.showToast(`Helped ${enc.name}! +${enc.hearts} Hearts ♥`, 2.8);
+        }
+        this.mode = 'RIDING';
+        this.audio.setMusicMix(this.phase === 'RIDE_HOME' ? 'homecoming' : 'riding');
+        this.audio.setRainIntensity(this.currentRainIntensity, false);
+      });
+    } else if (interaction.type === 'deliver') {
+      const order = this.currentOrder;
+      const metrics = {
+        ...this.scooter.unloadFood(),
+        resistedTemptation: this.devilTemptedOrder,
+      };
+      this.devilTemptedOrder = false;
+      this.hud.updateBag(this.scooter, null);
+
+      this.vignette.showDelivery(order, metrics, ({ earnedHearts, avgCare, bountyHearts, bountyDone }) => {
+        this.careScores.push(avgCare);
+        this._addHearts(earnedHearts + bountyHearts, LANDMARKS[order.landmarkId].x);
+        if (bountyDone) this.bountiesCompleted += 1;
+
+        this.orderIndex += 1;
+        if (this.orderIndex < ORDERS.length) {
+          this._presentOrderSlip();
+        } else {
+          this._beginRideHome();
+        }
+      });
+    } else if (interaction.type === 'home') {
+      this.vignette.showHomecoming(this.hearts, () => {
+        this._showFinalePostcard();
+      });
+    }
+  }
+
+  _showFinalePostcard() {
+    this.mode = 'FINALE';
+    this.audio.setMusicMix('homecoming');
+    this.hud.setVisible(false);
+
+    const avgCare =
+      this.careScores.length > 0
+        ? Math.round(this.careScores.reduce((a, b) => a + b, 0) / this.careScores.length)
+        : 100;
+
+    document.getElementById('finale-hearts-num').textContent = String(this.hearts);
+    document.getElementById('finale-orders').textContent = `${ORDERS.length} / ${ORDERS.length}`;
+    document.getElementById('finale-care').textContent = `${avgCare}%`;
+    document.getElementById('finale-kindness').textContent = `${this.helpedEncounters.size} / ${STREET_ENCOUNTERS.length}`;
+    document.getElementById('finale-bounties').textContent = `${this.bountiesCompleted} / 2`;
+
+    const quoteEl = document.getElementById('finale-quote');
+    if (this.helpedEncounters.size === STREET_ENCOUNTERS.length && this.bountiesCompleted === 2) {
+      quoteEl.textContent =
+        '"Not a single soul in Aguascalientes felt alone in the rain tonight, Suman whispered under the fireflies. You are the warmest heart under every streetlamp, mi amor."';
+    } else if (this.bountiesCompleted >= 1) {
+      quoteEl.textContent =
+        '"Warm food from Diana, Alejandra\'s song, dinner with Officer Victor, and golden fireflies on our porch—thank you for bringing all of this love home to Suman."';
+    } else {
+      quoteEl.textContent =
+        '"The midnight rain in Aguascalientes turned into golden fireflies the moment you rode home to Suman with a pocket full of Hearts."';
+    }
+
+    this.finaleOverlay.classList.remove('hidden');
+  }
+
+  _getMapState() {
+    return {
+      scooter: this.scooter,
+      policeVan: this.policeVan,
+      shadowDevil: this.shadowDevil,
+      phase: this.phase,
+      orderIndex: this.orderIndex,
+      targetLandmarkId: this.targetLandmarkId,
+      helpedEncounters: this.helpedEncounters,
+    };
+  }
+
+  _triggerShadowDevilPeek() {
+    this.shadowDevil.holdTimer = 4.2;
+    this.shadowDevil.cooldown = 7.0;
+    if (!this.shadowDevil.discovered) {
+      this.shadowDevil.discovered = true;
+      this.audio.playShadowWhisper();
+      this._addHearts(2, SHADOW_ALCOVE.x);
+      this.hud.showToast(`✨ Easter Egg: "${SHADOW_ALCOVE.easterEggTitle}" (+2 ♥)`, 4.0);
+      this.world.spawnFloatingText(
+        SHADOW_ALCOVE.x,
+        ROAD_Y - 145,
+        `✨ ${SHADOW_ALCOVE.easterEggTitle}`,
+        '#E2C2FF'
+      );
+    } else {
+      this.audio.playShadowWhisper();
+    }
+  }
+
+  _update(dt) {
+    if (this.input.consumeMute()) {
+      this.audio.init();
+      const muted = this.audio.toggleMute();
+      this.hud.setAudioMuted(muted);
+    }
+
+    this.bartoJumpTimer = Math.max(0, this.bartoJumpTimer - dt);
+
+    if (this.mode === 'TITLE') {
+      if (this.input.consumeInteract()) {
+        this.startShift();
+      }
+      this.policeVan.update(dt, this.scooter.x);
+      this.world.update(dt, this.scooter, 0.72);
+      this.audio.update(dt, 0, false, false);
+      return;
+    }
+
+    if (this.mode === 'MAP') {
+      if (this.input.consumeMap() || this.input.consumeEscape()) {
+        this.closeTownMap();
+      }
+      this.policeVan.update(dt, this.scooter.x);
+      this.world.update(dt, this.scooter, this.currentRainIntensity);
+      this.audio.update(dt, 0, false, this.phase === 'RIDE_HOME');
+      const mapState = this._getMapState();
+      this.mapRenderer.renderMinimap(dt, mapState);
+      this.mapRenderer.renderTownMap(dt, mapState);
+      return;
+    }
+
+    if (this.mode === 'ORDER_SLIP') {
+      if (this.input.consumeInteract()) {
+        this.acceptCurrentOrder();
+      }
+      this.policeVan.update(dt, this.scooter.x);
+      this.world.update(dt, this.scooter, this.currentRainIntensity);
+      this.audio.update(dt, 0, false, false);
+      this.mapRenderer.renderMinimap(dt, this._getMapState());
+      return;
+    }
+
+    if (this.mode === 'VIGNETTE') {
+      this.vignette.update(dt, this.input);
+      this.world.update(dt, this.scooter, this.currentRainIntensity);
+      this.audio.update(dt, 0, false, this.phase === 'RIDE_HOME');
+      this.mapRenderer.renderMinimap(dt, this._getMapState());
+      return;
+    }
+
+    if (this.mode === 'FINALE') {
+      this.policeVan.update(dt, this.scooter.x);
+      this.world.update(dt, this.scooter, 0.22);
+      this.audio.update(dt, 0, false, true);
+      return;
+    }
+
+    // RIDING state
+    if (this.input.consumeMap()) {
+      this.toggleTownMap();
+      return;
+    }
+
+    const rain = this.currentRainIntensity;
+    if (this.phase === 'RIDE_HOME') {
+      this.audio.setRainIntensity(rain, false);
+    }
+    if (this.phase === 'TO_CHEF' && this.pickupTimer > 0) {
+      this.pickupTimer = Math.max(0, this.pickupTimer - dt);
+    }
+
+    this.policeVan.update(dt, this.scooter.x);
+    const events = this.scooter.update(dt, this.input, rain);
+    for (const ev of events) {
+      if (ev.type === 'hop') {
+        this.audio.playHop();
+      } else if (ev.type === 'honk') {
+        this.audio.playHorn();
+        this.world.spawnFloatingText(ev.x, ROAD_Y - 88, 'Beep beep! 🛵', '#FFE3A4');
+
+        // 1. Honking near Puppy Barto makes him bark and jump happily!
+        if (Math.abs(this.scooter.x - LANDMARKS.isaac.x) < 340) {
+          this.bartoJumpTimer = 1.7;
+          this.audio.playPuppyBark();
+        }
+
+        // 2. Honking near the Shadowy Alcove startles the little devil so he ducks behind his stone archway!
+        if (Math.abs(this.scooter.x - SHADOW_ALCOVE.x) < 320) {
+          this.shadowDevil.duckTimer = 2.4;
+          this.shadowDevil.holdTimer = 0;
+          this.shadowDevil.whisperTimer = 0;
+          this.audio.playShadowWhisper();
+        }
+
+        // 3. Honking near Officer Victor's roaming van makes him flash his headlights & greet you!
+        if (Math.abs(this.scooter.x - this.policeVan.x) < 340) {
+          this.audio.playPatrolChirp();
+          this.policeVan.triggerGreeting();
+          if (!this.policeVan.coffeeCheckedIn) {
+            this._openVictorCoffeeCheckIn();
+            return;
+          }
+          this.world.spawnFloatingText(this.policeVan.x, ROAD_Y - 96, '☕ *flashes headlights* Stay safe!', '#BEE6FF');
+        }
+      } else if (ev.type === 'splash') {
+        this.audio.playSplash();
+        this.world.spawnSplash(ev.x, 16);
+        this.hud.triggerBagJolt();
+        this.world.spawnFloatingText(ev.x, ROAD_Y - 92, ev.text, '#9FD2FF');
+      } else if (ev.type === 'bump') {
+        this.audio.playBump();
+        this.world.triggerShake(7, 0.24);
+        this.hud.triggerBagJolt();
+        this.world.spawnFloatingText(ev.x, ROAD_Y - 92, ev.text, '#FF9B8F');
+      } else if (ev.type === 'jolt') {
+        this.audio.playBump();
+        this.hud.triggerBagJolt();
+        this.world.spawnFloatingText(ev.x, ROAD_Y - 92, ev.text, '#FFD08A');
+      } else if (ev.type === 'clean_hop') {
+        this.world.spawnFloatingText(ev.x, ROAD_Y - 96, ev.text, '#8EF0B8');
+      }
+    }
+
+    // Update Hiding Devil in the Shadowy Alcove (ducking on honk, temptation whisper while carrying food, and easter egg peek!)
+    this.shadowDevil.cooldown = Math.max(0, this.shadowDevil.cooldown - dt);
+    this.shadowDevil.holdTimer = Math.max(0, this.shadowDevil.holdTimer - dt);
+    this.shadowDevil.duckTimer = Math.max(0, this.shadowDevil.duckTimer - dt);
+    this.shadowDevil.whisperTimer = Math.max(0, this.shadowDevil.whisperTimer - dt);
+
+    const distToAlcove = Math.abs(this.scooter.x - SHADOW_ALCOVE.x);
+    if (this.shadowDevil.duckTimer <= 0) {
+      // Interactive Devil Temptation when carrying hot food past the shadowy stretch
+      if (this.scooter.carryingFood && distToAlcove < 210 && !this.devilTemptedOrder) {
+        this.devilTemptedOrder = true;
+        this.shadowDevil.whisperTimer = 4.6;
+        this.shadowDevil.holdTimer = 4.6;
+        this.audio.playShadowWhisper();
+        this.hud.showToast(
+          '😈 Shadowy Temptation: "Floor it over the topes!" — Ride with care for a bonus Heart!',
+          4.0
+        );
+      }
+
+      const shiningHeadlight =
+        distToAlcove < 230 &&
+        ((this.scooter.x < SHADOW_ALCOVE.x && this.scooter.facing === 1) ||
+          (this.scooter.x > SHADOW_ALCOVE.x && this.scooter.facing === -1));
+      const slowedNearAlcove = distToAlcove < 155 && Math.abs(this.scooter.vx) < 95;
+      if ((shiningHeadlight || slowedNearAlcove) && this.shadowDevil.cooldown <= 0) {
+        this._triggerShadowDevilPeek();
+      }
+    }
+
+    const targetPeek = this.shadowDevil.duckTimer > 0 ? 0 : this.shadowDevil.holdTimer > 0 ? 1 : 0;
+    const targetDuck = this.shadowDevil.duckTimer > 0 ? 1 : 0;
+    this.shadowDevil.peek += (targetPeek - this.shadowDevil.peek) * Math.min(1, dt * 3.5);
+    this.shadowDevil.duck += (targetDuck - this.shadowDevil.duck) * Math.min(1, dt * 7.5);
+
+    // Gentle resonant bell chime when riding past Parroquia de Aguascalientes
+    this.churchBellCooldown = Math.max(0, this.churchBellCooldown - dt);
+    if (
+      Math.abs(this.scooter.x - LANDMARKS.church.x) < 120 &&
+      Math.abs(this.scooter.vx) > 25 &&
+      this.churchBellCooldown <= 0
+    ) {
+      this.churchBellCooldown = 16;
+      this.audio.playChurchBell();
+      this.world.spawnFloatingText(LANDMARKS.church.x, ROAD_Y - 120, '🔔 Parroquia de Aguascalientes', '#FFE8B0');
+    }
+
+    // Easter egg: if Mateo was helped, passing his spot plays a warm guitar riff!
+    this.guitarPassbyCooldown = Math.max(0, this.guitarPassbyCooldown - dt);
+    if (
+      this.helpedEncounters.has('guitarist') &&
+      Math.abs(this.scooter.x - 3420) < 90 &&
+      this.guitarPassbyCooldown <= 0
+    ) {
+      this.guitarPassbyCooldown = 10;
+      this.audio.playGuitarPassby();
+      this.world.spawnFloatingText(3420, ROAD_Y - 90, '♪ Gracias, amigo! ♪', '#FFE29E');
+    }
+
+    // Update signpost, live minimap & delivery bag HUD
+    const targetLm = LANDMARKS[this.targetLandmarkId];
+    const objectiveText =
+      this.phase === 'TO_CHEF'
+        ? `Pick up at ${targetLm.name}`
+        : this.phase === 'TO_CUSTOMER'
+          ? `Deliver to ${this.currentOrder.customerName} (${targetLm.name})`
+          : 'Ride Home to Suman ♥';
+
+    this.hud.updateSignpost({
+      objective: objectiveText,
+      deltaX: targetLm.x - this.scooter.x,
+      targetName: targetLm.shortName || targetLm.name,
+      pickupTimer: this.phase === 'TO_CHEF' ? this.pickupTimer : null,
+    });
+    this.hud.updateBag(this.scooter, this.currentOrder);
+    this.hud.update(dt);
+    this.mapRenderer.renderMinimap(dt, this._getMapState());
+
+    // Proximity interaction
+    this.activeInteraction = this._detectNearbyInteraction();
+    this.hud.setPrompt(this.activeInteraction ? this.activeInteraction.prompt : null);
+
+    if (this.activeInteraction && this.input.consumeInteract()) {
+      this._triggerInteraction(this.activeInteraction);
+    }
+
+    this.world.update(dt, this.scooter, rain);
+    this.audio.update(dt, this.scooter.speedRatio, true, this.phase === 'RIDE_HOME');
+  }
+
+  _loop(now) {
+    const dt = Math.min(0.05, Math.max(0.001, (now - this.lastTime) / 1000));
+    this.lastTime = now;
+
+    this._update(dt);
+    this.world.render({
+      scooter: this.scooter,
+      policeVan: this.policeVan,
+      shadowDevil: this.shadowDevil,
+      bartoJumpTimer: this.bartoJumpTimer,
+      targetLandmarkId: this.mode === 'TITLE' ? null : this.targetLandmarkId,
+      helpedEncounters: this.helpedEncounters,
+      rainIntensity: this.currentRainIntensity,
+      isRideHome: this.phase === 'RIDE_HOME',
+    });
+
+    requestAnimationFrame((t) => this._loop(t));
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  new MidnightRainGame();
+});

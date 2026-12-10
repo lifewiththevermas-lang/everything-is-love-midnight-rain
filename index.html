@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Everything is Love: Midnight Rain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="world-canvas" aria-label="Everything is Love: Midnight Rain game world"></canvas>
+
+    <!-- Ambient warm vignette edges -->
+    <div class="screen-vignette" aria-hidden="true"></div>
+
+    <!-- HUD Layer (Visible during shift & ride home) -->
+    <div id="hud-layer" class="hud-layer hidden">
+      <!-- Top Bar -->
+      <div class="hud-top">
+        <!-- Left: Shift progress & Hearts Jar -->
+        <div class="hud-panel hearts-panel">
+          <div class="hearts-badge" id="hearts-badge">
+            <span class="heart-icon" aria-hidden="true">♥</span>
+            <span id="hearts-count">0</span>
+            <span class="hearts-label">Hearts</span>
+          </div>
+          <div class="shift-meta">
+            <span id="shift-order-label">Order 1 / 4</span>
+            <span class="dot-sep">•</span>
+            <span id="shift-clock">10:35 PM</span>
+          </div>
+        </div>
+
+        <!-- Center: Compass / Street Signpost -->
+        <div class="hud-panel signpost-panel" id="signpost-panel">
+          <div class="signpost-direction" id="signpost-arrow">→</div>
+          <div class="signpost-info">
+            <div class="signpost-objective" id="signpost-objective">Ride to Fonda de Diana</div>
+            <div class="signpost-sub">
+              <span id="signpost-distance">140 m</span>
+              <span id="pickup-timer-pill" class="timer-pill hidden">Pickup: <strong id="pickup-timer-val">32s</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: YouTube Bairan Audio Pill, Town Map & Sound Toggle -->
+        <div class="hud-actions">
+          <button id="btn-yt-music" class="yt-pill-btn" title="Play/Hide Bairan - Banjaare (YouTube Audio)" aria-label="Toggle Bairan YouTube Audio">
+            <span class="yt-dot" id="yt-dot" aria-hidden="true">♪</span>
+            <span id="yt-btn-label">Bairan · YT</span>
+          </button>
+          <button id="btn-map" class="map-hud-btn" title="Open Town Route Map (M)" aria-label="Toggle Town Route Map">
+            <span aria-hidden="true">🗺️</span>
+            <span>Map</span>
+            <span class="keycap">M</span>
+          </button>
+          <button id="btn-audio" class="icon-btn" title="Toggle Rain & Music (N)" aria-label="Toggle Sound">
+            <span id="audio-icon">🔊</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mini YouTube Audio Player Popover (Bairan - Animated Love Story | Banjaare) -->
+      <div id="yt-player-popover" class="hud-panel yt-popover hidden" aria-label="YouTube Bairan Audio Player">
+        <div class="yt-popover-head">
+          <div>
+            <div class="yt-track-title">Bairan — Animated Love Story</div>
+            <div class="yt-track-sub">Banjaare · Playing beneath midnight rain</div>
+          </div>
+          <div class="yt-head-actions">
+            <a class="yt-ext-link" href="https://www.youtube.com/watch?v=oafxkMv4xnc" target="_blank" rel="noopener noreferrer" title="Open on YouTube">↗</a>
+            <button id="btn-yt-stop" class="yt-stop-btn" title="Stop & Close">✕</button>
+          </div>
+        </div>
+        <div id="yt-iframe-host" class="yt-iframe-host"></div>
+      </div>
+
+      <!-- Bottom Left: Live Delivery Bag Monitor -->
+      <div id="bag-panel" class="hud-panel bag-panel hidden">
+        <div class="bag-header">
+          <div class="bag-icon-wrap" id="bag-icon-wrap">
+            <span class="bag-emoji" aria-hidden="true">🛵</span>
+            <span class="steam-dot s1"></span>
+            <span class="steam-dot s2"></span>
+          </div>
+          <div>
+            <div class="bag-title" id="bag-dish-name">Tamales Oaxaqueños</div>
+            <div class="bag-sub" id="bag-dish-note">Keep warm &amp; steady over topes</div>
+          </div>
+        </div>
+
+        <div class="meter-row">
+          <div class="meter-label">
+            <span>🌡️ Food Temp</span>
+            <strong id="temp-value">100%</strong>
+          </div>
+          <div class="meter-track">
+            <div id="temp-bar" class="meter-fill temp-fill" style="width: 100%"></div>
+          </div>
+        </div>
+
+        <div class="meter-row">
+          <div class="meter-label">
+            <span>📦 Packaging</span>
+            <strong id="pack-value">100%</strong>
+          </div>
+          <div class="meter-track">
+            <div id="pack-bar" class="meter-fill pack-fill" style="width: 100%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Center: Live Street Route Minimap Bar -->
+      <div id="minimap-panel" class="hud-panel minimap-panel" title="Click or press M for Aguascalientes Night Map">
+        <div class="minimap-header">
+          <span class="minimap-title">Aguascalientes Route</span>
+          <span class="minimap-route-dist" id="minimap-route-dist">Fonda de Diana · 121 m →</span>
+        </div>
+        <canvas id="minimap-canvas" width="460" height="44" aria-label="Live street route minimap"></canvas>
+      </div>
+
+      <!-- Floating Action Prompt & Toast -->
+      <div id="floating-prompt" class="floating-prompt hidden">
+        <span class="keycap">E</span>
+        <span id="floating-prompt-text">Talk to Chef Diana</span>
+      </div>
+
+      <div id="toast-banner" class="toast-banner hidden"></div>
+
+      <!-- Bottom Right: Compact Controls Legend -->
+      <div class="hud-panel controls-panel">
+        <div class="ctrl-item"><span class="keycap">A/D</span> or <span class="keycap">←/→</span> Ride</div>
+        <div class="ctrl-item"><span class="keycap">W/↑</span> Hop Puddles</div>
+        <div class="ctrl-item"><span class="keycap">S/Space</span> Soft Brake</div>
+        <div class="ctrl-item"><span class="keycap">E</span> Act &nbsp;<span class="keycap">M</span> Map &nbsp;<span class="keycap">H</span> Honk</div>
+      </div>
+    </div>
+
+    <!-- Expandable Full Town Route Map Overlay (M key or HUD Map Button) -->
+    <div id="town-map-overlay" class="modal-backdrop hidden">
+      <div class="town-map-card">
+        <div class="town-map-header">
+          <div>
+            <div class="vignette-eyebrow">MIDNIGHT ATLAS • BIENVENIDOS A AGUASCALIENTES</div>
+            <h2 class="vignette-title">Aguascalientes Night Delivery Map</h2>
+          </div>
+          <button id="btn-close-map" class="map-close-btn" aria-label="Close Town Map">
+            Close <span class="keycap">M / Esc</span>
+          </button>
+        </div>
+
+        <div class="town-map-stage">
+          <canvas id="town-map-canvas" width="780" height="390" aria-label="Illustrated Aguascalientes delivery map"></canvas>
+        </div>
+
+        <div class="town-map-footer">
+          <div class="map-legend">
+            <span class="legend-item"><i class="dot dot-rider"></i>Mr. Homemaker</span>
+            <span class="legend-item"><i class="dot dot-home"></i>Suman's Home</span>
+            <span class="legend-item"><i class="dot dot-chef"></i>Chef Diana</span>
+            <span class="legend-item"><i class="dot dot-church"></i>Parroquia Church</span>
+            <span class="legend-item"><i class="dot dot-police"></i>Officer Victor's Van</span>
+            <span class="legend-item"><i class="dot dot-devil"></i>Shadowy Alcove</span>
+            <span class="legend-item"><i class="dot dot-customer"></i>Customers</span>
+            <span class="legend-item"><i class="dot dot-kindness"></i>Kindness</span>
+            <span class="legend-item"><i class="dot dot-done"></i>Delivered</span>
+          </div>
+          <div class="map-status-line" id="map-status-line">
+            Active Route: Ride East to Fonda de Diana
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Incoming Order Slip Modal (Cozy Paper Ticket) -->
+    <div id="order-slip-overlay" class="modal-backdrop hidden">
+      <div class="order-slip-card">
+        <div class="slip-pin" aria-hidden="true"></div>
+        <div class="slip-eyebrow" id="slip-order-num">NEW ORDER • #1 OF 4</div>
+        <h2 class="slip-dish" id="slip-dish-name">Tamales Oaxaqueños</h2>
+        <p class="slip-customer" id="slip-customer-line">For Isaac — Casa de Isaac</p>
+        <p class="slip-note" id="slip-note">"Something warm for a rainy midnight, por favor."</p>
+        <div class="slip-stats">
+          <div class="slip-stat">
+            <span>Pickup Window</span>
+            <strong id="slip-pickup-time">36s</strong>
+          </div>
+          <div class="slip-stat">
+            <span>Dish Trait</span>
+            <strong id="slip-trait">Cozy &amp; Sturdy</strong>
+          </div>
+          <div class="slip-stat">
+            <span>Reward</span>
+            <strong id="slip-reward">♥ 4+ Hearts</strong>
+          </div>
+        </div>
+        <div id="slip-bounty-tag" class="slip-bounty-tag hidden">✨ Special Super Bounty Opportunity</div>
+        <button id="btn-accept-order" class="primary-btn">
+          Accept Order &amp; Ride <span class="btn-key">[E / Enter]</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Close-Up Cozy Vignette Overlay (Chef, Street Kindness, Delivery, Super Bounties, Homecoming) -->
+    <div id="vignette-overlay" class="modal-backdrop hidden">
+      <div class="vignette-card" id="vignette-card">
+        <div class="vignette-header">
+          <div>
+            <div class="vignette-eyebrow" id="vignette-eyebrow">FONDA DE DIANA</div>
+            <h2 class="vignette-title" id="vignette-title">Steaming From the Kitchen</h2>
+          </div>
+          <div class="vignette-badge hidden" id="vignette-badge">♥ +3</div>
+        </div>
+
+        <div class="vignette-stage">
+          <canvas id="vignette-canvas" width="760" height="330"></canvas>
+          <!-- Interactive Rhythm Bar HUD (Only shown during Serenade Super Bounty) -->
+          <div id="serenade-hud" class="serenade-hud hidden">
+            <div class="serenade-lyric" id="serenade-lyric">♪ Press SPACE / J / K or click when each lantern reaches the gold ring ♪</div>
+            <div class="serenade-meta">
+              <span id="serenade-score">Harmony: 0 / 12</span>
+              <button id="btn-serenade-strum" class="strum-btn">♪ Sing / Strum [Space]</button>
+            </div>
+          </div>
+
+          <!-- Dinner Company Progress Bar (Only shown during Dinner Super Bounty) -->
+          <div id="dinner-hud" class="dinner-hud hidden">
+            <div class="dinner-progress-label">
+              <span>🥣 Officer Victor's Pozole</span>
+              <span id="dinner-warmth-text">Sharing dinner by the rain...</span>
+            </div>
+            <div class="dinner-track">
+              <div id="dinner-bar" class="dinner-fill" style="width: 100%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="vignette-body">
+          <div class="dialogue-speaker" id="vignette-speaker">Chef Diana</div>
+          <p class="dialogue-text" id="vignette-text"></p>
+          <div id="vignette-summary-pills" class="summary-pills hidden"></div>
+          <div id="vignette-choices" class="vignette-choices"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Title Screen Overlay -->
+    <div id="title-overlay" class="title-overlay">
+      <div class="title-card">
+        <div class="title-kicker">A Cozy Midnight Delivery Story</div>
+        <h1 class="game-title">Everything is Love</h1>
+        <div class="game-subtitle">Midnight Rain</div>
+        <p class="title-desc">
+          Ride through rainy <strong>Aguascalientes</strong> at midnight as <strong>Mr. Homemaker</strong>.
+          Pick up hot dishes from Chef Diana, wave to Officer Victor on night patrol past the Parroquia bells,
+          help neighbors in the dark, share songs and dinner company, and carry every Heart home to Suman.
+        </p>
+        <div class="title-features">
+          <span>🛵 Smooth Scooter Riding</span>
+          <span>🗺️ Live Route Map</span>
+          <span>🎸 Super Bounties</span>
+          <span>♥ Home to Suman</span>
+        </div>
+        <div class="title-actions">
+          <button id="btn-start-game" class="primary-btn start-btn">
+            Begin Midnight Shift <span class="btn-key">[Enter]</span>
+          </button>
+          <label for="custom-song-input" class="custom-song-btn" id="btn-load-song">
+            🎵 Load Custom Song (MP3/M4A)
+          </label>
+          <input id="custom-song-input" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg" class="sr-only-input" />
+        </div>
+        <div id="custom-song-status" class="custom-song-status hidden">
+          <span id="custom-song-name">♪ Loaded: Bairan.mp3</span>
+          <button id="btn-clear-song" class="clear-song-btn" type="button" title="Remove custom song">✕</button>
+        </div>
+        <div class="title-hint">Load local Bairan / Banjaare audio or use the top-right YouTube pill — rain synthesized live</div>
+      </div>
+    </div>
+
+    <!-- Final Keepsake Postcard Overlay -->
+    <div id="finale-overlay" class="modal-backdrop hidden">
+      <div class="postcard-card">
+        <div class="postcard-stamp" aria-hidden="true">
+          <span>♥</span>
+          <small>MIDNIGHT</small>
+        </div>
+        <div class="postcard-eyebrow">SHIFT COMPLETE • HOME AT LAST</div>
+        <h2 class="postcard-title">Everything is Love</h2>
+        <p class="postcard-quote" id="finale-quote">
+          "The rain never felt cold when you brought all this warmth back through the door."
+        </p>
+
+        <div class="postcard-hearts-total">
+          <span class="big-heart">♥</span>
+          <div>
+            <div class="big-heart-num" id="finale-hearts-num">0</div>
+            <div class="big-heart-label">Hearts Given to Suman</div>
+          </div>
+        </div>
+
+        <div class="postcard-stats">
+          <div class="p-stat">
+            <span>Orders Delivered</span>
+            <strong id="finale-orders">4 / 4</strong>
+          </div>
+          <div class="p-stat">
+            <span>Avg Meal Care</span>
+            <strong id="finale-care">96%</strong>
+          </div>
+          <div class="p-stat">
+            <span>Street Kindnesses</span>
+            <strong id="finale-kindness">0 / 4</strong>
+          </div>
+          <div class="p-stat">
+            <span>Super Bounties</span>
+            <strong id="finale-bounties">0 / 2</strong>
+          </div>
+        </div>
+
+        <button id="btn-play-again" class="primary-btn">
+          Ride Another Midnight Shift
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

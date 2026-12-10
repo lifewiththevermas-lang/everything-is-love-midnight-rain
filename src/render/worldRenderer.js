@@ -1,0 +1,1788 @@
+import {
+  CITY_BOARD,
+  LANDMARKS,
+  LANDMARK_LIST,
+  OBSTACLES,
+  ROAD_Y,
+  SHADOW_ALCOVE,
+  STREETLAMP_POSITIONS,
+  STREET_ENCOUNTERS,
+  VIRTUAL_HEIGHT,
+  WORLD_WIDTH,
+} from '../data/shiftData.js';
+
+export class WorldRenderer {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.width = 1280;
+    this.height = VIRTUAL_HEIGHT;
+    this.cameraX = 0;
+    this.shakeTime = 0;
+    this.shakeMag = 0;
+    this.time = 0;
+
+    // Generate deterministic filler buildings between landmarks
+    this.fillerBuildings = this._generateFillerBuildings();
+
+    // Pre-allocate rain streaks & splash particles
+    this.rainDrops = Array.from({ length: 190 }, () => ({
+      x: Math.random() * 1700,
+      y: Math.random() * VIRTUAL_HEIGHT,
+      len: 12 + Math.random() * 18,
+      speed: 520 + Math.random() * 340,
+      depth: 0.45 + Math.random() * 0.75,
+    }));
+
+    this.particles = [];
+    this.floatingTexts = [];
+
+    this.resize();
+    window.addEventListener('resize', () => this.resize());
+  }
+
+  resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = this.canvas.getBoundingClientRect();
+    const cssW = Math.max(320, rect.width || window.innerWidth);
+    const cssH = Math.max(240, rect.height || window.innerHeight);
+
+    this.canvas.width = Math.round(cssW * dpr);
+    this.canvas.height = Math.round(cssH * dpr);
+
+    // Maintain consistent virtual vertical height so road & props scale gracefully
+    this.scale = cssH / VIRTUAL_HEIGHT;
+    this.dpr = dpr;
+    this.width = cssW / this.scale;
+    this.height = VIRTUAL_HEIGHT;
+  }
+
+  _generateFillerBuildings() {
+    const palettes = [
+      { wall: '#7E4239', trim: '#E7B977', roof: '#4D2322' },
+      { wall: '#355068', trim: '#E5C38A', roof: '#223346' },
+      { wall: '#8F5D41', trim: '#F2CF8D', roof: '#563425' },
+      { wall: '#66435A', trim: '#E8BC88', roof: '#3D2537' },
+      { wall: '#3D5F5B', trim: '#E6C687', roof: '#253C3C' },
+    ];
+    const items = [];
+    let cursor = 60;
+    let idx = 0;
+    while (cursor < WORLD_WIDTH - 100) {
+      const w = 135 + ((idx * 37) % 65);
+      const h = 155 + ((idx * 53) % 75);
+      const cx = cursor + w / 2;
+      const overlapsLandmark =
+        LANDMARK_LIST.some((lm) => Math.abs(cx - lm.x) < lm.width * 0.54 + w * 0.45) ||
+        Math.abs(cx - CITY_BOARD.x) < 130 + w * 0.45 ||
+        Math.abs(cx - SHADOW_ALCOVE.x) < 110 + w * 0.45;
+      if (!overlapsLandmark) {
+        items.push({
+          x: cursor,
+          w,
+          h,
+          palette: palettes[idx % palettes.length],
+          hasBalcony: idx % 3 === 0,
+          litWindows: (idx % 2) + 1,
+          seed: idx,
+        });
+      }
+      cursor += w + 18;
+      idx += 1;
+    }
+    return items;
+  }
+
+  triggerShake(mag = 6, duration = 0.25) {
+    this.shakeMag = Math.max(this.shakeMag, mag);
+    this.shakeTime = Math.max(this.shakeTime, duration);
+  }
+
+  spawnSplash(worldX, count = 14) {
+    for (let i = 0; i < count; i++) {
+      this.particles.push({
+        type: 'drop',
+        x: worldX + (Math.random() - 0.5) * 32,
+        y: ROAD_Y - 2,
+        vx: (Math.random() - 0.5) * 180,
+        vy: -120 - Math.random() * 170,
+        life: 0.45 + Math.random() * 0.3,
+        maxLife: 0.75,
+        size: 2.2 + Math.random() * 2.5,
+      });
+    }
+  }
+
+  spawnHearts(worldX, worldY, count = 6) {
+    for (let i = 0; i < count; i++) {
+      this.particles.push({
+        type: 'heart',
+        x: worldX + (Math.random() - 0.5) * 44,
+        y: worldY - Math.random() * 18,
+        vx: (Math.random() - 0.5) * 45,
+        vy: -55 - Math.random() * 55,
+        life: 1.2 + Math.random() * 0.6,
+        maxLife: 1.8,
+        size: 8 + Math.random() * 5,
+      });
+    }
+  }
+
+  spawnFloatingText(worldX, worldY, text, color = '#FFD993') {
+    this.floatingTexts.push({
+      x: worldX,
+      y: worldY,
+      text,
+      color,
+      life: 1.5,
+      maxLife: 1.5,
+    });
+  }
+
+  update(dt, scooter, rainIntensity = 1.0) {
+    this.time += dt;
+
+    // Smooth look-ahead camera
+    const lookAhead = scooter.facing * 120 + scooter.vx * 0.22;
+    const targetCamX = Math.max(
+      0,
+      Math.min(WORLD_WIDTH - this.width, scooter.x - this.width * 0.5 + lookAhead)
+    );
+    this.cameraX += (targetCamX - this.cameraX) * Math.min(1, dt * 6.2);
+
+    if (this.shakeTime > 0) {
+      this.shakeTime = Math.max(0, this.shakeTime - dt);
+    }
+
+    // Rain streak motion
+    const wind = -130 * rainIntensity;
+    for (const drop of this.rainDrops) {
+      drop.x += wind * drop.depth * dt;
+      drop.y += drop.speed * drop.depth * (0.7 + rainIntensity * 0.35) * dt;
+      if (drop.y > VIRTUAL_HEIGHT + 20) {
+        drop.y = -20 - Math.random() * 60;
+        drop.x = Math.random() * (this.width + 260);
+      }
+      if (drop.x < -80) {
+        drop.x += this.width + 260;
+      }
+    }
+
+    // Particles
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const p = this.particles[i];
+      p.life -= dt;
+      if (p.life <= 0) {
+        this.particles.splice(i, 1);
+        continue;
+      }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      if (p.type === 'drop') {
+        p.vy += 520 * dt;
+      }
+    }
+
+    // Floating texts
+    for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
+      const ft = this.floatingTexts[i];
+      ft.life -= dt;
+      ft.y -= 34 * dt;
+      if (ft.life <= 0) this.floatingTexts.splice(i, 1);
+    }
+  }
+
+  render(state) {
+    const {
+      scooter,
+      policeVan,
+      shadowDevil,
+      bartoJumpTimer = 0,
+      targetLandmarkId,
+      helpedEncounters,
+      rainIntensity,
+      isRideHome,
+    } = state;
+    const ctx = this.ctx;
+
+    ctx.save();
+    ctx.scale(this.dpr * this.scale, this.dpr * this.scale);
+
+    // Micro camera shake on hard bumps
+    if (this.shakeTime > 0) {
+      const s = this.shakeMag * (this.shakeTime / 0.25);
+      ctx.translate((Math.random() - 0.5) * s, (Math.random() - 0.5) * s);
+    }
+
+    this._drawSkyAndMoon(ctx, isRideHome);
+    this._drawFarParallax(ctx);
+    this._drawMidParallax(ctx);
+
+    ctx.save();
+    ctx.translate(-this.cameraX, 0);
+
+    // Streetscape
+    this._drawFillerBuildings(ctx);
+    this._drawShadowAlcove(ctx, shadowDevil, scooter, policeVan);
+    this._drawLandmarks(ctx, targetLandmarkId, isRideHome, scooter, bartoJumpTimer);
+    this._drawCityBoard(ctx);
+    this._drawPapelPicado(ctx);
+    this._drawRoadAndReflections(ctx, helpedEncounters, policeVan);
+    this._drawObstacles(ctx);
+    this._drawStreetEncounters(ctx, helpedEncounters);
+    this._drawStreetlamps(ctx, false); // lamp posts behind vehicles
+    if (policeVan) {
+      this._drawPoliceVan(ctx, policeVan, scooter);
+    }
+    this._drawScooter(ctx, scooter);
+    this._drawStreetlamps(ctx, true); // volumetric glow cones in front
+    this._drawParticlesAndTexts(ctx);
+
+    ctx.restore();
+
+    // Foreground angled rain
+    this._drawRain(ctx, rainIntensity);
+
+    ctx.restore();
+  }
+
+  _drawSkyAndMoon(ctx, isRideHome) {
+    const grad = ctx.createLinearGradient(0, 0, 0, ROAD_Y);
+    if (isRideHome) {
+      grad.addColorStop(0, '#0C1430');
+      grad.addColorStop(0.55, '#1B284C');
+      grad.addColorStop(1, '#313857');
+    } else {
+      grad.addColorStop(0, '#070C1E');
+      grad.addColorStop(0.55, '#111B38');
+      grad.addColorStop(1, '#1E2949');
+    }
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, this.width, VIRTUAL_HEIGHT);
+
+    // Veiled crescent moon in upper sky
+    const moonX = this.width * 0.78 - this.cameraX * 0.03;
+    const moonY = 104;
+    const moonGlow = ctx.createRadialGradient(moonX, moonY, 10, moonX, moonY, 125);
+    moonGlow.addColorStop(0, 'rgba(255, 234, 185, 0.26)');
+    moonGlow.addColorStop(1, 'rgba(255, 234, 185, 0)');
+    ctx.fillStyle = moonGlow;
+    ctx.beginPath();
+    ctx.arc(moonX, moonY, 125, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#FFF0CA';
+    ctx.beginPath();
+    ctx.arc(moonX, moonY, 24, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = isRideHome ? '#131D3D' : '#0B122A';
+    ctx.beginPath();
+    ctx.arc(moonX + 9, moonY - 5, 21, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Soft rain cloud bands
+    ctx.fillStyle = 'rgba(22, 34, 66, 0.45)';
+    for (let i = 0; i < 6; i++) {
+      const cx = ((i * 340 - this.cameraX * 0.06 + this.time * 4) % (this.width + 420)) - 180;
+      const cy = 85 + (i % 3) * 44;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 165, 26, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  _drawFarParallax(ctx) {
+    const px = -this.cameraX * 0.16;
+    ctx.fillStyle = '#111A34';
+    ctx.beginPath();
+    ctx.moveTo(0, ROAD_Y);
+    for (let x = -100; x <= this.width + 200; x += 140) {
+      const hill = Math.sin((x - px) * 0.0022) * 58 + Math.cos((x - px) * 0.0048) * 26;
+      ctx.lineTo(x, 345 - hill);
+    }
+    ctx.lineTo(this.width + 200, ROAD_Y);
+    ctx.closePath();
+    ctx.fill();
+
+    // Distant Colonial Church Bell Tower silhouette near center of town
+    const churchX = 760 - this.cameraX * 0.18;
+    const baseY = 365;
+    ctx.fillStyle = '#162140';
+    // Dome
+    ctx.beginPath();
+    ctx.arc(churchX, baseY - 26, 44, Math.PI, 0);
+    ctx.fill();
+    ctx.fillRect(churchX - 58, baseY - 26, 116, 130);
+    // Twin bell towers
+    ctx.fillRect(churchX - 78, baseY - 96, 30, 175);
+    ctx.fillRect(churchX + 48, baseY - 96, 30, 175);
+    ctx.beginPath();
+    ctx.arc(churchX - 63, baseY - 96, 15, Math.PI, 0);
+    ctx.arc(churchX + 63, baseY - 96, 15, Math.PI, 0);
+    ctx.fill();
+    // Warm tiny lit rose window & belfry arches
+    ctx.fillStyle = 'rgba(255, 198, 108, 0.55)';
+    ctx.beginPath();
+    ctx.arc(churchX, baseY + 2, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillRect(churchX - 68, baseY - 82, 10, 18);
+    ctx.fillRect(churchX + 58, baseY - 82, 10, 18);
+  }
+
+  _drawMidParallax(ctx) {
+    const offset = -this.cameraX * 0.42;
+    ctx.fillStyle = '#192342';
+    for (let i = 0; i < 24; i++) {
+      const bx = i * 165 + offset;
+      if (bx + 170 < -40 || bx > this.width + 40) continue;
+      const bh = 115 + ((i * 43) % 75);
+      const by = ROAD_Y - bh - 36;
+      ctx.fillStyle = i % 2 === 0 ? '#1A2444' : '#1E284B';
+      ctx.fillRect(bx, by, 148, bh + 45);
+      // Warm distant windows
+      ctx.fillStyle = 'rgba(255, 196, 106, 0.25)';
+      for (let w = 0; w < 3; w++) {
+        if ((i + w) % 2 === 0) {
+          ctx.fillRect(bx + 22 + w * 40, by + 26, 18, 26);
+        }
+      }
+    }
+  }
+
+  _drawFillerBuildings(ctx) {
+    const sidewalkY = ROAD_Y - 14;
+    for (const b of this.fillerBuildings) {
+      if (b.x + b.w < this.cameraX - 80 || b.x > this.cameraX + this.width + 80) continue;
+      const topY = sidewalkY - b.h;
+
+      // Wall
+      ctx.fillStyle = b.palette.wall;
+      ctx.fillRect(b.x, topY, b.w, b.h);
+
+      // Subtle night tint overlay
+      ctx.fillStyle = 'rgba(10, 16, 36, 0.48)';
+      ctx.fillRect(b.x, topY, b.w, b.h);
+
+      // Terracotta roof eave
+      ctx.fillStyle = b.palette.roof;
+      ctx.fillRect(b.x - 5, topY - 10, b.w + 10, 14);
+      ctx.fillStyle = b.palette.trim;
+      ctx.globalAlpha = 0.45;
+      ctx.fillRect(b.x, topY + 4, b.w, 3);
+      ctx.globalAlpha = 1;
+
+      // Arched wooden doorway
+      const doorX = b.x + b.w * 0.5 - 17;
+      ctx.fillStyle = '#2B1B18';
+      ctx.beginPath();
+      ctx.roundRect(doorX, sidewalkY - 62, 34, 62, [16, 16, 0, 0]);
+      ctx.fill();
+
+      // Glowing upper windows
+      const winCount = 2;
+      for (let i = 0; i < winCount; i++) {
+        const wx = b.x + 22 + i * (b.w - 72);
+        const wy = topY + 34;
+        const lit = (b.seed + i) % 3 !== 0;
+        ctx.fillStyle = lit ? 'rgba(255, 198, 108, 0.78)' : '#1C2642';
+        ctx.beginPath();
+        ctx.roundRect(wx, wy, 28, 40, [10, 10, 2, 2]);
+        ctx.fill();
+        if (lit) {
+          const glow = ctx.createRadialGradient(wx + 14, wy + 20, 4, wx + 14, wy + 20, 46);
+          glow.addColorStop(0, 'rgba(255, 190, 92, 0.25)');
+          glow.addColorStop(1, 'rgba(255, 190, 92, 0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(wx + 14, wy + 20, 46, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Window mullions
+        ctx.strokeStyle = 'rgba(35, 22, 20, 0.65)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(wx + 14, wy);
+        ctx.lineTo(wx + 14, wy + 40);
+        ctx.moveTo(wx, wy + 20);
+        ctx.lineTo(wx + 28, wy + 20);
+        ctx.stroke();
+      }
+
+      if (b.hasBalcony) {
+        ctx.strokeStyle = '#1E1A24';
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(b.x + 14, topY + 72, b.w - 28, 14);
+      }
+    }
+  }
+
+  _drawShadowAlcove(ctx, shadowDevil, scooter, policeVan) {
+    const ax = SHADOW_ALCOVE.x;
+    if (ax < this.cameraX - 200 || ax > this.cameraX + this.width + 200) return;
+
+    const sidewalkY = ROAD_Y - 14;
+    const w = 166;
+    const h = 210;
+    const left = ax - w / 2;
+    const topY = sidewalkY - h;
+
+    // Shadowy weathered stone colonial building
+    ctx.fillStyle = '#252639';
+    ctx.fillRect(left, topY, w, h);
+    ctx.fillStyle = 'rgba(7, 9, 20, 0.58)';
+    ctx.fillRect(left, topY, w, h);
+
+    // Stone roof cornice & weathered blocks
+    ctx.fillStyle = '#181A2B';
+    ctx.fillRect(left - 8, topY - 12, w + 16, 15);
+    ctx.fillStyle = 'rgba(130, 140, 180, 0.09)';
+    ctx.fillRect(left + 12, topY + 24, 34, 14);
+    ctx.fillRect(left + w - 48, topY + 46, 36, 14);
+    ctx.fillRect(left + 16, topY + 115, 28, 12);
+
+    // Deep recessed stone archway alcove
+    const archW = 68;
+    const archH = 104;
+    const archX = ax - archW / 2;
+    const archY = sidewalkY - archH;
+
+    // Stone arch frame
+    ctx.fillStyle = '#31324A';
+    ctx.beginPath();
+    ctx.roundRect(archX - 8, archY - 8, archW + 16, archH + 8, [38, 38, 0, 0]);
+    ctx.fill();
+
+    // Deep shadow interior
+    ctx.fillStyle = '#060812';
+    ctx.beginPath();
+    ctx.roundRect(archX, archY, archW, archH, [34, 34, 0, 0]);
+    ctx.fill();
+
+    // Subtle shadowed upper window grating
+    ctx.fillStyle = '#070A16';
+    ctx.beginPath();
+    ctx.roundRect(ax - 18, topY + 28, 36, 44, [16, 16, 2, 2]);
+    ctx.fill();
+
+    // Mysterious stylized little devil hiding inside the alcove
+    const peek = shadowDevil ? shadowDevil.peek : 0;
+    const duck = shadowDevil ? shadowDevil.duck || 0 : 0;
+    const discovered = shadowDevil ? shadowDevil.discovered : false;
+    const whispering = shadowDevil ? shadowDevil.whisperTimer > 0 : false;
+
+    // Determine who the devil's glowing amber eyes are quietly watching
+    let watchX = scooter ? scooter.x : ax;
+    if (policeVan && scooter && Math.abs(policeVan.x - ax) < Math.abs(scooter.x - ax)) {
+      watchX = policeVan.x;
+    }
+    const lookDir = Math.max(-1, Math.min(1, (watchX - ax) / 140));
+
+    const dx = ax + lookDir * (4 + peek * 10) * (1 - duck * 0.7);
+    const dy = sidewalkY - 30 - peek * 8 + duck * 24;
+
+    // Subtle mystical violet/amber aura when peeking out or whispering
+    if (peek > 0.05 || whispering) {
+      const auraStrength = Math.max(peek, whispering ? 0.85 : 0);
+      const aura = ctx.createRadialGradient(dx, dy - 10, 4, dx, dy - 10, 58);
+      aura.addColorStop(0, `rgba(255, 178, 72, ${0.26 * auraStrength})`);
+      aura.addColorStop(0.6, `rgba(148, 92, 200, ${0.18 * auraStrength})`);
+      aura.addColorStop(1, 'rgba(148, 92, 200, 0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(dx, dy - 10, 58, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Clip devil neatly inside the stone archway when ducking behind it!
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(archX - 2, archY - 6, archW + 4, archH + 6, [34, 34, 0, 0]);
+    ctx.clip();
+
+    // Curling devil tail tucked inside shadow
+    ctx.strokeStyle = '#2A1830';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(dx - 8, dy + 14);
+    ctx.quadraticCurveTo(dx - 22, dy + 18 + Math.sin(this.time * 2.4) * 3, dx - 18, dy + 4);
+    ctx.stroke();
+
+    // Compact stylized shadow cloak & head silhouette
+    ctx.fillStyle = '#141224';
+    ctx.beginPath();
+    ctx.roundRect(dx - 14, dy - 10, 28, 38, [12, 12, 4, 4]);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(dx, dy - 18, 12.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Tiny curved horns
+    ctx.fillStyle = peek > 0.15 ? '#A63A48' : '#4D2233';
+    ctx.beginPath();
+    ctx.moveTo(dx - 8, dy - 26);
+    ctx.quadraticCurveTo(dx - 14, dy - 38, dx - 5, dy - 37);
+    ctx.quadraticCurveTo(dx - 7, dy - 31, dx - 3, dy - 28);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(dx + 8, dy - 26);
+    ctx.quadraticCurveTo(dx + 14, dy - 38, dx + 5, dy - 37);
+    ctx.quadraticCurveTo(dx + 7, dy - 31, dx + 3, dy - 28);
+    ctx.closePath();
+    ctx.fill();
+
+    // Glowing amber eyes blinking softly and tracking passersby!
+    const blink = duck > 0.55 ? 0.1 : Math.sin(this.time * 0.9) > 0.97 ? 0.15 : 1;
+    const eyeY = dy - 19;
+    const eyeShift = lookDir * 2.2;
+    const eyeGlow = ctx.createRadialGradient(dx + eyeShift, eyeY, 1, dx + eyeShift, eyeY, 16);
+    eyeGlow.addColorStop(0, `rgba(255, 190, 68, ${(0.42 + peek * 0.35) * (1 - duck * 0.6)})`);
+    eyeGlow.addColorStop(1, 'rgba(255, 190, 68, 0)');
+    ctx.fillStyle = eyeGlow;
+    ctx.beginPath();
+    ctx.arc(dx + eyeShift, eyeY, 16, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#FFC24A';
+    ctx.beginPath();
+    ctx.ellipse(dx - 4.5 + eyeShift, eyeY, 3.1, 2.4 * blink, -0.15, 0, Math.PI * 2);
+    ctx.ellipse(dx + 4.5 + eyeShift, eyeY, 3.1, 2.4 * blink, 0.15, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+
+    // Interactive whisper / duck / fascination captions above arch
+    if (duck > 0.35) {
+      ctx.fillStyle = 'rgba(218, 194, 255, 0.9)';
+      ctx.font = 'italic 700 12px Nunito, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('👀 *ducks behind the arch*', ax, archY - 14);
+    } else if (whispering) {
+      ctx.fillStyle = 'rgba(232, 200, 255, 0.95)';
+      ctx.font = 'italic 700 12px Fraunces, Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('😈 "Floor it over the topes... nobody will notice!"', ax, archY - 18);
+    } else if (peek > 0.35) {
+      ctx.fillStyle = `rgba(255, 198, 108, ${peek * 0.9})`;
+      ctx.font = 'italic 700 12px Fraunces, Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(
+        discovered ? '♥ ...so much warmth' : '✨ Even the shadows notice love...',
+        ax,
+        archY - 16 - peek * 6
+      );
+    }
+  }
+
+  _drawLandmarks(ctx, targetLandmarkId, isRideHome, scooter, bartoJumpTimer = 0) {
+    const sidewalkY = ROAD_Y - 14;
+    for (const lm of LANDMARK_LIST) {
+      const left = lm.x - lm.width / 2;
+      if (left + lm.width < this.cameraX - 160 || left > this.cameraX + this.width + 160) {
+        continue;
+      }
+      const topY = sidewalkY - lm.height;
+      const isTarget = targetLandmarkId === lm.id;
+
+      // Active target golden beacon behind building
+      if (isTarget) {
+        const pulse = 0.78 + Math.sin(this.time * 3.4) * 0.22;
+        const beacon = ctx.createRadialGradient(lm.x, sidewalkY - 70, 15, lm.x, sidewalkY - 70, 210);
+        beacon.addColorStop(0, `rgba(255, 198, 92, ${0.34 * pulse})`);
+        beacon.addColorStop(1, 'rgba(255, 198, 92, 0)');
+        ctx.fillStyle = beacon;
+        ctx.beginPath();
+        ctx.arc(lm.x, sidewalkY - 70, 210, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Facade
+      ctx.fillStyle = lm.wallColor;
+      ctx.fillRect(left, topY, lm.width, lm.height);
+      ctx.fillStyle = 'rgba(11, 17, 36, 0.34)';
+      ctx.fillRect(left, topY, lm.width, lm.height);
+
+      // Decorative trim & terracotta tiled roof
+      ctx.fillStyle = lm.roofColor;
+      ctx.fillRect(left - 10, topY - 14, lm.width + 20, 18);
+      ctx.fillStyle = lm.trimColor;
+      ctx.fillRect(left - 4, topY + 4, lm.width + 8, 5);
+
+      // Landmark-specific details
+      if (lm.type === 'church') {
+        // Historic Stone Parroquia de Aguascalientes with twin bell towers & glowing stained glass
+        const towerW = 68;
+        const towerH = 122;
+        const towerTop = topY - towerH + 34;
+
+        // Central colonial dome behind nave
+        ctx.fillStyle = '#8F6A4F';
+        ctx.beginPath();
+        ctx.arc(lm.x, topY - 8, 52, Math.PI, 0);
+        ctx.fill();
+        ctx.fillStyle = '#D9B886';
+        ctx.fillRect(lm.x - 4, topY - 76, 8, 18);
+        ctx.fillRect(lm.x - 10, topY - 70, 20, 5);
+
+        // Twin stone bell towers
+        [-1, 1].forEach((dir) => {
+          const tx = dir === -1 ? left + 2 : left + lm.width - towerW - 2;
+          ctx.fillStyle = '#B89470';
+          ctx.fillRect(tx, towerTop, towerW, towerH + 20);
+          ctx.fillStyle = 'rgba(12, 18, 38, 0.34)';
+          ctx.fillRect(tx, towerTop, towerW, towerH + 20);
+
+          // Stepped belfry cap & stone cross
+          ctx.fillStyle = '#8A634A';
+          ctx.beginPath();
+          ctx.moveTo(tx - 6, towerTop);
+          ctx.lineTo(tx + towerW / 2, towerTop - 32);
+          ctx.lineTo(tx + towerW + 6, towerTop);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#F5D699';
+          ctx.fillRect(tx + towerW / 2 - 2, towerTop - 48, 4, 18);
+          ctx.fillRect(tx + towerW / 2 - 7, towerTop - 43, 14, 3.5);
+
+          // Glowing belfry arch & gently swinging bronze bell
+          ctx.fillStyle = 'rgba(255, 204, 112, 0.65)';
+          ctx.beginPath();
+          ctx.roundRect(tx + 18, towerTop + 20, 32, 46, [16, 16, 2, 2]);
+          ctx.fill();
+
+          const bellSwing = Math.sin(this.time * 1.6 + dir) * 0.14;
+          ctx.save();
+          ctx.translate(tx + towerW / 2, towerTop + 32);
+          ctx.rotate(bellSwing);
+          ctx.fillStyle = '#6B4226';
+          ctx.beginPath();
+          ctx.moveTo(-8, 16);
+          ctx.quadraticCurveTo(-6, 0, 0, 0);
+          ctx.quadraticCurveTo(6, 0, 8, 16);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        });
+
+        // Glowing Stained-Glass Rose Window in center
+        const roseY = topY + 94;
+        const roseGlow = ctx.createRadialGradient(lm.x, roseY, 6, lm.x, roseY, 90);
+        roseGlow.addColorStop(0, 'rgba(255, 205, 112, 0.55)');
+        roseGlow.addColorStop(0.5, 'rgba(232, 93, 117, 0.18)');
+        roseGlow.addColorStop(1, 'rgba(78, 168, 222, 0)');
+        ctx.fillStyle = roseGlow;
+        ctx.beginPath();
+        ctx.arc(lm.x, roseY, 90, 0, Math.PI * 2);
+        ctx.fill();
+
+        const petalColors = ['#FFBE55', '#E85D75', '#4EA8DE', '#52B788', '#F4A261', '#7A8CE8'];
+        for (let p = 0; p < 6; p++) {
+          const a0 = (p * Math.PI) / 3;
+          const a1 = a0 + Math.PI / 3;
+          ctx.fillStyle = petalColors[p];
+          ctx.beginPath();
+          ctx.moveTo(lm.x, roseY);
+          ctx.arc(lm.x, roseY, 28, a0, a1);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.strokeStyle = '#382522';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(lm.x, roseY, 28, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Twin tall stained-glass side lancet windows
+        [-84, 84].forEach((dx, idx) => {
+          const wx = lm.x + dx - 16;
+          const wy = topY + 128;
+          const wg = ctx.createLinearGradient(wx, wy, wx, wy + 72);
+          wg.addColorStop(0, idx === 0 ? '#E86F7A' : '#58AEE6');
+          wg.addColorStop(0.5, '#FFD175');
+          wg.addColorStop(1, idx === 0 ? '#52B788' : '#E77B62');
+          ctx.fillStyle = wg;
+          ctx.beginPath();
+          ctx.roundRect(wx, wy, 32, 72, [16, 16, 2, 2]);
+          ctx.fill();
+          ctx.strokeStyle = '#382522';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        });
+
+        // Carved grand wooden cathedral doors & courtyard steps
+        ctx.fillStyle = '#47251C';
+        ctx.beginPath();
+        ctx.roundRect(lm.x - 32, sidewalkY - 90, 64, 90, [30, 30, 0, 0]);
+        ctx.fill();
+        ctx.strokeStyle = '#F3D299';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      } else if (lm.type === 'chef') {
+        // Warm striped awning + steaming open kitchen counter
+        for (let i = 0; i < 8; i++) {
+          ctx.fillStyle = i % 2 === 0 ? '#C94436' : '#F8E3B4';
+          ctx.fillRect(left + 14 + i * 33, topY + 72, 33, 24);
+        }
+        // Bright golden kitchen serving window
+        ctx.fillStyle = '#FFE099';
+        ctx.fillRect(left + 32, topY + 100, lm.width - 64, 72);
+        const kitchenGlow = ctx.createRadialGradient(lm.x, topY + 136, 12, lm.x, topY + 136, 145);
+        kitchenGlow.addColorStop(0, 'rgba(255, 206, 112, 0.5)');
+        kitchenGlow.addColorStop(1, 'rgba(255, 206, 112, 0)');
+        ctx.fillStyle = kitchenGlow;
+        ctx.beginPath();
+        ctx.arc(lm.x, topY + 136, 145, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Chef Diana silhouette inside window
+        ctx.fillStyle = '#4B281E';
+        ctx.beginPath();
+        ctx.arc(lm.x, topY + 132, 14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FFF9EC';
+        ctx.fillRect(lm.x - 16, topY + 146, 32, 26); // white apron
+        // Chef hat
+        ctx.beginPath();
+        ctx.arc(lm.x, topY + 114, 12, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Rising kitchen steam
+        for (let s = 0; s < 3; s++) {
+          const sy = topY + 95 - ((this.time * 24 + s * 22) % 45);
+          const alpha = 1 - ((topY + 95 - sy) / 45);
+          ctx.fillStyle = `rgba(255, 248, 232, ${alpha * 0.45})`;
+          ctx.beginPath();
+          ctx.arc(left + 68 + s * 62 + Math.sin(this.time * 2 + s) * 6, sy, 8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (lm.type === 'home') {
+        // Warm porch overhang & glowing doorway where Suman awaits
+        ctx.fillStyle = '#FFE29E';
+        ctx.beginPath();
+        ctx.roundRect(lm.x - 24, sidewalkY - 82, 48, 82, [22, 22, 0, 0]);
+        ctx.fill();
+
+        // Suman silhouette waiting by a warm porch lantern & welcoming golden fireflies during Ride Home!
+        // Warm hanging porch lantern
+        const lanX = lm.x + 38;
+        const lanY = sidewalkY - 96;
+        ctx.strokeStyle = '#3B231B';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(lanX, sidewalkY - 118);
+        ctx.lineTo(lanX, lanY - 8);
+        ctx.stroke();
+        const lanGlow = ctx.createRadialGradient(lanX, lanY, 3, lanX, lanY, isRideHome ? 82 : 44);
+        lanGlow.addColorStop(0, isRideHome ? 'rgba(255, 224, 128, 0.82)' : 'rgba(255, 210, 120, 0.48)');
+        lanGlow.addColorStop(1, 'rgba(255, 190, 85, 0)');
+        ctx.fillStyle = lanGlow;
+        ctx.beginPath();
+        ctx.arc(lanX, lanY, isRideHome ? 82 : 44, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FFF0BA';
+        ctx.beginPath();
+        ctx.roundRect(lanX - 6, lanY - 8, 12, 16, 4);
+        ctx.fill();
+
+        if (isRideHome) {
+          ctx.fillStyle = '#4E2A28';
+          ctx.beginPath();
+          ctx.arc(lm.x, sidewalkY - 52, 9, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(lm.x - 12, sidewalkY - 6);
+          ctx.lineTo(lm.x - 7, sidewalkY - 40);
+          ctx.lineTo(lm.x + 7, sidewalkY - 40);
+          ctx.lineTo(lm.x + 12, sidewalkY - 6);
+          ctx.closePath();
+          ctx.fill();
+
+          // Drifting golden fireflies welcoming Mr. Homemaker home to Suman!
+          for (let f = 0; f < 14; f++) {
+            const fx = lm.x - 110 + ((f * 37) % 220) + Math.sin(this.time * 1.8 + f * 1.3) * 18;
+            const fy = sidewalkY - 35 - ((f * 29) % 130) + Math.cos(this.time * 2.2 + f) * 12;
+            const pulse = 0.45 + Math.sin(this.time * 4.5 + f * 1.7) * 0.55;
+            const fg = ctx.createRadialGradient(fx, fy, 1, fx, fy, 12);
+            fg.addColorStop(0, `rgba(255, 232, 130, ${0.85 * pulse})`);
+            fg.addColorStop(1, 'rgba(255, 210, 90, 0)');
+            ctx.fillStyle = fg;
+            ctx.beginPath();
+            ctx.arc(fx, fy, 12, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = `rgba(255, 250, 210, ${pulse})`;
+            ctx.beginPath();
+            ctx.arc(fx, fy, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Cozy lit side windows
+        ctx.fillStyle = '#FFD584';
+        ctx.fillRect(left + 28, topY + 62, 42, 46);
+        ctx.fillRect(left + lm.width - 70, topY + 62, 42, 46);
+      } else if (lm.type === 'balcony') {
+        // Upstairs glowing balcony for Alejandra
+        ctx.fillStyle = '#FFE3A3';
+        ctx.beginPath();
+        ctx.roundRect(lm.x - 32, topY + 42, 64, 66, [24, 24, 0, 0]);
+        ctx.fill();
+        // Alejandra silhouette
+        ctx.fillStyle = '#332234';
+        ctx.beginPath();
+        ctx.arc(lm.x + 6, topY + 84, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(lm.x - 2, topY + 92, 16, 16);
+        // Wrought-iron balcony railing
+        ctx.strokeStyle = '#191B29';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(lm.x - 52, topY + 94, 104, 24);
+        for (let r = -44; r <= 44; r += 11) {
+          ctx.beginPath();
+          ctx.moveTo(lm.x + r, topY + 94);
+          ctx.lineTo(lm.x + r, topY + 118);
+          ctx.stroke();
+        }
+        // Lower door
+        ctx.fillStyle = '#3A231E';
+        ctx.beginPath();
+        ctx.roundRect(lm.x - 22, sidewalkY - 72, 44, 72, [18, 18, 0, 0]);
+        ctx.fill();
+      } else if (lm.type === 'clinic') {
+        // Warm illuminated clinic entrance + cross emblem
+        ctx.fillStyle = '#F7E7C2';
+        ctx.fillRect(lm.x - 38, sidewalkY - 78, 76, 78);
+        ctx.fillStyle = '#D95D52';
+        ctx.fillRect(lm.x - 5, topY + 46, 10, 30);
+        ctx.fillRect(lm.x - 15, topY + 56, 30, 10);
+        // Lit windows
+        ctx.fillStyle = '#FFE3A8';
+        ctx.fillRect(left + 26, topY + 110, 44, 42);
+        ctx.fillRect(left + lm.width - 70, topY + 110, 44, 42);
+      } else {
+        // Warm Mexican house / plaza arch
+        ctx.fillStyle = '#FFE09E';
+        ctx.fillRect(left + 28, topY + 55, 44, 48);
+        ctx.fillRect(left + lm.width - 72, topY + 55, 44, 48);
+        ctx.fillStyle = isTarget ? '#FFD57D' : '#3C231D';
+        ctx.beginPath();
+        ctx.roundRect(lm.x - 23, sidewalkY - 76, 46, 76, [20, 20, 0, 0]);
+        ctx.fill();
+
+        // Isaac's lively puppy Barto wagging his tail outside Casa de Isaac & Barto (barks & leaps on Honk!)
+        if (lm.id === 'isaac') {
+          const bx = lm.x + 48;
+          const distToRider = scooter ? Math.abs(scooter.x - lm.x) : 999;
+          const excited = distToRider < 240 || bartoJumpTimer > 0;
+          const jumping = bartoJumpTimer > 0;
+          const hop = jumping
+            ? Math.abs(Math.sin(this.time * 16)) * 18
+            : excited
+              ? Math.abs(Math.sin(this.time * 10)) * 5
+              : Math.abs(Math.sin(this.time * 4)) * 1.5;
+          const tailWag = Math.sin(this.time * (jumping ? 32 : excited ? 22 : 11)) * 8;
+
+          // Wagging tail
+          ctx.strokeStyle = '#D98E4B';
+          ctx.lineWidth = 3.5;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(bx + 10, sidewalkY - 11 - hop);
+          ctx.lineTo(bx + 17, sidewalkY - 18 - hop + tailWag * 0.4);
+          ctx.stroke();
+
+          // Barto body (warm honey-caramel with cute cream spot)
+          ctx.fillStyle = '#DF9550';
+          ctx.beginPath();
+          ctx.ellipse(bx, sidewalkY - 10 - hop, 12, 8, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#FFF0D4';
+          ctx.beginPath();
+          ctx.ellipse(bx - 3, sidewalkY - 9 - hop, 5, 4, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Little red bandana collar
+          ctx.fillStyle = '#E04F5F';
+          ctx.beginPath();
+          ctx.moveTo(bx - 10, sidewalkY - 14 - hop);
+          ctx.lineTo(bx - 2, sidewalkY - 14 - hop);
+          ctx.lineTo(bx - 6, sidewalkY - 7 - hop);
+          ctx.closePath();
+          ctx.fill();
+
+          // Barto head & floppy ears
+          ctx.fillStyle = '#DF9550';
+          ctx.beginPath();
+          ctx.arc(bx - 9, sidewalkY - 19 - hop, 7.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#9C5728';
+          ctx.beginPath();
+          ctx.ellipse(bx - 4, sidewalkY - 19 - hop, 3, 5.5, -0.25, 0, Math.PI * 2);
+          ctx.fill();
+          // Tiny nose & bright eye
+          ctx.fillStyle = '#1E1410';
+          ctx.beginPath();
+          ctx.arc(bx - 12, sidewalkY - 20 - hop, 1.4, 0, Math.PI * 2);
+          ctx.arc(bx - 16, sidewalkY - 18 - hop, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (jumping) {
+            ctx.fillStyle = '#FFE8A6';
+            ctx.font = '800 12px Nunito, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('🐾 Woof! Woof!', bx, sidewalkY - 36 - hop);
+          } else if (excited) {
+            ctx.fillStyle = '#FFE3A3';
+            ctx.font = '800 11px Nunito, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('🐾 Barto!', bx, sidewalkY - 34 - hop);
+          }
+        }
+      }
+
+      // Signboard plaque
+      ctx.fillStyle = 'rgba(20, 24, 42, 0.85)';
+      ctx.strokeStyle = isTarget ? '#FFBE55' : 'rgba(255, 209, 130, 0.45)';
+      ctx.lineWidth = isTarget ? 2 : 1;
+      ctx.beginPath();
+      ctx.roundRect(lm.x - 94, topY + 14, 188, 25, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = isTarget ? '#FFE3A4' : '#E8DFC8';
+      ctx.font = '700 12px Nunito, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(lm.name, lm.x, topY + 31);
+
+      // Floating glowing chevron marker when active target
+      if (isTarget) {
+        const bob = Math.sin(this.time * 4.5) * 7;
+        const my = topY - 40 + bob;
+        ctx.fillStyle = '#FFBE55';
+        ctx.beginPath();
+        ctx.moveTo(lm.x, my + 16);
+        ctx.lineTo(lm.x - 12, my);
+        ctx.lineTo(lm.x + 12, my);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+  }
+
+  _drawPapelPicado(ctx) {
+    const colors = ['#E76F51', '#F4A261', '#E9C46A', '#2A9D8F', '#D95D78'];
+    for (let i = 0; i < STREETLAMP_POSITIONS.length - 1; i++) {
+      if (i % 2 === 1) continue;
+      const x1 = STREETLAMP_POSITIONS[i];
+      const x2 = STREETLAMP_POSITIONS[i + 1];
+      if (x2 < this.cameraX - 60 || x1 > this.cameraX + this.width + 60) continue;
+
+      const yBase = 328;
+      ctx.strokeStyle = 'rgba(255, 224, 178, 0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(x1, yBase);
+      ctx.quadraticCurveTo((x1 + x2) / 2, yBase + 46, x2, yBase);
+      ctx.stroke();
+
+      const count = 9;
+      for (let k = 1; k < count; k++) {
+        const t = k / count;
+        const bx = x1 + (x2 - x1) * t;
+        const sag = 4 * t * (1 - t) * 46;
+        const sway = Math.sin(this.time * 2.5 + i + k * 0.7) * 3;
+        const by = yBase + sag;
+        ctx.fillStyle = colors[(i + k) % colors.length];
+        ctx.globalAlpha = 0.72;
+        ctx.beginPath();
+        ctx.moveTo(bx - 10, by);
+        ctx.lineTo(bx + 10, by);
+        ctx.lineTo(bx + 8 + sway, by + 18);
+        ctx.lineTo(bx + sway, by + 14);
+        ctx.lineTo(bx - 8 + sway, by + 18);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  _drawCityBoard(ctx) {
+    const bx = CITY_BOARD.x;
+    if (bx < this.cameraX - 240 || bx > this.cameraX + this.width + 240) return;
+
+    const sidewalkY = ROAD_Y - 14;
+    const boardW = 216;
+    const boardH = 66;
+    const boardY = sidewalkY - 126;
+
+    // Warm golden backlight glow under the dedicated Aguascalientes streetlamp
+    const glow = ctx.createRadialGradient(bx, boardY + 32, 16, bx, boardY + 32, 145);
+    glow.addColorStop(0, 'rgba(255, 208, 112, 0.45)');
+    glow.addColorStop(1, 'rgba(255, 190, 85, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(bx, boardY + 32, 145, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Colonial sandstone support pillars
+    ctx.fillStyle = '#6D4838';
+    ctx.fillRect(bx - boardW / 2 + 12, boardY + boardH - 4, 14, sidewalkY - (boardY + boardH) + 6);
+    ctx.fillRect(bx + boardW / 2 - 26, boardY + boardH - 4, 14, sidewalkY - (boardY + boardH) + 6);
+    // Stone base plinths
+    ctx.fillStyle = '#8B624D';
+    ctx.fillRect(bx - boardW / 2 + 8, sidewalkY - 16, 22, 16);
+    ctx.fillRect(bx + boardW / 2 - 30, sidewalkY - 16, 22, 16);
+
+    // Illuminated sign plaque (deep colonial teal/indigo with gilded amber border)
+    ctx.fillStyle = '#182442';
+    ctx.strokeStyle = '#FFCA6B';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.roundRect(bx - boardW / 2, boardY, boardW, boardH, 12);
+    ctx.fill();
+    ctx.stroke();
+
+    // Inner decorative hairline border
+    ctx.strokeStyle = 'rgba(255, 224, 158, 0.42)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.roundRect(bx - boardW / 2 + 6, boardY + 6, boardW - 12, boardH - 12, 8);
+    ctx.stroke();
+
+    // Warm mini spotlight bulbs along top edge of board
+    for (let i = -2; i <= 2; i++) {
+      ctx.fillStyle = '#FFF1C2';
+      ctx.beginPath();
+      ctx.arc(bx + i * 42, boardY + 2, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Crisp gilded lettering: BIENVENIDOS A AGUASCALIENTES
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#FFD68A';
+    ctx.font = '800 11px Nunito, sans-serif';
+    ctx.fillText(CITY_BOARD.title, bx, boardY + 25);
+
+    ctx.fillStyle = '#FFF6DF';
+    ctx.font = '700 17px Fraunces, Georgia, serif';
+    ctx.fillText(CITY_BOARD.city, bx, boardY + 49);
+  }
+
+  _drawPoliceVan(ctx, policeVan, scooter) {
+    const vx = policeVan.x;
+    if (vx < this.cameraX - 240 || vx > this.cameraX + this.width + 240) return;
+
+    const baseY = ROAD_Y + 5;
+    const redOn = Math.sin(policeVan.lightTime * 8.5) > 0;
+
+    // Subtle ground shadow
+    ctx.fillStyle = 'rgba(5, 9, 22, 0.46)';
+    ctx.beginPath();
+    ctx.ellipse(vx, baseY + 4, 62, 9, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(vx, baseY);
+    ctx.scale(policeVan.facing, 1);
+
+    // Warm headlights illuminating the rainy street ahead (bright friendly double-flash when greeting!)
+    const flashBoost =
+      policeVan.headlightFlash > 0 && Math.sin(policeVan.headlightFlash * 22) > -0.1 ? 0.42 : 0;
+    const headBeam = ctx.createLinearGradient(56, -24, 215 + flashBoost * 90, -4);
+    headBeam.addColorStop(0, `rgba(255, 240, 185, ${0.34 + flashBoost})`);
+    headBeam.addColorStop(1, 'rgba(255, 215, 130, 0)');
+    ctx.fillStyle = headBeam;
+    ctx.beginPath();
+    ctx.moveTo(56, -30);
+    ctx.lineTo(220 + flashBoost * 95, -56);
+    ctx.lineTo(220 + flashBoost * 95, 14);
+    ctx.lineTo(56, -12);
+    ctx.closePath();
+    ctx.fill();
+
+    // Municipal Van body (navy lower + crisp cream upper)
+    ctx.fillStyle = '#203354';
+    ctx.beginPath();
+    ctx.roundRect(-58, -56, 114, 46, [12, 18, 6, 6]);
+    ctx.fill();
+
+    // Cream upper band
+    ctx.fillStyle = '#ECE4D2';
+    ctx.beginPath();
+    ctx.roundRect(-56, -54, 104, 20, [10, 14, 0, 0]);
+    ctx.fill();
+
+    // Gold municipal trim stripe
+    ctx.fillStyle = '#E6B34B';
+    ctx.fillRect(-57, -33, 112, 4);
+
+    // Warm lit cab window with Officer Victor inside
+    ctx.fillStyle = '#FFE4A8';
+    ctx.beginPath();
+    ctx.roundRect(10, -50, 32, 18, [4, 10, 2, 2]);
+    ctx.fill();
+
+    // Officer Victor silhouette & police cap
+    ctx.fillStyle = '#E0AA82';
+    ctx.beginPath();
+    ctx.arc(24, -40, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#1B2A47';
+    ctx.fillRect(17, -48, 15, 4);
+    ctx.fillRect(25, -45, 7, 2);
+
+    // Rear side window
+    ctx.fillStyle = 'rgba(130, 168, 210, 0.35)';
+    ctx.beginPath();
+    ctx.roundRect(-48, -50, 44, 16, 4);
+    ctx.fill();
+
+    // "POLICÍA" side lettering
+    ctx.save();
+    ctx.scale(policeVan.facing, 1); // keep text readable regardless of travel direction
+    ctx.fillStyle = '#F7E7C4';
+    ctx.font = '800 9.5px Nunito, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('POLICÍA', 0, -18);
+    ctx.restore();
+
+    // Subtle roof lightbar (soft red & blue alternating)
+    ctx.fillStyle = '#141B2B';
+    ctx.fillRect(-10, -61, 24, 5);
+    ctx.fillStyle = redOn ? '#FF5E6C' : '#58A8FF';
+    ctx.beginPath();
+    ctx.roundRect(-9, -65, 11, 5, 2);
+    ctx.fill();
+    ctx.fillStyle = redOn ? '#58A8FF' : '#FF5E6C';
+    ctx.beginPath();
+    ctx.roundRect(3, -65, 11, 5, 2);
+    ctx.fill();
+
+    // Subtle radial halo around roof lights
+    const lGlow = ctx.createRadialGradient(2, -63, 2, 2, -63, 44);
+    lGlow.addColorStop(0, redOn ? 'rgba(255, 96, 114, 0.42)' : 'rgba(92, 172, 255, 0.42)');
+    lGlow.addColorStop(1, 'rgba(92, 172, 255, 0)');
+    ctx.fillStyle = lGlow;
+    ctx.beginPath();
+    ctx.arc(2, -63, 44, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Wheels
+    [-34, 34].forEach((wx) => {
+      ctx.save();
+      ctx.translate(wx, -10);
+      ctx.fillStyle = '#121622';
+      ctx.beginPath();
+      ctx.arc(0, 0, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#C4CEE2';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 6.5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    ctx.restore();
+
+    // Friendly floating badge above Officer Victor's van when nearby
+    const dist = Math.abs(vx - scooter.x);
+    if (policeVan.waveTimer > 0) {
+      ctx.fillStyle = '#FFE8B0';
+      ctx.font = '800 13px Nunito, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('☕ ¡Buenas noches, amigo!', vx, baseY - 78);
+    } else if (!policeVan.coffeeCheckedIn && dist < 340) {
+      const bob = Math.sin(this.time * 4) * 3;
+      ctx.fillStyle = 'rgba(18, 28, 52, 0.88)';
+      ctx.strokeStyle = 'rgba(126, 200, 255, 0.65)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(vx - 76, baseY - 94 + bob, 152, 22, 11);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#D8EEFF';
+      ctx.font = '800 11px Nunito, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('☕ Officer Victor • [H / E]', vx, baseY - 79 + bob);
+    }
+  }
+
+  _drawRoadAndReflections(ctx, helpedEncounters, policeVan) {
+    // Sidewalk curb
+    ctx.fillStyle = '#2A304A';
+    ctx.fillRect(0, ROAD_Y - 14, WORLD_WIDTH, 16);
+    ctx.fillStyle = 'rgba(255, 211, 138, 0.14)';
+    ctx.fillRect(0, ROAD_Y - 14, WORLD_WIDTH, 2);
+
+    // Wet cobblestone road
+    const roadGrad = ctx.createLinearGradient(0, ROAD_Y, 0, VIRTUAL_HEIGHT);
+    roadGrad.addColorStop(0, '#1B2239');
+    roadGrad.addColorStop(0.45, '#13182B');
+    roadGrad.addColorStop(1, '#0B0F1D');
+    ctx.fillStyle = roadGrad;
+    ctx.fillRect(0, ROAD_Y, WORLD_WIDTH, VIRTUAL_HEIGHT - ROAD_Y);
+
+    // Subtle cobblestone rows
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.035)';
+    const startX = Math.floor(this.cameraX / 48) * 48;
+    for (let x = startX; x < this.cameraX + this.width + 64; x += 48) {
+      ctx.fillRect(x + 4, ROAD_Y + 12, 34, 6);
+      ctx.fillRect(x + 22, ROAD_Y + 28, 34, 6);
+      ctx.fillRect(x + 8, ROAD_Y + 48, 36, 7);
+    }
+
+    // Golden streetlamp reflections shimmering on wet pavement
+    for (const lx of STREETLAMP_POSITIONS) {
+      if (lx < this.cameraX - 180 || lx > this.cameraX + this.width + 180) continue;
+      const shimmer = 0.85 + Math.sin(this.time * 4 + lx * 0.03) * 0.15;
+      const refGrad = ctx.createRadialGradient(lx, ROAD_Y + 22, 8, lx, ROAD_Y + 52, 115);
+      refGrad.addColorStop(0, `rgba(255, 194, 92, ${0.26 * shimmer})`);
+      refGrad.addColorStop(0.55, `rgba(255, 174, 72, ${0.09 * shimmer})`);
+      refGrad.addColorStop(1, 'rgba(255, 174, 72, 0)');
+      ctx.fillStyle = refGrad;
+      ctx.beginPath();
+      ctx.ellipse(lx, ROAD_Y + 42, 105, 42, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Wet courtyard stained-glass reflections in front of Parroquia de Aguascalientes
+    const cx = LANDMARKS.church.x;
+    if (cx > this.cameraX - 260 && cx < this.cameraX + this.width + 260) {
+      const shimmer = 0.82 + Math.sin(this.time * 3.2) * 0.18;
+      [
+        { dx: -82, color: `rgba(232, 93, 117, ${0.22 * shimmer})` },
+        { dx: 0, color: `rgba(255, 205, 112, ${0.28 * shimmer})` },
+        { dx: 82, color: `rgba(78, 168, 222, ${0.22 * shimmer})` },
+      ].forEach((pool) => {
+        const g = ctx.createRadialGradient(cx + pool.dx, ROAD_Y + 34, 8, cx + pool.dx, ROAD_Y + 34, 72);
+        g.addColorStop(0, pool.color);
+        g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.ellipse(cx + pool.dx, ROAD_Y + 36, 70, 26, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    // Subtle red & blue wet-puddle reflections underneath Officer Victor's roaming police van
+    if (policeVan && policeVan.x > this.cameraX - 240 && policeVan.x < this.cameraX + this.width + 240) {
+      const redPhase = Math.sin(policeVan.lightTime * 8.5) > 0;
+      const pGlow = ctx.createRadialGradient(
+        policeVan.x,
+        ROAD_Y + 24,
+        6,
+        policeVan.x,
+        ROAD_Y + 26,
+        105
+      );
+      pGlow.addColorStop(
+        0,
+        redPhase ? 'rgba(255, 92, 112, 0.28)' : 'rgba(84, 168, 255, 0.28)'
+      );
+      pGlow.addColorStop(
+        0.5,
+        redPhase ? 'rgba(84, 168, 255, 0.12)' : 'rgba(255, 92, 112, 0.12)'
+      );
+      pGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = pGlow;
+      ctx.beginPath();
+      ctx.ellipse(policeVan.x, ROAD_Y + 28, 102, 26, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Extra warm reflection if player re-hung the fallen lantern
+    if (helpedEncounters.has('lantern')) {
+      const lx = 4175;
+      const glow = ctx.createRadialGradient(lx, ROAD_Y - 120, 10, lx, ROAD_Y - 120, 170);
+      glow.addColorStop(0, 'rgba(255, 196, 86, 0.45)');
+      glow.addColorStop(1, 'rgba(255, 196, 86, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(lx, ROAD_Y - 120, 170, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  _drawObstacles(ctx) {
+    for (const obs of OBSTACLES) {
+      if (obs.x + obs.width < this.cameraX - 100 || obs.x - obs.width > this.cameraX + this.width + 100) {
+        continue;
+      }
+
+      if (obs.type === 'puddle') {
+        const rx = obs.width * 0.5;
+        ctx.fillStyle = 'rgba(72, 116, 172, 0.36)';
+        ctx.beginPath();
+        ctx.ellipse(obs.x, ROAD_Y + 18, rx, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Warm golden puddle rim & animated rain ripple
+        ctx.strokeStyle = 'rgba(255, 214, 134, 0.38)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.ellipse(obs.x, ROAD_Y + 18, rx - 4, 8.5, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const ripplePhase = (this.time * 1.4 + obs.x * 0.01) % 1;
+        ctx.strokeStyle = `rgba(200, 228, 255, ${(1 - ripplePhase) * 0.55})`;
+        ctx.beginPath();
+        ctx.ellipse(obs.x - 10, ROAD_Y + 18, 6 + ripplePhase * 22, 2 + ripplePhase * 5, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (obs.type === 'tope') {
+        // Classic Mexican speed bump (tope) with yellow caution stripes
+        const half = obs.width * 0.5;
+        ctx.fillStyle = '#3B3F54';
+        ctx.beginPath();
+        ctx.moveTo(obs.x - half, ROAD_Y + 16);
+        ctx.quadraticCurveTo(obs.x, ROAD_Y - 8, obs.x + half, ROAD_Y + 16);
+        ctx.closePath();
+        ctx.fill();
+
+        // Faded amber caution bands
+        ctx.strokeStyle = '#F2B84B';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(obs.x - 12, ROAD_Y + 12);
+        ctx.lineTo(obs.x - 6, ROAD_Y + 4);
+        ctx.moveTo(obs.x + 6, ROAD_Y + 12);
+        ctx.lineTo(obs.x + 12, ROAD_Y + 4);
+        ctx.stroke();
+
+        // Small roadside diamond TOPE sign on sidewalk so players always see it coming
+        ctx.strokeStyle = '#5B627A';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(obs.x, ROAD_Y - 14);
+        ctx.lineTo(obs.x, ROAD_Y - 48);
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(obs.x, ROAD_Y - 56);
+        ctx.rotate(Math.PI / 4);
+        ctx.fillStyle = '#F4BA49';
+        ctx.fillRect(-8, -8, 16, 16);
+        ctx.strokeStyle = '#2B2014';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(-7, -7, 14, 14);
+        ctx.restore();
+      } else if (obs.type === 'cobble') {
+        // Textured uneven cobblestone patch
+        const half = obs.width * 0.5;
+        ctx.fillStyle = 'rgba(255, 208, 130, 0.14)';
+        for (let cx = obs.x - half; cx < obs.x + half; cx += 18) {
+          ctx.beginPath();
+          ctx.ellipse(cx + 8, ROAD_Y + 14 + ((cx % 3) * 3), 7, 3.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+  }
+
+  _drawStreetEncounters(ctx, helpedEncounters) {
+    const baseY = ROAD_Y - 14;
+    for (const enc of STREET_ENCOUNTERS) {
+      if (enc.x < this.cameraX - 120 || enc.x > this.cameraX + this.width + 120) continue;
+      const helped = helpedEncounters.has(enc.id);
+
+      // Soft warm halo if still waiting for help
+      if (!helped) {
+        const pulse = 0.72 + Math.sin(this.time * 4) * 0.28;
+        const g = ctx.createRadialGradient(enc.x, baseY - 26, 6, enc.x, baseY - 26, 54);
+        g.addColorStop(0, `rgba(255, 198, 102, ${0.32 * pulse})`);
+        g.addColorStop(1, 'rgba(255, 198, 102, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(enc.x, baseY - 26, 54, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Floating little amber heart-quest icon
+        ctx.fillStyle = '#FFD37D';
+        ctx.font = '800 13px Nunito, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('♥ ?', enc.x, baseY - 72 + Math.sin(this.time * 3.8) * 4);
+      }
+
+      if (enc.id === 'puppy') {
+        // Canelita the cinnamon puppy
+        if (helped) {
+          ctx.fillStyle = '#F2C14E';
+          ctx.beginPath();
+          ctx.ellipse(enc.x, baseY - 5, 18, 7, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        const shiver = helped ? 0 : Math.sin(this.time * 28) * 1.4;
+        ctx.fillStyle = '#C97A4A';
+        ctx.beginPath();
+        ctx.ellipse(enc.x + shiver, baseY - 12, 12, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(enc.x + 9 + shiver, baseY - 20, 7, 0, Math.PI * 2);
+        ctx.fill();
+        // Floppy ear
+        ctx.fillStyle = '#8F4E2B';
+        ctx.beginPath();
+        ctx.ellipse(enc.x + 6 + shiver, baseY - 19, 3, 5, 0.3, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (enc.id === 'oranges') {
+        // Neighbor Alma
+        ctx.fillStyle = helped ? '#F2BE4B' : '#6A5B7B';
+        ctx.beginPath();
+        ctx.roundRect(enc.x - 11, baseY - 42, 22, 42, [10, 10, 2, 2]);
+        ctx.fill();
+        ctx.fillStyle = '#E8B897';
+        ctx.beginPath();
+        ctx.arc(enc.x, baseY - 50, 9, 0, Math.PI * 2);
+        ctx.fill();
+        // Scattered bright oranges if not yet helped
+        if (!helped) {
+          ctx.fillStyle = '#F78C2B';
+          [-26, -16, 18, 28, 36].forEach((ox, idx) => {
+            ctx.beginPath();
+            ctx.arc(enc.x + ox, baseY - 4 + (idx % 2) * 2, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+      } else if (enc.id === 'guitarist') {
+        // Mateo seated with guitar
+        ctx.fillStyle = '#4B5E78';
+        ctx.fillRect(enc.x - 12, baseY - 38, 24, 38);
+        ctx.fillStyle = '#E0B290';
+        ctx.beginPath();
+        ctx.arc(enc.x, baseY - 46, 9, 0, Math.PI * 2);
+        ctx.fill();
+        // Sombrero / hat
+        ctx.fillStyle = '#3B2820';
+        ctx.fillRect(enc.x - 15, baseY - 54, 30, 4);
+        ctx.fillRect(enc.x - 8, baseY - 61, 16, 8);
+        // Cedar guitar
+        ctx.fillStyle = '#B86B35';
+        ctx.beginPath();
+        ctx.ellipse(enc.x + 8, baseY - 22, 10, 7, -0.35, 0, Math.PI * 2);
+        ctx.fill();
+        if (helped) {
+          // Floating music notes
+          const ny = baseY - 68 - ((this.time * 18) % 24);
+          ctx.fillStyle = '#FFD786';
+          ctx.font = 'bold 16px Nunito, sans-serif';
+          ctx.fillText('♪', enc.x + 14, ny);
+        }
+      } else if (enc.id === 'lantern') {
+        const ly = helped ? baseY - 110 : baseY - 12;
+        if (helped) {
+          ctx.strokeStyle = 'rgba(255, 224, 160, 0.5)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(enc.x, baseY - 155);
+          ctx.lineTo(enc.x, ly - 14);
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#FFB84D';
+        ctx.beginPath();
+        ctx.ellipse(enc.x, ly, 11, 14, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FFF2C2';
+        ctx.beginPath();
+        ctx.ellipse(enc.x, ly, 5, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  _drawStreetlamps(ctx, glowPass) {
+    const sidewalkY = ROAD_Y - 14;
+    for (const lx of STREETLAMP_POSITIONS) {
+      if (lx < this.cameraX - 200 || lx > this.cameraX + this.width + 200) continue;
+      const topY = sidewalkY - 222;
+
+      if (!glowPass) {
+        // Ornate dark iron post
+        ctx.strokeStyle = '#181E30';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(lx, sidewalkY);
+        ctx.lineTo(lx, topY);
+        ctx.stroke();
+
+        // Decorative base & arm
+        ctx.fillStyle = '#181E30';
+        ctx.fillRect(lx - 8, sidewalkY - 18, 16, 18);
+        ctx.fillRect(lx - 14, topY - 4, 28, 6);
+
+        // Glowing warm amber lantern bulb
+        ctx.fillStyle = '#FFF1C2';
+        ctx.beginPath();
+        ctx.roundRect(lx - 9, topY + 2, 18, 22, 6);
+        ctx.fill();
+      } else {
+        // Volumetric warm yellow halo & downward cone
+        const halo = ctx.createRadialGradient(lx, topY + 12, 8, lx, topY + 12, 128);
+        halo.addColorStop(0, 'rgba(255, 208, 112, 0.42)');
+        halo.addColorStop(0.45, 'rgba(255, 184, 77, 0.14)');
+        halo.addColorStop(1, 'rgba(255, 184, 77, 0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(lx, topY + 12, 128, 0, Math.PI * 2);
+        ctx.fill();
+
+        const cone = ctx.createLinearGradient(lx, topY + 14, lx, ROAD_Y + 34);
+        cone.addColorStop(0, 'rgba(255, 206, 110, 0.16)');
+        cone.addColorStop(1, 'rgba(255, 190, 85, 0)');
+        ctx.fillStyle = cone;
+        ctx.beginPath();
+        ctx.moveTo(lx - 10, topY + 20);
+        ctx.lineTo(lx + 10, topY + 20);
+        ctx.lineTo(lx + 108, ROAD_Y + 34);
+        ctx.lineTo(lx - 108, ROAD_Y + 34);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+  }
+
+  _drawScooter(ctx, scooter) {
+    const sx = scooter.x;
+    const groundY = ROAD_Y + 14;
+    const sy = groundY - scooter.hopY;
+
+    // Ground shadow
+    const shadowScale = Math.max(0.55, 1 - scooter.hopY / 95);
+    ctx.fillStyle = 'rgba(5, 8, 20, 0.52)';
+    ctx.beginPath();
+    ctx.ellipse(sx, groundY + 3, 42 * shadowScale, 8 * shadowScale, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.scale(scooter.facing, 1);
+    ctx.rotate(scooter.leanAngle);
+
+    // Multi-layered volumetric golden headlight cone cutting through the midnight rain mist
+    const outerCone = ctx.createLinearGradient(28, -36, 340, -6);
+    outerCone.addColorStop(0, 'rgba(255, 224, 132, 0.34)');
+    outerCone.addColorStop(0.45, 'rgba(255, 198, 92, 0.16)');
+    outerCone.addColorStop(1, 'rgba(255, 184, 72, 0)');
+    ctx.fillStyle = outerCone;
+    ctx.beginPath();
+    ctx.moveTo(27, -40);
+    ctx.lineTo(345, -94);
+    ctx.lineTo(345, 28);
+    ctx.lineTo(27, -26);
+    ctx.closePath();
+    ctx.fill();
+
+    // Bright inner warm-white headlight core beam
+    const coreBeam = ctx.createLinearGradient(28, -35, 240, -10);
+    coreBeam.addColorStop(0, 'rgba(255, 248, 212, 0.56)');
+    coreBeam.addColorStop(0.55, 'rgba(255, 222, 138, 0.22)');
+    coreBeam.addColorStop(1, 'rgba(255, 206, 108, 0)');
+    ctx.fillStyle = coreBeam;
+    ctx.beginPath();
+    ctx.moveTo(28, -38);
+    ctx.lineTo(245, -60);
+    ctx.lineTo(245, 10);
+    ctx.lineTo(28, -28);
+    ctx.closePath();
+    ctx.fill();
+
+    // Soft illuminated mist/rain motes sparkling inside the golden headlight cone
+    for (let m = 0; m < 7; m++) {
+      const mx = 52 + ((m * 43 + this.time * 95) % 210);
+      const my = -36 + Math.sin(this.time * 5 + m * 1.9) * (10 + (mx / 260) * 26);
+      const alpha = (1 - mx / 280) * 0.42;
+      ctx.fillStyle = `rgba(255, 245, 208, ${alpha})`;
+      ctx.beginPath();
+      ctx.arc(mx, my, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Wheels
+    const drawWheel = (wx) => {
+      ctx.save();
+      ctx.translate(wx, -11);
+      ctx.fillStyle = '#141926';
+      ctx.beginPath();
+      ctx.arc(0, 0, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#C9D3E6';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 6.5, 0, Math.PI * 2);
+      ctx.stroke();
+      // Rotating spoke
+      ctx.rotate(scooter.wheelAngle * scooter.facing);
+      ctx.beginPath();
+      ctx.moveTo(-6, 0);
+      ctx.lineTo(6, 0);
+      ctx.stroke();
+      ctx.restore();
+    };
+    drawWheel(-24);
+    drawWheel(24);
+
+    // Scooter chassis (vintage cream & teal)
+    ctx.fillStyle = '#2F7A78';
+    ctx.beginPath();
+    ctx.roundRect(-34, -30, 56, 17, 9);
+    ctx.fill();
+
+    // Front shield & handlebars
+    ctx.fillStyle = '#F5E7C8';
+    ctx.beginPath();
+    ctx.moveTo(14, -14);
+    ctx.quadraticCurveTo(28, -20, 26, -44);
+    ctx.lineTo(18, -44);
+    ctx.quadraticCurveTo(18, -22, 8, -14);
+    ctx.closePath();
+    ctx.fill();
+
+    // Headlight housing
+    ctx.fillStyle = '#FFF5CE';
+    ctx.beginPath();
+    ctx.arc(27, -38, 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Rear tail light
+    ctx.fillStyle = '#FF5E6C';
+    ctx.beginPath();
+    ctx.arc(-34, -24, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Insulated Delivery Bag (bounces with scooter.bagBounceY!)
+    const bagY = -56 + scooter.bagBounceY * 0.14;
+    ctx.fillStyle = '#C44536';
+    ctx.strokeStyle = '#F5DFB8';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-45, bagY, 27, 26, 6);
+    ctx.fill();
+    ctx.stroke();
+    // Little heart emblem on the delivery box
+    ctx.fillStyle = '#FFE3A3';
+    ctx.font = 'bold 12px Nunito, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('♥', -31.5, bagY + 17);
+
+    // Rising steam from delivery box when carrying hot food
+    if (scooter.carryingFood && scooter.foodTemp > 30) {
+      const steamAlpha = Math.min(0.75, scooter.foodTemp / 120);
+      for (let s = 0; s < 3; s++) {
+        const phase = (this.time * 1.6 + s * 0.35) % 1;
+        const stx = -34 - phase * 12 + Math.sin(this.time * 5 + s) * 3;
+        const sty = bagY - 4 - phase * 22;
+        ctx.fillStyle = `rgba(255, 246, 229, ${(1 - phase) * steamAlpha})`;
+        ctx.beginPath();
+        ctx.arc(stx, sty, 3 + phase * 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Mr. Homemaker (warm mustard raincoat, cozy scarf, round helmet)
+    // Flowing red scarf
+    const scarfWave = Math.sin(this.time * 9) * (3 + scooter.speedRatio * 5);
+    ctx.strokeStyle = '#E05A4F';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-2, -52);
+    ctx.quadraticCurveTo(-14, -52 + scarfWave * 0.4, -22, -46 + scarfWave);
+    ctx.stroke();
+
+    // Yellow raincoat body
+    ctx.fillStyle = '#F2B93B';
+    ctx.beginPath();
+    ctx.roundRect(-12, -56, 22, 30, 9);
+    ctx.fill();
+
+    // Arm holding handlebar
+    ctx.strokeStyle = '#E0A42B';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(4, -48);
+    ctx.lineTo(19, -43);
+    ctx.stroke();
+
+    // Head & cozy helmet
+    ctx.fillStyle = '#E6B48F';
+    ctx.beginPath();
+    ctx.arc(2, -65, 10, 0, Math.PI * 2);
+    ctx.fill();
+    // Friendly mustache
+    ctx.fillStyle = '#3B251B';
+    ctx.fillRect(6, -63, 6, 2.5);
+    // Warm cream helmet with amber stripe
+    ctx.fillStyle = '#F7EAD2';
+    ctx.beginPath();
+    ctx.arc(1, -67, 11.5, Math.PI * 0.95, Math.PI * 2.08);
+    ctx.fill();
+    ctx.strokeStyle = '#D95D48';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(1, -67, 10.5, Math.PI * 1.1, Math.PI * 1.9);
+    ctx.stroke();
+
+    // Honk ring animation
+    if (scooter.honkPulse > 0) {
+      const r = 10 + (1 - scooter.honkPulse) * 34;
+      ctx.strokeStyle = `rgba(255, 224, 148, ${scooter.honkPulse})`;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(34, -42, r, -0.7, 0.7);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  _drawParticlesAndTexts(ctx) {
+    for (const p of this.particles) {
+      const alpha = Math.max(0, p.life / p.maxLife);
+      if (p.type === 'drop') {
+        ctx.fillStyle = `rgba(182, 218, 255, ${alpha * 0.85})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.type === 'heart') {
+        ctx.fillStyle = `rgba(255, 115, 132, ${alpha})`;
+        ctx.font = `bold ${Math.round(p.size + 6)}px Nunito, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText('♥', p.x, p.y);
+      }
+    }
+
+    for (const ft of this.floatingTexts) {
+      const alpha = Math.min(1, (ft.life / ft.maxLife) * 1.6);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.font = '800 15px Nunito, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(10, 14, 28, 0.75)';
+      ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
+      ctx.fillStyle = ft.color;
+      ctx.fillText(ft.text, ft.x, ft.y);
+      ctx.restore();
+    }
+  }
+
+  _drawRain(ctx, rainIntensity) {
+    const clamped = Math.max(0.16, rainIntensity);
+    const activeCount = Math.min(this.rainDrops.length, Math.floor(this.rainDrops.length * Math.min(1.5, clamped)));
+    ctx.strokeStyle = `rgba(196, 218, 255, ${Math.min(0.36, 0.14 + clamped * 0.13)})`;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (let i = 0; i < activeCount; i++) {
+      const d = this.rainDrops[i];
+      ctx.moveTo(d.x, d.y);
+      ctx.lineTo(d.x - 4.5 * d.depth * clamped, d.y + d.len * d.depth);
+    }
+    ctx.lineWidth = clamped > 1.35 ? 1.55 : 1.25;
+    ctx.stroke();
+
+    // Subtle heavy rain mist veil during intense Order 3-4 downpours
+    if (clamped > 1.25) {
+      ctx.fillStyle = `rgba(18, 28, 56, ${(clamped - 1.25) * 0.16})`;
+      ctx.fillRect(0, 0, this.width, VIRTUAL_HEIGHT);
+    }
+  }
+}

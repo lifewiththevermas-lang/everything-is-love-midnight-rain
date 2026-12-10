@@ -1,0 +1,1043 @@
+export class VignetteRenderer {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.time = 0;
+  }
+
+  render(dt, scene) {
+    this.time += dt;
+    const ctx = this.ctx;
+    const w = this.canvas.width;
+    const h = this.canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    if (!scene) return;
+
+    switch (scene.type) {
+      case 'chef':
+        this._drawChefScene(ctx, w, h, scene);
+        break;
+      case 'puppy':
+        this._drawPuppyScene(ctx, w, h, scene);
+        break;
+      case 'oranges':
+        this._drawOrangesScene(ctx, w, h, scene);
+        break;
+      case 'guitarist':
+        this._drawGuitaristScene(ctx, w, h, scene);
+        break;
+      case 'lantern':
+        this._drawLanternScene(ctx, w, h, scene);
+        break;
+      case 'delivery':
+        this._drawDeliveryScene(ctx, w, h, scene);
+        break;
+      case 'serenade':
+        this._drawSerenadeScene(ctx, w, h, scene);
+        break;
+      case 'dinner':
+        this._drawDinnerScene(ctx, w, h, scene);
+        break;
+      case 'police_coffee':
+        this._drawPoliceCoffeeScene(ctx, w, h, scene);
+        break;
+      case 'homecoming':
+        this._drawHomecomingScene(ctx, w, h, scene);
+        break;
+      default:
+        this._drawDeliveryScene(ctx, w, h, scene);
+    }
+  }
+
+  _drawNightBackdrop(ctx, w, h, warmth = 0.25) {
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#0C142B');
+    g.addColorStop(1, '#1B2748');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+
+    const glow = ctx.createRadialGradient(w * 0.5, h * 0.45, 20, w * 0.5, h * 0.45, w * 0.52);
+    glow.addColorStop(0, `rgba(255, 198, 102, ${warmth})`);
+    glow.addColorStop(1, 'rgba(255, 198, 102, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  _drawRainOverlay(ctx, w, h, count = 48, alpha = 0.25) {
+    ctx.strokeStyle = `rgba(195, 220, 255, ${alpha})`;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    for (let i = 0; i < count; i++) {
+      const rx = ((i * 89 + this.time * -75) % (w + 60) + (w + 60)) % (w + 60) - 30;
+      const ry = ((i * 53 + this.time * 360) % (h + 40));
+      ctx.moveTo(rx, ry);
+      ctx.lineTo(rx - 5, ry + 16);
+    }
+    ctx.stroke();
+  }
+
+  _drawChefScene(ctx, w, h, scene) {
+    // Cozy warm terracotta kitchen interior framed by rainy night arch
+    this._drawNightBackdrop(ctx, w, h, 0.38);
+
+    // Kitchen wall & golden light
+    ctx.fillStyle = '#3C1F1B';
+    ctx.fillRect(65, 20, w - 130, h - 40);
+    const kGlow = ctx.createRadialGradient(w * 0.5, h * 0.42, 16, w * 0.5, h * 0.42, 300);
+    kGlow.addColorStop(0, 'rgba(255, 214, 126, 0.55)');
+    kGlow.addColorStop(1, 'rgba(255, 162, 72, 0)');
+    ctx.fillStyle = kGlow;
+    ctx.fillRect(65, 20, w - 130, h - 40);
+
+    // Hanging copper pots
+    for (let i = 0; i < 4; i++) {
+      const px = 175 + i * 135;
+      ctx.strokeStyle = '#754634';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(px, 20);
+      ctx.lineTo(px, 68);
+      ctx.stroke();
+      ctx.fillStyle = '#C97040';
+      ctx.beginPath();
+      ctx.arc(px, 82, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 232, 178, 0.4)';
+      ctx.beginPath();
+      ctx.arc(px - 6, 77, 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Chef Diana
+    const cx = w * 0.42;
+    const cy = 172;
+    ctx.fillStyle = '#FFF4DF';
+    ctx.beginPath();
+    ctx.roundRect(cx - 44, cy + 16, 88, 95, 24);
+    ctx.fill();
+    // Red kitchen neckerchief
+    ctx.fillStyle = '#C94436';
+    ctx.beginPath();
+    ctx.moveTo(cx - 22, cy + 20);
+    ctx.lineTo(cx + 22, cy + 20);
+    ctx.lineTo(cx, cy + 44);
+    ctx.closePath();
+    ctx.fill();
+    // Warm hair & bun behind face
+    ctx.fillStyle = '#3B221C';
+    ctx.beginPath();
+    ctx.arc(cx - 28, cy - 16, 13, 0, Math.PI * 2);
+    ctx.arc(cx, cy - 12, 33, Math.PI * 0.85, Math.PI * 2.15);
+    ctx.fill();
+    // Face
+    ctx.fillStyle = '#E3AE88';
+    ctx.beginPath();
+    ctx.arc(cx, cy - 8, 29, 0, Math.PI * 2);
+    ctx.fill();
+    // Warm smile
+    ctx.strokeStyle = '#4B241A';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(cx, cy - 1, 10, 0.15 * Math.PI, 0.85 * Math.PI);
+    ctx.stroke();
+    // Happy eyes
+    ctx.strokeStyle = '#2B1912';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(cx - 11, cy - 13, 5, Math.PI, 0);
+    ctx.arc(cx + 11, cy - 13, 5, Math.PI, 0);
+    ctx.stroke();
+    // Chef toque hat
+    ctx.fillStyle = '#FFFDF7';
+    ctx.beginPath();
+    ctx.roundRect(cx - 26, cy - 58, 52, 26, 8);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx - 14, cy - 58, 16, 0, Math.PI * 2);
+    ctx.arc(cx, cy - 64, 18, 0, Math.PI * 2);
+    ctx.arc(cx + 14, cy - 58, 16, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Wooden counter & steaming Mexican comfort meal
+    ctx.fillStyle = '#733D28';
+    ctx.fillRect(50, h - 74, w - 100, 74);
+    ctx.fillStyle = '#96563A';
+    ctx.fillRect(50, h - 74, w - 100, 12);
+
+    // Hot food parcel on counter
+    const fx = w * 0.63;
+    const fy = h - 108;
+    ctx.fillStyle = '#F6DFB3';
+    ctx.strokeStyle = '#C94E3B';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(fx - 44, fy, 88, 38, 10);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#C94E3B';
+    ctx.font = '800 13px Nunito, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('HOT & FRESH', fx, fy + 24);
+
+    // Rising aromatic steam
+    for (let s = 0; s < 4; s++) {
+      const p = (this.time * 0.8 + s * 0.25) % 1;
+      const sx = fx - 24 + s * 16 + Math.sin(this.time * 3 + s) * 8;
+      const sy = fy - 8 - p * 68;
+      ctx.fillStyle = `rgba(255, 248, 232, ${(1 - p) * 0.55})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 7 + p * 9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Rain framing edges
+    this._drawRainOverlay(ctx, 68, h, 14, 0.35);
+    ctx.save();
+    ctx.translate(w - 68, 0);
+    this._drawRainOverlay(ctx, 68, h, 14, 0.35);
+    ctx.restore();
+
+    if (scene.dishName) {
+      ctx.fillStyle = 'rgba(255, 224, 158, 0.9)';
+      ctx.font = 'italic 600 15px Fraunces, Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(scene.dishName, fx, h - 32);
+    }
+  }
+
+  _drawPuppyScene(ctx, w, h, scene) {
+    this._drawNightBackdrop(ctx, w, h, scene.helped ? 0.42 : 0.22);
+    // Cobblestone floor & terracotta awning shadow
+    ctx.fillStyle = '#202840';
+    ctx.fillRect(0, h - 80, w, 80);
+    ctx.fillStyle = '#6E322A';
+    ctx.fillRect(0, 0, w, 46);
+
+    const cx = w * 0.5;
+    const cy = h - 102;
+    const shiver = scene.helped ? 0 : Math.sin(this.time * 26) * 2.5;
+
+    if (scene.helped) {
+      // Cozy mustard dry towel nest
+      ctx.fillStyle = '#F2BC46';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + 28, 86, 26, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Canelita body & adorable face
+    ctx.fillStyle = '#C97B4B';
+    ctx.beginPath();
+    ctx.ellipse(cx + shiver, cy + 8, 46, 32, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx + 28 + shiver, cy - 22, 28, 0, Math.PI * 2);
+    ctx.fill();
+    // Floppy ears
+    ctx.fillStyle = '#8B4A28';
+    ctx.beginPath();
+    ctx.ellipse(cx + 6 + shiver, cy - 22, 11, 20, 0.35, 0, Math.PI * 2);
+    ctx.ellipse(cx + 49 + shiver, cy - 19, 10, 18, -0.3, 0, Math.PI * 2);
+    ctx.fill();
+    // Eyes & nose
+    ctx.fillStyle = '#1E1512';
+    ctx.beginPath();
+    ctx.arc(cx + 22 + shiver, cy - 25, 4.5, 0, Math.PI * 2);
+    ctx.arc(cx + 39 + shiver, cy - 25, 4.5, 0, Math.PI * 2);
+    ctx.arc(cx + 31 + shiver, cy - 14, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FFF';
+    ctx.beginPath();
+    ctx.arc(cx + 23.5 + shiver, cy - 26.5, 1.5, 0, Math.PI * 2);
+    ctx.arc(cx + 40.5 + shiver, cy - 26.5, 1.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (scene.helped) {
+      for (let i = 0; i < 4; i++) {
+        const hy = cy - 66 - ((this.time * 24 + i * 26) % 60);
+        ctx.fillStyle = '#FF7B89';
+        ctx.font = 'bold 20px Nunito, sans-serif';
+        ctx.fillText('♥', cx - 30 + i * 32, hy);
+      }
+    } else {
+      this._drawRainOverlay(ctx, w, h, 60, 0.32);
+    }
+  }
+
+  _drawOrangesScene(ctx, w, h, scene) {
+    this._drawNightBackdrop(ctx, w, h, 0.34);
+    ctx.fillStyle = '#1F263D';
+    ctx.fillRect(0, h - 78, w, 78);
+
+    // Streetlamp glow beam from left
+    const cone = ctx.createRadialGradient(w * 0.25, 30, 12, w * 0.45, h * 0.65, 330);
+    cone.addColorStop(0, 'rgba(255, 206, 110, 0.45)');
+    cone.addColorStop(1, 'rgba(255, 206, 110, 0)');
+    ctx.fillStyle = cone;
+    ctx.fillRect(0, 0, w, h);
+
+    // Neighbor Alma
+    const ex = w * 0.44;
+    const ey = h - 142;
+    ctx.fillStyle = scene.helped ? '#F2BE4B' : '#6A5B7B';
+    ctx.beginPath();
+    ctx.roundRect(ex - 36, ey, 72, 92, 26);
+    ctx.fill();
+    ctx.fillStyle = '#E4B18D';
+    ctx.beginPath();
+    ctx.arc(ex, ey - 22, 24, 0, Math.PI * 2);
+    ctx.fill();
+    // Silver hair bun
+    ctx.fillStyle = '#E8E3D9';
+    ctx.beginPath();
+    ctx.arc(ex - 20, ey - 32, 12, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Basket & bright oranges
+    const bx = w * 0.64;
+    ctx.fillStyle = '#A86E3E';
+    ctx.beginPath();
+    ctx.roundRect(bx - 42, h - 110, 84, 42, 12);
+    ctx.fill();
+
+    const positions = scene.helped
+      ? [[bx - 18, h - 114], [bx, h - 118], [bx + 18, h - 114], [bx - 8, h - 106], [bx + 10, h - 106]]
+      : [[180, h - 52], [250, h - 42], [430, h - 46], [540, h - 55], [610, h - 42]];
+
+    for (const [ox, oy] of positions) {
+      ctx.fillStyle = '#F78A28';
+      ctx.beginPath();
+      ctx.arc(ox, oy, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 232, 165, 0.5)';
+      ctx.beginPath();
+      ctx.arc(ox - 4, oy - 4, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    this._drawRainOverlay(ctx, w, h, 42, 0.25);
+  }
+
+  _drawGuitaristScene(ctx, w, h, scene) {
+    this._drawNightBackdrop(ctx, w, h, scene.helped ? 0.42 : 0.24);
+    // Plaza archway
+    ctx.strokeStyle = '#6B4236';
+    ctx.lineWidth = 22;
+    ctx.beginPath();
+    ctx.arc(w * 0.5, h + 10, 290, Math.PI, 0);
+    ctx.stroke();
+
+    // Awning tarp overhead (flapping if not helped, taut if helped)
+    const flap = scene.helped ? 0 : Math.sin(this.time * 8) * 14;
+    ctx.fillStyle = '#B84A39';
+    ctx.beginPath();
+    ctx.moveTo(110, 26);
+    ctx.lineTo(w - 110, 26);
+    ctx.lineTo(w - 135, 76 + flap);
+    ctx.lineTo(135, 76);
+    ctx.closePath();
+    ctx.fill();
+
+    // Mateo & warm cedar guitar
+    const gx = w * 0.48;
+    const gy = 186;
+    ctx.fillStyle = '#3B4F6B';
+    ctx.beginPath();
+    ctx.roundRect(gx - 42, gy, 84, 110, 24);
+    ctx.fill();
+    ctx.fillStyle = '#DDA983';
+    ctx.beginPath();
+    ctx.arc(gx, gy - 24, 25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#36231B';
+    ctx.fillRect(gx - 38, gy - 44, 76, 8);
+    ctx.beginPath();
+    ctx.roundRect(gx - 22, gy - 66, 44, 24, 8);
+    ctx.fill();
+
+    // Acoustic guitar
+    ctx.save();
+    ctx.translate(gx + 16, gy + 52);
+    ctx.rotate(-0.28);
+    ctx.fillStyle = '#C47438';
+    ctx.beginPath();
+    ctx.ellipse(-18, 0, 32, 24, 0, 0, Math.PI * 2);
+    ctx.ellipse(16, 0, 24, 19, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#2E1A12';
+    ctx.beginPath();
+    ctx.arc(4, 0, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#6B3D22';
+    ctx.fillRect(36, -5, 72, 10);
+    ctx.restore();
+
+    if (scene.helped) {
+      const notes = ['♪', '♫', '♥', '♪'];
+      notes.forEach((n, i) => {
+        const ny = 155 - ((this.time * 28 + i * 32) % 85);
+        ctx.fillStyle = n === '♥' ? '#FF7D8C' : '#FFE099';
+        ctx.font = 'bold 22px Nunito, sans-serif';
+        ctx.fillText(n, gx + 75 + i * 34, ny);
+      });
+    }
+    this._drawRainOverlay(ctx, w, h, 34, 0.24);
+  }
+
+  _drawLanternScene(ctx, w, h, scene) {
+    this._drawNightBackdrop(ctx, w, h, scene.helped ? 0.52 : 0.22);
+    const lx = w * 0.5;
+    const ly = scene.helped ? 132 : 232;
+
+    if (scene.helped) {
+      ctx.strokeStyle = 'rgba(255, 224, 165, 0.6)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, 60);
+      ctx.quadraticCurveTo(lx, 96, w, 60);
+      ctx.stroke();
+    }
+
+    const glow = ctx.createRadialGradient(lx, ly, 12, lx, ly, scene.helped ? 210 : 95);
+    glow.addColorStop(0, 'rgba(255, 206, 98, 0.8)');
+    glow.addColorStop(1, 'rgba(255, 178, 66, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(lx, ly, scene.helped ? 210 : 95, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#FFAE42';
+    ctx.beginPath();
+    ctx.ellipse(lx, ly, 42, 52, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#A6412A';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(lx, ly, 20, 50, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#FFF5CC';
+    ctx.beginPath();
+    ctx.arc(lx, ly, 14, 0, Math.PI * 2);
+    ctx.fill();
+
+    this._drawRainOverlay(ctx, w, h, 42, 0.22);
+  }
+
+  _drawDeliveryScene(ctx, w, h, scene) {
+    this._drawNightBackdrop(ctx, w, h, 0.42);
+
+    // Open warm doorway on right
+    ctx.fillStyle = '#FFE29E';
+    ctx.beginPath();
+    ctx.roundRect(w * 0.52, 34, 210, h - 34, [90, 90, 0, 0]);
+    ctx.fill();
+
+    // Mr. Homemaker on left handing over hot food
+    const mx = w * 0.34;
+    ctx.fillStyle = '#F2B93B';
+    ctx.beginPath();
+    ctx.roundRect(mx - 36, 152, 72, 130, 24);
+    ctx.fill();
+    ctx.fillStyle = '#E6B48F';
+    ctx.beginPath();
+    ctx.arc(mx, 122, 26, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#F7EAD2';
+    ctx.beginPath();
+    ctx.arc(mx, 114, 28, Math.PI, 0);
+    ctx.fill();
+
+    // Smiling customer in doorway
+    const cx = w * 0.65;
+    ctx.fillStyle = '#6A4154';
+    ctx.beginPath();
+    ctx.roundRect(cx - 34, 154, 68, 130, 24);
+    ctx.fill();
+    ctx.fillStyle = '#E2AF8A';
+    ctx.beginPath();
+    ctx.arc(cx, 124, 25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#332018';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(cx, 128, 9, 0.15 * Math.PI, 0.85 * Math.PI);
+    ctx.stroke();
+
+    // Warm food box passed between them
+    ctx.fillStyle = '#F6DFB3';
+    ctx.strokeStyle = '#C94E3B';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(w * 0.46, 178, 74, 34, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    // Isaac's lively puppy Barto sniffing the warm delivery bag & wagging his tail!
+    if (scene.hasBarto) {
+      const bx = w * 0.51;
+      const petted = Boolean(scene.bartoPetted);
+      const bounce = petted ? Math.abs(Math.sin(this.time * 11)) * 12 : Math.abs(Math.sin(this.time * 5.5)) * 4;
+      const by = h - 42 - bounce;
+      const wag = Math.sin(this.time * (petted ? 26 : 16)) * 11;
+
+      // Wagging tail
+      ctx.strokeStyle = '#DF9550';
+      ctx.lineWidth = 6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(bx + 22, by - 4);
+      ctx.lineTo(bx + 38, by - 22 + wag * 0.55);
+      ctx.stroke();
+
+      // Puppy body & cream belly patch
+      ctx.fillStyle = '#DF9550';
+      ctx.beginPath();
+      ctx.ellipse(bx, by, 28, 19, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FFF0D4';
+      ctx.beginPath();
+      ctx.ellipse(bx - 6, by + 3, 12, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cute red bandana collar
+      ctx.fillStyle = '#E04F5F';
+      ctx.beginPath();
+      ctx.moveTo(bx - 24, by - 10);
+      ctx.lineTo(bx - 6, by - 10);
+      ctx.lineTo(bx - 15, by + 6);
+      ctx.closePath();
+      ctx.fill();
+
+      // Head tilted eagerly up sniffing the warm bag
+      ctx.fillStyle = '#DF9550';
+      ctx.beginPath();
+      ctx.arc(bx - 18, by - 22, 17, 0, Math.PI * 2);
+      ctx.fill();
+      // Floppy ear
+      ctx.fillStyle = '#9C5728';
+      ctx.beginPath();
+      ctx.ellipse(bx - 6, by - 20, 7, 13, -0.35, 0, Math.PI * 2);
+      ctx.fill();
+      // Bright eyes & wet nose
+      ctx.fillStyle = '#1E1410';
+      ctx.beginPath();
+      ctx.arc(bx - 24, by - 25, 3, 0, Math.PI * 2);
+      ctx.arc(bx - 33, by - 20, 3.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FFF';
+      ctx.beginPath();
+      ctx.arc(bx - 25, by - 26, 1.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (petted) {
+        ctx.fillStyle = 'rgba(20, 26, 48, 0.88)';
+        ctx.strokeStyle = '#FFBE55';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(bx - 64, by - 66, 108, 24, 12);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#FFE8B0';
+        ctx.font = '800 13px Nunito, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('🐾 Woof! +1 ♥', bx - 10, by - 49);
+      }
+    }
+
+    // Floating hearts
+    for (let i = 0; i < 4; i++) {
+      const hy = 135 - ((this.time * 24 + i * 28) % 80);
+      ctx.fillStyle = '#FF7688';
+      ctx.font = 'bold 20px Nunito, sans-serif';
+      ctx.fillText('♥', w * 0.46 + i * 26, hy);
+    }
+
+    this._drawRainOverlay(ctx, w * 0.48, h, 26, 0.25);
+  }
+
+  _drawSerenadeScene(ctx, w, h, scene) {
+    // Balcony above, Mr. Homemaker humming below, lantern rhythm lane across lower-mid
+    this._drawNightBackdrop(ctx, w, h, 0.35);
+
+    // Warm balcony window (Alejandra smiling above)
+    ctx.fillStyle = '#2B4B63';
+    ctx.fillRect(0, 0, w, 172);
+    ctx.fillStyle = '#FFE2A1';
+    ctx.beginPath();
+    ctx.roundRect(w * 0.5 - 64, 18, 128, 122, [58, 58, 0, 0]);
+    ctx.fill();
+
+    // Alejandra leaning happily
+    const sway = Math.sin(this.time * 2.8) * 3;
+    ctx.fillStyle = '#4B3252';
+    ctx.beginPath();
+    ctx.roundRect(w * 0.5 - 24 + sway, 84, 48, 56, 16);
+    ctx.fill();
+    ctx.fillStyle = '#E5B490';
+    ctx.beginPath();
+    ctx.arc(w * 0.5 + sway, 68, 18, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Wrought-iron balcony bars
+    ctx.strokeStyle = '#181C2E';
+    ctx.lineWidth = 3.5;
+    ctx.strokeRect(w * 0.5 - 112, 114, 224, 38);
+    for (let x = -96; x <= 96; x += 24) {
+      ctx.beginPath();
+      ctx.moveTo(w * 0.5 + x, 114);
+      ctx.lineTo(w * 0.5 + x, 152);
+      ctx.stroke();
+    }
+
+    // Glowing Rhythm Track Stave
+    const trackY = 205;
+    const hitX = 158;
+    ctx.fillStyle = 'rgba(12, 18, 36, 0.72)';
+    ctx.beginPath();
+    ctx.roundRect(42, trackY - 36, w - 84, 72, 36);
+    ctx.fill();
+
+    // Musical stave lines
+    ctx.strokeStyle = 'rgba(255, 217, 147, 0.28)';
+    ctx.lineWidth = 1.5;
+    [-14, 0, 14].forEach((dy) => {
+      ctx.beginPath();
+      ctx.moveTo(76, trackY + dy);
+      ctx.lineTo(w - 76, trackY + dy);
+      ctx.stroke();
+    });
+
+    // Golden target strum ring
+    const ringPulse = scene.ringPulse || 0;
+    const ringRadius = 24 + ringPulse * 9;
+    ctx.strokeStyle = ringPulse > 0.1 ? '#FFF2B8' : '#FFBE55';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(hitX, trackY, ringRadius, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = `rgba(255, 190, 85, ${0.18 + ringPulse * 0.32})`;
+    ctx.beginPath();
+    ctx.arc(hitX, trackY, ringRadius - 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#FFE4A8';
+    ctx.font = '800 16px Nunito, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('♪', hitX, trackY + 6);
+
+    // Drifting lantern-notes
+    const songTime = scene.songTime || 0;
+    const speed = 235; // px per second
+    const notes = scene.notes || [];
+    for (const n of notes) {
+      if (n.hit) continue;
+      const nx = hitX + (n.time - songTime) * speed;
+      if (nx < 55 || nx > w - 55) continue;
+
+      const glow = ctx.createRadialGradient(nx, trackY, 4, nx, trackY, 28);
+      glow.addColorStop(0, n.missed ? 'rgba(180, 190, 210, 0.3)' : 'rgba(255, 206, 102, 0.7)');
+      glow.addColorStop(1, 'rgba(255, 190, 85, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(nx, trackY, 28, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = n.missed ? '#6D768F' : '#FFB94E';
+      ctx.beginPath();
+      ctx.arc(nx, trackY, 16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#2A160B';
+      ctx.font = '800 13px Nunito, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('♪', nx, trackY + 5);
+    }
+
+    // Sparkles & feedback text on hit
+    if (scene.feedback && scene.feedbackTimer > 0) {
+      ctx.fillStyle = '#FFE6A8';
+      ctx.font = '800 18px Fraunces, Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(scene.feedback, hitX, trackY - 44 - (1 - scene.feedbackTimer) * 14);
+    }
+
+    // Floating balcony hearts based on hits
+    const hits = scene.hits || 0;
+    for (let i = 0; i < Math.min(hits, 6); i++) {
+      const hx = w * 0.5 - 80 + i * 32;
+      const hy = 95 - ((this.time * 20 + i * 19) % 55);
+      ctx.fillStyle = '#FF7688';
+      ctx.font = 'bold 17px Nunito, sans-serif';
+      ctx.fillText('♥', hx, hy);
+    }
+
+    this._drawRainOverlay(ctx, w, 165, 36, 0.22);
+  }
+
+  _drawDinnerScene(ctx, w, h, scene) {
+    // Cozy candlelit kitchen interior with rainy window in back
+    ctx.fillStyle = '#2A1A1A';
+    ctx.fillRect(0, 0, w, h);
+
+    // Rainy night window behind the table
+    const wx = w * 0.5 - 115;
+    const wy = 24;
+    ctx.fillStyle = '#121D3B';
+    ctx.fillRect(wx, wy, 230, 128);
+    // Distant streetlamp outside window
+    const lamp = ctx.createRadialGradient(wx + 172, wy + 54, 6, wx + 172, wy + 54, 65);
+    lamp.addColorStop(0, 'rgba(255, 206, 108, 0.72)');
+    lamp.addColorStop(1, 'rgba(255, 206, 108, 0)');
+    ctx.fillStyle = lamp;
+    ctx.fillRect(wx, wy, 230, 128);
+    // Raindrops on glass
+    ctx.strokeStyle = 'rgba(200, 224, 255, 0.35)';
+    ctx.lineWidth = 1.4;
+    for (let i = 0; i < 16; i++) {
+      const rx = wx + 15 + ((i * 31) % 200);
+      const ry = wy + ((i * 23 + this.time * 42) % 116);
+      ctx.beginPath();
+      ctx.moveTo(rx, ry);
+      ctx.lineTo(rx - 2, ry + 10);
+      ctx.stroke();
+    }
+    // Window wooden cross frame
+    ctx.strokeStyle = '#5D3525';
+    ctx.lineWidth = 8;
+    ctx.strokeRect(wx, wy, 230, 128);
+    ctx.beginPath();
+    ctx.moveTo(w * 0.5, wy);
+    ctx.lineTo(w * 0.5, wy + 128);
+    ctx.moveTo(wx, wy + 64);
+    ctx.lineTo(wx + 230, wy + 64);
+    ctx.stroke();
+
+    // Warm candlelight glow
+    const flicker = 0.92 + Math.sin(this.time * 9) * 0.08;
+    const candleGlow = ctx.createRadialGradient(w * 0.5, 198, 12, w * 0.5, 198, 280);
+    candleGlow.addColorStop(0, `rgba(255, 198, 98, ${0.44 * flicker})`);
+    candleGlow.addColorStop(1, 'rgba(255, 160, 62, 0)');
+    ctx.fillStyle = candleGlow;
+    ctx.fillRect(0, 0, w, h);
+
+    // Víctor (left) & Mr. Homemaker (right)
+    // Víctor
+    const ax = w * 0.25;
+    ctx.fillStyle = '#5F4339';
+    ctx.beginPath();
+    ctx.roundRect(ax - 40, 164, 80, 95, 24);
+    ctx.fill();
+    ctx.fillStyle = '#DEA883';
+    ctx.beginPath();
+    ctx.arc(ax, 134, 27, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#EAE4DC';
+    ctx.beginPath();
+    ctx.arc(ax, 124, 27, Math.PI, 0);
+    ctx.fill();
+    // Friendly spectacles
+    ctx.strokeStyle = '#D9B675';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(ax - 16, 128, 13, 10);
+    ctx.strokeRect(ax + 3, 128, 13, 10);
+
+    // Mr. Homemaker seated warmly (raincoat unzipped)
+    const mx = w * 0.75;
+    ctx.fillStyle = '#EAB139';
+    ctx.beginPath();
+    ctx.roundRect(mx - 40, 164, 80, 95, 24);
+    ctx.fill();
+    ctx.fillStyle = '#E5B48E';
+    ctx.beginPath();
+    ctx.arc(mx, 134, 26, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#3B251B';
+    ctx.fillRect(mx - 10, 142, 20, 4);
+
+    // Rustic dinner table
+    ctx.fillStyle = '#6B3926';
+    ctx.fillRect(40, 224, w - 80, 110);
+    ctx.fillStyle = '#894D33';
+    ctx.fillRect(40, 224, w - 80, 14);
+
+    // Flickering candle in center
+    ctx.fillStyle = '#FFF3D4';
+    ctx.fillRect(w * 0.5 - 6, 186, 12, 38);
+    ctx.fillStyle = '#FFD36B';
+    ctx.beginPath();
+    ctx.ellipse(w * 0.5, 178, 6 * flicker, 11 * flicker, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Hand-painted bowl of Pozole Rojo (broth level drops as dinner progresses!)
+    const bx = w * 0.37;
+    const by = 224;
+    ctx.fillStyle = '#D97B4A';
+    ctx.beginPath();
+    ctx.arc(bx, by - 4, 34, 0, Math.PI);
+    ctx.fill();
+    const fullness = Math.max(0, Math.min(1, scene.bowlFullness ?? 1));
+    if (fullness > 0.05) {
+      ctx.fillStyle = '#B8362B';
+      ctx.beginPath();
+      ctx.ellipse(bx, by - 5, 30 * (0.65 + 0.35 * fullness), 9 * fullness, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Rising steam
+      const sp = (this.time * 0.9) % 1;
+      ctx.fillStyle = `rgba(255, 246, 230, ${(1 - sp) * 0.5 * fullness})`;
+      ctx.beginPath();
+      ctx.arc(bx + Math.sin(this.time * 3) * 6, by - 18 - sp * 35, 7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Two clay mugs of café de olla
+    [w * 0.58, w * 0.65].forEach((cx) => {
+      ctx.fillStyle = '#A84E32';
+      ctx.beginPath();
+      ctx.roundRect(cx - 10, 204, 20, 22, 5);
+      ctx.fill();
+    });
+  }
+
+  _drawPoliceCoffeeScene(ctx, w, h, scene) {
+    // Cozy midnight patrol coffee check-in beside Officer Victor's municipal van
+    this._drawNightBackdrop(ctx, w, h, 0.34);
+
+    // Subtle red/blue lightbar wash in the rainy night sky
+    const redPhase = Math.sin(this.time * 6) > 0;
+    const pGlow = ctx.createRadialGradient(w * 0.68, 48, 10, w * 0.68, 48, 190);
+    pGlow.addColorStop(0, redPhase ? 'rgba(255, 96, 114, 0.36)' : 'rgba(92, 174, 255, 0.36)');
+    pGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = pGlow;
+    ctx.fillRect(0, 0, w, h);
+
+    // Police van side frame on right
+    ctx.fillStyle = '#203354';
+    ctx.beginPath();
+    ctx.roundRect(w * 0.44, 62, 330, 240, [24, 0, 0, 0]);
+    ctx.fill();
+    ctx.fillStyle = '#ECE4D2';
+    ctx.fillRect(w * 0.44, 62, 330, 105);
+    ctx.fillStyle = '#E6B34B';
+    ctx.fillRect(w * 0.44, 166, 330, 10);
+
+    // Open cab window showing Officer Victor smiling warmly
+    ctx.fillStyle = '#2E3D5C';
+    ctx.beginPath();
+    ctx.roundRect(w * 0.49, 82, 162, 82, 14);
+    ctx.fill();
+    const cabWarmth = ctx.createRadialGradient(w * 0.6, 128, 8, w * 0.6, 128, 95);
+    cabWarmth.addColorStop(0, 'rgba(255, 214, 128, 0.55)');
+    cabWarmth.addColorStop(1, 'rgba(255, 214, 128, 0)');
+    ctx.fillStyle = cabWarmth;
+    ctx.fillRect(w * 0.49, 82, 162, 82);
+
+    // Officer Victor
+    const vx = w * 0.6;
+    ctx.fillStyle = '#1E3254';
+    ctx.beginPath();
+    ctx.roundRect(vx - 34, 134, 68, 52, 16);
+    ctx.fill();
+    ctx.fillStyle = '#E0AA82';
+    ctx.beginPath();
+    ctx.arc(vx, 116, 22, 0, Math.PI * 2);
+    ctx.fill();
+    // Friendly smile & police cap with gold emblem
+    ctx.strokeStyle = '#3B2218';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.arc(vx, 120, 8, 0.15 * Math.PI, 0.85 * Math.PI);
+    ctx.stroke();
+    ctx.fillStyle = '#16243E';
+    ctx.beginPath();
+    ctx.roundRect(vx - 26, 86, 52, 16, 6);
+    ctx.fill();
+    ctx.fillRect(vx - 30, 99, 60, 5);
+    ctx.fillStyle = '#FFCA60';
+    ctx.beginPath();
+    ctx.arc(vx, 93, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Mr. Homemaker on left holding a steaming thermos / mug
+    const mx = w * 0.27;
+    ctx.fillStyle = '#F2B93B';
+    ctx.beginPath();
+    ctx.roundRect(mx - 36, 152, 72, 136, 24);
+    ctx.fill();
+    ctx.fillStyle = '#E6B48F';
+    ctx.beginPath();
+    ctx.arc(mx, 122, 25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#F7EAD2';
+    ctx.beginPath();
+    ctx.arc(mx, 114, 27, Math.PI, 0);
+    ctx.fill();
+
+    // Two steaming night-watch coffee cups clinking between them
+    [w * 0.41, w * 0.47].forEach((cx, i) => {
+      const cy = 186 + Math.sin(this.time * 3 + i) * 2;
+      ctx.fillStyle = i === 0 ? '#C95A3A' : '#ECE4D2';
+      ctx.beginPath();
+      ctx.roundRect(cx - 12, cy, 24, 28, 6);
+      ctx.fill();
+      const sp = (this.time * 0.85 + i * 0.4) % 1;
+      ctx.fillStyle = `rgba(255, 246, 229, ${(1 - sp) * 0.65})`;
+      ctx.beginPath();
+      ctx.arc(cx, cy - 8 - sp * 32, 5 + sp * 5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    if (scene.shared) {
+      for (let i = 0; i < 4; i++) {
+        const hy = 150 - ((this.time * 24 + i * 26) % 75);
+        ctx.fillStyle = '#FF7B89';
+        ctx.font = 'bold 20px Nunito, sans-serif';
+        ctx.fillText('♥', w * 0.39 + i * 24, hy);
+      }
+    }
+
+    this._drawRainOverlay(ctx, w * 0.45, h, 26, 0.24);
+  }
+
+  _drawHomecomingScene(ctx, w, h, scene) {
+    // Golden open home porch filled with warm love
+    const warmth = 0.42 + (scene.givenRatio || 0) * 0.45;
+    this._drawNightBackdrop(ctx, w, h, warmth);
+
+    // Warm golden open doorway framing both of them
+    const doorGlow = ctx.createRadialGradient(w * 0.5, h * 0.55, 25, w * 0.5, h * 0.55, 340);
+    doorGlow.addColorStop(0, `rgba(255, 224, 148, ${0.65 + (scene.givenRatio || 0) * 0.3})`);
+    doorGlow.addColorStop(1, 'rgba(255, 176, 86, 0)');
+    ctx.fillStyle = doorGlow;
+    ctx.fillRect(0, 0, w, h);
+
+    // Porch wood arch & glowing warm hanging porch lantern
+    ctx.strokeStyle = '#6B3629';
+    ctx.lineWidth = 18;
+    ctx.beginPath();
+    ctx.roundRect(105, 16, w - 210, h + 20, [110, 110, 0, 0]);
+    ctx.stroke();
+
+    // Warm hanging porch lantern centered above Mr. Homemaker & Suman
+    const lanX = w * 0.5;
+    const lanY = 64;
+    ctx.strokeStyle = '#3B231B';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(lanX, 16);
+    ctx.lineTo(lanX, lanY - 14);
+    ctx.stroke();
+    const lanGlow = ctx.createRadialGradient(lanX, lanY, 6, lanX, lanY, 125);
+    lanGlow.addColorStop(0, 'rgba(255, 232, 148, 0.85)');
+    lanGlow.addColorStop(0.5, 'rgba(255, 198, 92, 0.28)');
+    lanGlow.addColorStop(1, 'rgba(255, 190, 85, 0)');
+    ctx.fillStyle = lanGlow;
+    ctx.beginPath();
+    ctx.arc(lanX, lanY, 125, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FFF3C4';
+    ctx.strokeStyle = '#6B3D24';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.roundRect(lanX - 11, lanY - 14, 22, 28, 7);
+    ctx.fill();
+    ctx.stroke();
+
+    // Mr. Homemaker (left) holding helmet under arm
+    const mx = w * 0.38;
+    ctx.fillStyle = '#F2B93B';
+    ctx.beginPath();
+    ctx.roundRect(mx - 34, 152, 68, 140, 24);
+    ctx.fill();
+    ctx.fillStyle = '#E5B48E';
+    ctx.beginPath();
+    ctx.arc(mx, 122, 26, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#3B251B';
+    ctx.beginPath();
+    ctx.arc(mx, 114, 26, Math.PI, 0);
+    ctx.fill();
+    ctx.fillRect(mx - 4, 129, 14, 3.5);
+
+    // Suman (right) smiling warmly beneath the porch lantern, hands outstretched
+    const ex = w * 0.62;
+    ctx.fillStyle = '#C8565E';
+    ctx.beginPath();
+    ctx.roundRect(ex - 34, 154, 68, 140, 24);
+    ctx.fill();
+    ctx.fillStyle = '#E8B894';
+    ctx.beginPath();
+    ctx.arc(ex, 124, 25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#2E1B1A';
+    ctx.beginPath();
+    ctx.arc(ex + 2, 116, 27, Math.PI * 0.9, Math.PI * 2.1);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(ex + 24, 128, 12, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Stream of Hearts transforming into floating golden fireflies orbiting Mr. Homemaker & Suman!
+    const transferred = scene.transferredHearts || 0;
+    const total = Math.max(1, scene.totalHearts || 1);
+
+    // Active Heart-to-Firefly stream between their hands
+    const streamCount = Math.min(14, Math.max(2, Math.ceil((transferred / total) * 14)));
+    for (let i = 0; i < streamCount; i++) {
+      const p = (this.time * 0.62 + i / streamCount) % 1;
+      const hx = mx + 24 + (ex - mx - 48) * p;
+      const hy = 176 - Math.sin(p * Math.PI) * (54 + (i % 3) * 16);
+      if (p < 0.55) {
+        const scale = 14 + Math.sin(p * Math.PI) * 9;
+        ctx.fillStyle = '#FF6B7A';
+        ctx.font = `bold ${Math.round(scale)}px Nunito, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText('♥', hx, hy);
+      } else {
+        // Transforms into a radiant golden firefly!
+        const fg = ctx.createRadialGradient(hx, hy, 1, hx, hy, 14);
+        fg.addColorStop(0, 'rgba(255, 240, 150, 0.95)');
+        fg.addColorStop(1, 'rgba(255, 200, 72, 0)');
+        ctx.fillStyle = fg;
+        ctx.beginPath();
+        ctx.arc(hx, hy, 14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FFFCE0';
+        ctx.beginPath();
+        ctx.arc(hx, hy, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Orbiting cloud of golden fireflies (grows with every single gifted Heart!)
+    const fireflyCount = Math.min(48, Math.max(4, transferred));
+    for (let f = 0; f < fireflyCount; f++) {
+      const angle = this.time * (0.45 + (f % 5) * 0.12) + f * 1.37;
+      const orbitR = 72 + (f % 7) * 28;
+      const fx = w * 0.5 + Math.cos(angle) * orbitR * 1.45;
+      const fy = 152 + Math.sin(angle * 1.3 + f) * (52 + (f % 4) * 18);
+      const blink = 0.4 + Math.sin(this.time * 3.8 + f * 2.1) * 0.6;
+
+      const glow = ctx.createRadialGradient(fx, fy, 1, fx, fy, 16);
+      glow.addColorStop(0, `rgba(255, 234, 130, ${0.88 * blink})`);
+      glow.addColorStop(0.5, `rgba(255, 196, 76, ${0.32 * blink})`);
+      glow.addColorStop(1, 'rgba(255, 196, 76, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(fx, fy, 16, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = `rgba(255, 252, 215, ${0.65 + 0.35 * blink})`;
+      ctx.beginPath();
+      ctx.arc(fx, fy, 2.4 + (f % 2) * 0.9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Hushed silver drizzle at outer edges
+    this._drawRainOverlay(ctx, 110, h, 8, 0.12);
+    ctx.save();
+    ctx.translate(w - 110, 0);
+    this._drawRainOverlay(ctx, 110, h, 8, 0.12);
+    ctx.restore();
+  }
+}
