@@ -358,6 +358,18 @@ export class MapRenderer {
       this._drawHeartPin(ctx, cx, roadY - 1, 0.92, active, Boolean(ord.superBounty), completed);
     });
 
+    // Subtle muted dots for ambient cars & trucks along the street (never crowding Officer Victor's distinct van)
+    if (state.traffic && state.traffic.length > 0) {
+      for (const v of state.traffic) {
+        if (v.x < 160 || v.x > WORLD_WIDTH - 160) continue;
+        const tx = this._worldToX(v.x, padL, padR, w);
+        ctx.fillStyle = v.type === 'truck' ? 'rgba(218, 200, 172, 0.52)' : 'rgba(186, 202, 228, 0.46)';
+        ctx.beginPath();
+        ctx.arc(tx, roadY + 2, v.type === 'truck' ? 2.6 : 2.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
     // Officer Victor's live moving police van beacon
     if (state.policeVan) {
       const vanX = this._worldToX(state.policeVan.x, padL, padR, w);

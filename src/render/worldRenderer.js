@@ -113,6 +113,22 @@ export class WorldRenderer {
     }
   }
 
+  spawnTireSpray(worldX, vx, heavy = false) {
+    const count = heavy ? 3 : 1;
+    for (let i = 0; i < count; i++) {
+      this.particles.push({
+        type: 'spray',
+        x: worldX + (Math.random() - 0.5) * 10,
+        y: ROAD_Y + 4 - Math.random() * 4,
+        vx: vx + (Math.random() - 0.5) * 28,
+        vy: -24 - Math.random() * (heavy ? 48 : 26),
+        life: 0.32 + Math.random() * 0.25,
+        maxLife: 0.57,
+        size: heavy ? 3.2 + Math.random() * 3.2 : 2 + Math.random() * 2,
+      });
+    }
+  }
+
   spawnHearts(worldX, worldY, count = 6) {
     for (let i = 0; i < count; i++) {
       this.particles.push({
@@ -180,6 +196,9 @@ export class WorldRenderer {
       p.y += p.vy * dt;
       if (p.type === 'drop') {
         p.vy += 520 * dt;
+      } else if (p.type === 'spray') {
+        p.vy += 120 * dt;
+        p.vx *= Math.max(0, 1 - dt * 2.5);
       }
     }
 
@@ -196,6 +215,7 @@ export class WorldRenderer {
     const {
       scooter,
       policeVan,
+      traffic = [],
       shadowDevil,
       bartoJumpTimer = 0,
       targetLandmarkId,
@@ -227,10 +247,13 @@ export class WorldRenderer {
     this._drawLandmarks(ctx, targetLandmarkId, isRideHome, scooter, bartoJumpTimer);
     this._drawCityBoard(ctx);
     this._drawPapelPicado(ctx);
-    this._drawRoadAndReflections(ctx, helpedEncounters, policeVan);
+    this._drawRoadAndReflections(ctx, helpedEncounters, policeVan, traffic);
     this._drawObstacles(ctx);
     this._drawStreetEncounters(ctx, helpedEncounters);
     this._drawStreetlamps(ctx, false); // lamp posts behind vehicles
+    if (traffic.length > 0) {
+      this._drawTraffic(ctx, traffic);
+    }
     if (policeVan) {
       this._drawPoliceVan(ctx, policeVan, scooter);
     }
@@ -1209,7 +1232,241 @@ export class WorldRenderer {
     }
   }
 
-  _drawRoadAndReflections(ctx, helpedEncounters, policeVan) {
+  _drawTraffic(ctx, traffic) {
+    const baseY = ROAD_Y + 3;
+
+    for (const v of traffic) {
+      if (v.x < this.cameraX - 240 || v.x > this.cameraX + this.width + 240) continue;
+
+      const flashBoost =
+        v.headlightFlash > 0 && Math.sin(v.headlightFlash * 24) > -0.15 ? 0.38 : 0;
+
+      // Ground shadow
+      ctx.fillStyle = 'rgba(5, 8, 20, 0.44)';
+      ctx.beginPath();
+      ctx.ellipse(v.x, baseY + 4, v.width * 0.52, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.translate(v.x, baseY);
+      ctx.scale(v.facing, 1);
+
+      const frontX = v.width * 0.48;
+      const rearX = -v.width * 0.48;
+
+      // Warm headlight beam cutting through the midnight mist
+      const headBeam = ctx.createLinearGradient(frontX, -22, frontX + 145 + flashBoost * 80, -4);
+      headBeam.addColorStop(0, `rgba(255, 236, 174, ${0.32 + flashBoost})`);
+      headBeam.addColorStop(1, 'rgba(255, 210, 120, 0)');
+      ctx.fillStyle = headBeam;
+      ctx.beginPath();
+      ctx.moveTo(frontX, -28);
+      ctx.lineTo(frontX + 150 + flashBoost * 85, -48);
+      ctx.lineTo(frontX + 150 + flashBoost * 85, 12);
+      ctx.lineTo(frontX, -12);
+      ctx.closePath();
+      ctx.fill();
+
+      // Subtle glowing crimson taillight trail
+      const tailGlow = ctx.createRadialGradient(rearX - 2, -22, 2, rearX - 2, -22, 26);
+      tailGlow.addColorStop(0, 'rgba(255, 76, 92, 0.55)');
+      tailGlow.addColorStop(1, 'rgba(255, 76, 92, 0)');
+      ctx.fillStyle = tailGlow;
+      ctx.beginPath();
+      ctx.arc(rearX - 2, -22, 26, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (v.type === 'taxi') {
+        // Classic Aguascalientes white-and-crimson local taxi
+        ctx.fillStyle = '#EAE4D8';
+        ctx.beginPath();
+        ctx.roundRect(-48, -32, 96, 22, [8, 12, 5, 5]);
+        ctx.fill();
+        // Iconic Mexican taxi crimson lower band
+        ctx.fillStyle = '#C93842';
+        ctx.fillRect(-47, -20, 94, 9);
+        // Cabin roof
+        ctx.fillStyle = '#F2ECE1';
+        ctx.beginPath();
+        ctx.moveTo(-26, -32);
+        ctx.lineTo(-16, -48);
+        ctx.lineTo(18, -48);
+        ctx.lineTo(30, -32);
+        ctx.closePath();
+        ctx.fill();
+        // Warm illuminated windows
+        ctx.fillStyle = 'rgba(255, 224, 158, 0.72)';
+        ctx.beginPath();
+        ctx.moveTo(-21, -33);
+        ctx.lineTo(-13, -45);
+        ctx.lineTo(15, -45);
+        ctx.lineTo(24, -33);
+        ctx.closePath();
+        ctx.fill();
+        // Glowing amber TAXI roof light
+        const taxiGlow = ctx.createRadialGradient(2, -52, 2, 2, -52, 22);
+        taxiGlow.addColorStop(0, 'rgba(255, 206, 92, 0.65)');
+        taxiGlow.addColorStop(1, 'rgba(255, 206, 92, 0)');
+        ctx.fillStyle = taxiGlow;
+        ctx.beginPath();
+        ctx.arc(2, -52, 22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FFCA57';
+        ctx.beginPath();
+        ctx.roundRect(-9, -56, 20, 8, 3);
+        ctx.fill();
+        // Headlight & crimson taillight
+        ctx.fillStyle = '#FFF5CE';
+        ctx.beginPath();
+        ctx.arc(46, -22, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FF4D5E';
+        ctx.fillRect(-48, -26, 4, 8);
+      } else if (v.type === 'truck') {
+        // Boxy local produce / delivery truck with amber roof clearance lights
+        // Rear cargo box
+        ctx.fillStyle = '#D9CBB4';
+        ctx.beginPath();
+        ctx.roundRect(-68, -68, 90, 56, [6, 6, 3, 3]);
+        ctx.fill();
+        // Warm terracotta & sage market trim bands
+        ctx.fillStyle = '#B8543F';
+        ctx.fillRect(-68, -26, 90, 8);
+        ctx.fillStyle = '#4B7768';
+        ctx.fillRect(-68, -62, 90, 6);
+        // 3 glowing amber roof clearance lights along top of box
+        [-58, -24, 12].forEach((cx) => {
+          const cg = ctx.createRadialGradient(cx, -70, 1, cx, -70, 14);
+          cg.addColorStop(0, 'rgba(255, 192, 72, 0.72)');
+          cg.addColorStop(1, 'rgba(255, 192, 72, 0)');
+          ctx.fillStyle = cg;
+          ctx.beginPath();
+          ctx.arc(cx, -70, 14, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#FFC64F';
+          ctx.beginPath();
+          ctx.arc(cx, -70, 2.8, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        // Forward cab
+        ctx.fillStyle = '#C6533D';
+        ctx.beginPath();
+        ctx.roundRect(22, -52, 46, 40, [6, 14, 5, 4]);
+        ctx.fill();
+        // Warm cab window
+        ctx.fillStyle = 'rgba(255, 224, 158, 0.75)';
+        ctx.beginPath();
+        ctx.roundRect(36, -46, 26, 18, [3, 9, 2, 2]);
+        ctx.fill();
+        // Headlight & red taillights
+        ctx.fillStyle = '#FFF5CE';
+        ctx.beginPath();
+        ctx.arc(66, -21, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FF4D5E';
+        ctx.fillRect(-69, -24, 4, 10);
+      } else if (v.type === 'suv') {
+        // Sporty compact midnight hatchback / SUV
+        ctx.fillStyle = '#2B5368';
+        ctx.beginPath();
+        ctx.roundRect(-52, -35, 104, 24, [10, 14, 5, 5]);
+        ctx.fill();
+        ctx.fillStyle = '#36657D';
+        ctx.beginPath();
+        ctx.moveTo(-42, -34);
+        ctx.lineTo(-30, -52);
+        ctx.lineTo(18, -52);
+        ctx.lineTo(34, -34);
+        ctx.closePath();
+        ctx.fill();
+        // Tinted warm-lit cabin windows
+        ctx.fillStyle = 'rgba(255, 222, 162, 0.6)';
+        ctx.beginPath();
+        ctx.moveTo(-36, -36);
+        ctx.lineTo(-26, -48);
+        ctx.lineTo(14, -48);
+        ctx.lineTo(26, -36);
+        ctx.closePath();
+        ctx.fill();
+        // Roof rack rails
+        ctx.strokeStyle = '#90A8BA';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-26, -54);
+        ctx.lineTo(14, -54);
+        ctx.stroke();
+        // Sleek projector headlight & LED crimson tailbar
+        ctx.fillStyle = '#FFF6D8';
+        ctx.fillRect(46, -27, 6, 6);
+        ctx.fillStyle = '#FF4B62';
+        ctx.fillRect(-52, -30, 5, 9);
+      } else {
+        // Cozy local compact sedan
+        ctx.fillStyle = '#7D414A';
+        ctx.beginPath();
+        ctx.roundRect(-47, -30, 94, 20, [8, 12, 5, 5]);
+        ctx.fill();
+        ctx.fillStyle = '#914E58';
+        ctx.beginPath();
+        ctx.moveTo(-28, -30);
+        ctx.lineTo(-16, -46);
+        ctx.lineTo(16, -46);
+        ctx.lineTo(28, -30);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255, 222, 162, 0.65)';
+        ctx.beginPath();
+        ctx.moveTo(-22, -31);
+        ctx.lineTo(-13, -43);
+        ctx.lineTo(13, -43);
+        ctx.lineTo(22, -31);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#FFF5CE';
+        ctx.beginPath();
+        ctx.arc(45, -21, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FF4D5E';
+        ctx.fillRect(-47, -25, 4, 7);
+      }
+
+      // Rotating spoked wheels
+      const wheelOffsets = v.type === 'truck' ? [-44, 42] : [-28, 30];
+      const wheelR = v.type === 'truck' ? 14 : 11.5;
+      wheelOffsets.forEach((wx) => {
+        ctx.save();
+        ctx.translate(wx, -wheelR + 2);
+        ctx.fillStyle = '#121622';
+        ctx.beginPath();
+        ctx.arc(0, 0, wheelR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#BCC7DC';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, wheelR * 0.52, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.rotate(v.wheelAngle * v.facing);
+        ctx.beginPath();
+        ctx.moveTo(-wheelR * 0.48, 0);
+        ctx.lineTo(wheelR * 0.48, 0);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      ctx.restore();
+
+      // Friendly honk / headlight-flash reply bubble
+      if (v.honkTextTimer > 0) {
+        const bubbleY = baseY - (v.type === 'truck' ? 84 : 68);
+        ctx.fillStyle = '#FFE8B0';
+        ctx.font = '800 12px Nunito, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(v.honkLabel, v.x, bubbleY);
+      }
+    }
+  }
+
+  _drawRoadAndReflections(ctx, helpedEncounters, policeVan, traffic = []) {
     // Sidewalk curb
     ctx.fillStyle = '#2A304A';
     ctx.fillRect(0, ROAD_Y - 14, WORLD_WIDTH, 16);
@@ -1289,6 +1546,29 @@ export class WorldRenderer {
       ctx.fillStyle = pGlow;
       ctx.beginPath();
       ctx.ellipse(policeVan.x, ROAD_Y + 28, 102, 26, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Warm headlight & glowing red taillight reflections for ambient passing traffic
+    for (const v of traffic) {
+      if (v.x < this.cameraX - 240 || v.x > this.cameraX + this.width + 240) continue;
+      const headX = v.x + v.facing * (v.width * 0.58);
+      const tailX = v.x - v.facing * (v.width * 0.52);
+
+      const hRef = ctx.createRadialGradient(headX, ROAD_Y + 26, 4, headX, ROAD_Y + 28, 72);
+      hRef.addColorStop(0, 'rgba(255, 224, 146, 0.24)');
+      hRef.addColorStop(1, 'rgba(255, 200, 100, 0)');
+      ctx.fillStyle = hRef;
+      ctx.beginPath();
+      ctx.ellipse(headX, ROAD_Y + 28, 70, 20, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const tRef = ctx.createRadialGradient(tailX, ROAD_Y + 24, 3, tailX, ROAD_Y + 26, 46);
+      tRef.addColorStop(0, 'rgba(255, 76, 94, 0.26)');
+      tRef.addColorStop(1, 'rgba(255, 76, 94, 0)');
+      ctx.fillStyle = tRef;
+      ctx.beginPath();
+      ctx.ellipse(tailX, ROAD_Y + 26, 44, 16, 0, 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -1740,6 +2020,11 @@ export class WorldRenderer {
       const alpha = Math.max(0, p.life / p.maxLife);
       if (p.type === 'drop') {
         ctx.fillStyle = `rgba(182, 218, 255, ${alpha * 0.85})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.type === 'spray') {
+        ctx.fillStyle = `rgba(195, 220, 248, ${alpha * 0.42})`;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         ctx.fill();

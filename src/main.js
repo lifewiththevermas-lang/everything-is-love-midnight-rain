@@ -1,8 +1,9 @@
-import { LANDMARKS, ORDERS, ROAD_Y, SHADOW_ALCOVE, STREET_ENCOUNTERS } from './data/shiftData.js';
+import { LANDMARKS, OBSTACLES, ORDERS, ROAD_Y, SHADOW_ALCOVE, STREET_ENCOUNTERS } from './data/shiftData.js';
 import { AudioEngine } from './engine/audio.js';
 import { InputManager } from './engine/input.js';
 import { PoliceVan } from './engine/policeVan.js';
 import { Scooter } from './engine/scooter.js';
+import { TrafficManager } from './engine/traffic.js';
 import { MapRenderer } from './render/mapRenderer.js';
 import { WorldRenderer } from './render/worldRenderer.js';
 import { HudManager } from './ui/hud.js';
@@ -17,6 +18,7 @@ class MidnightRainGame {
     this.input = new InputManager();
     this.scooter = new Scooter();
     this.policeVan = new PoliceVan();
+    this.traffic = new TrafficManager();
     this.world = new WorldRenderer(this.canvas);
     this.hud = new HudManager();
     this.vignette = new VignetteController(this.audio);
@@ -65,6 +67,7 @@ class MidnightRainGame {
     this.bountiesCompleted = 0;
     this.guitarPassbyCooldown = 0;
     this.churchBellCooldown = 0;
+    this.truckSplashCooldown = 0;
     this.bartoJumpTimer = 0;
     this.devilTemptedOrder = false;
     this.shadowDevil = {
@@ -195,12 +198,14 @@ class MidnightRainGame {
 
     this.scooter.reset();
     this.policeVan.reset();
+    this.traffic.reset();
     this.orderIndex = 0;
     this.hearts = 0;
     this.helpedEncounters.clear();
     this.careScores = [];
     this.bountiesCompleted = 0;
     this.churchBellCooldown = 0;
+    this.truckSplashCooldown = 0;
     this.bartoJumpTimer = 0;
     this.devilTemptedOrder = false;
     this.shadowDevil = {
@@ -502,12 +507,20 @@ class MidnightRainGame {
     return {
       scooter: this.scooter,
       policeVan: this.policeVan,
+      traffic: this.traffic.vehicles,
       shadowDevil: this.shadowDevil,
       phase: this.phase,
       orderIndex: this.orderIndex,
       targetLandmarkId: this.targetLandmarkId,
       helpedEncounters: this.helpedEncounters,
     };
+  }
+
+  _updateTraffic(dt) {
+    const sprays = this.traffic.update(dt, this.policeVan);
+    for (const sp of sprays) {
+      this.world.spawnTireSpray(sp.x, sp.vx, sp.heavy);
+    }
   }
 
   _triggerShadowDevilPeek() {
@@ -543,6 +556,7 @@ class MidnightRainGame {
         this.startShift();
       }
       this.policeVan.update(dt, this.scooter.x);
+      this._updateTraffic(dt);
       this.world.update(dt, this.scooter, 0.72);
       this.audio.update(dt, 0, false, false);
       return;
@@ -553,6 +567,7 @@ class MidnightRainGame {
         this.closeTownMap();
       }
       this.policeVan.update(dt, this.scooter.x);
+      this._updateTraffic(dt);
       this.world.update(dt, this.scooter, this.currentRainIntensity);
       this.audio.update(dt, 0, false, this.phase === 'RIDE_HOME');
       const mapState = this._getMapState();
@@ -566,6 +581,7 @@ class MidnightRainGame {
         this.acceptCurrentOrder();
       }
       this.policeVan.update(dt, this.scooter.x);
+      this._updateTraffic(dt);
       this.world.update(dt, this.scooter, this.currentRainIntensity);
       this.audio.update(dt, 0, false, false);
       this.mapRenderer.renderMinimap(dt, this._getMapState());
@@ -582,6 +598,7 @@ class MidnightRainGame {
 
     if (this.mode === 'FINALE') {
       this.policeVan.update(dt, this.scooter.x);
+      this._updateTraffic(dt);
       this.world.update(dt, this.scooter, 0.22);
       this.audio.update(dt, 0, false, true);
       return;
@@ -602,6 +619,7 @@ class MidnightRainGame {
     }
 
     this.policeVan.update(dt, this.scooter.x);
+    this._updateTraffic(dt);
     const events = this.scooter.update(dt, this.input, rain);
     for (const ev of events) {
       if (ev.type === 'hop') {
@@ -634,6 +652,12 @@ class MidnightRainGame {
           }
           this.world.spawnFloatingText(this.policeVan.x, ROAD_Y - 96, '☕ *flashes headlights* Stay safe!', '#BEE6FF');
         }
+
+        // 4. Honking near passing local cars or trucks makes them flash headlights / tap a friendly horn back!
+        const nearbyCar = this.traffic.triggerHonkNear(this.scooter.x);
+        if (nearbyCar) {
+          this.audio.playTrafficHorn(nearbyCar.type);
+        }
       } else if (ev.type === 'splash') {
         this.audio.playSplash();
         this.world.spawnSplash(ev.x, 16);
@@ -650,6 +674,33 @@ class MidnightRainGame {
         this.world.spawnFloatingText(ev.x, ROAD_Y - 92, ev.text, '#FFD08A');
       } else if (ev.type === 'clean_hop') {
         this.world.spawnFloatingText(ev.x, ROAD_Y - 96, ev.text, '#8EF0B8');
+      }
+    }
+
+    // Cozy truck-through-puddle spray check (gentle -4% Packaging nudge, never an unfair crash!)
+    this.truckSplashCooldown = Math.max(0, this.truckSplashCooldown - dt);
+    if (this.truckSplashCooldown <= 0 && Math.abs(this.scooter.vx) > 150) {
+      const truck = this.traffic.vehicles.find((v) => v.type === 'truck');
+      if (truck && Math.abs(this.scooter.x - truck.x) < 120) {
+        const nearPuddle = OBSTACLES.some(
+          (obs) =>
+            obs.type === 'puddle' &&
+            (Math.abs(truck.x - obs.x) < obs.width * 0.5 + 95 ||
+              Math.abs(this.scooter.x - obs.x) < obs.width * 0.5 + 75)
+        );
+        if (nearPuddle) {
+          this.truckSplashCooldown = 2.6;
+          this.audio.playSplash();
+          this.world.spawnSplash((this.scooter.x + truck.x) * 0.5, 18);
+          if (this.scooter.carryingFood) {
+            this.scooter.packaging = Math.max(12, this.scooter.packaging - 4);
+            this.scooter.bagBounceVy = -68;
+            this.hud.triggerBagJolt();
+            this.world.spawnFloatingText(this.scooter.x, ROAD_Y - 94, 'Truck puddle spray! -4% Pack', '#9FD2FF');
+          } else {
+            this.world.spawnFloatingText(this.scooter.x, ROAD_Y - 94, 'Truck puddle spray! 💦', '#9FD2FF');
+          }
+        }
       }
     }
 
@@ -751,6 +802,7 @@ class MidnightRainGame {
     this.world.render({
       scooter: this.scooter,
       policeVan: this.policeVan,
+      traffic: this.traffic.vehicles,
       shadowDevil: this.shadowDevil,
       bartoJumpTimer: this.bartoJumpTimer,
       targetLandmarkId: this.mode === 'TITLE' ? null : this.targetLandmarkId,

@@ -502,4 +502,46 @@ export class AudioEngine {
       this._pluck(freq, now + i * 0.14, 1.8, 0.075);
     });
   }
+
+  playTrafficHorn(vehicleType = 'taxi') {
+    this.init();
+    if (!this.initialized) return;
+    const now = this.ctx.currentTime + 0.14; // Brief cozy call-and-response beat after scooter honk
+    if (vehicleType === 'truck') {
+      // Warm gentle low twin-tone truck tap
+      [185, 233].forEach((freq) => {
+        const osc = this.ctx.createOscillator();
+        const filter = this.ctx.createBiquadFilter();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, now);
+        filter.type = 'lowpass';
+        filter.frequency.value = 540;
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.048, now + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.24);
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.26);
+      });
+    } else {
+      // Friendly double-tap compact car / taxi beep
+      const base = vehicleType === 'taxi' ? 415 : vehicleType === 'suv' ? 370 : 440;
+      [0, 0.12].forEach((off) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(base, now + off);
+        gain.gain.setValueAtTime(0.001, now + off);
+        gain.gain.linearRampToValueAtTime(0.055, now + off + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + off + 0.09);
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now + off);
+        osc.stop(now + off + 0.1);
+      });
+    }
+  }
 }
