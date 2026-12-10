@@ -31,6 +31,27 @@ export class InputManager {
     });
   }
 
+  // Programmatic hold / tap triggers for on-screen touch pedals & buttons
+  setVirtualDown(code, isDown) {
+    if (isDown) {
+      if (!this.down.has(code)) {
+        this.pressed.add(code);
+      }
+      this.down.add(code);
+    } else {
+      this.down.delete(code);
+    }
+  }
+
+  triggerVirtualPress(code) {
+    this.pressed.add(code);
+  }
+
+  releaseAllVirtual() {
+    this.down.clear();
+    this.pressed.clear();
+  }
+
   isDown(...codes) {
     return codes.some((c) => this.down.has(c));
   }

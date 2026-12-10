@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Everything is Love: Midnight Rain</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -46,15 +46,19 @@
           </div>
         </div>
 
-        <!-- Right: YouTube Bairan Audio Pill, Town Map & Sound Toggle -->
+        <!-- Right: YouTube Bairan Audio Pill, Touch Controls Toggle, Town Map & Sound Toggle -->
         <div class="hud-actions">
           <button id="btn-yt-music" class="yt-pill-btn" title="Play/Hide Bairan - Banjaare (YouTube Audio)" aria-label="Toggle Bairan YouTube Audio">
             <span class="yt-dot" id="yt-dot" aria-hidden="true">♪</span>
             <span id="yt-btn-label">Bairan · YT</span>
           </button>
+          <button id="btn-touch-toggle" class="touch-toggle-btn" title="Show or Hide On-Screen Touch Controls" aria-label="Toggle On-Screen Controls">
+            <span aria-hidden="true">🎮</span>
+            <span id="touch-toggle-label">Controls: OFF</span>
+          </button>
           <button id="btn-map" class="map-hud-btn" title="Open Town Route Map (M)" aria-label="Toggle Town Route Map">
             <span aria-hidden="true">🗺️</span>
-            <span>Map</span>
+            <span class="map-btn-text">Map</span>
             <span class="keycap">M</span>
           </button>
           <button id="btn-audio" class="icon-btn" title="Toggle Rain & Music (N)" aria-label="Toggle Sound">
@@ -122,20 +126,65 @@
         <canvas id="minimap-canvas" width="460" height="44" aria-label="Live street route minimap"></canvas>
       </div>
 
-      <!-- Floating Action Prompt & Toast -->
-      <div id="floating-prompt" class="floating-prompt hidden">
+      <!-- Floating Action Prompt & Toast (directly tappable on touch & desktop) -->
+      <button id="floating-prompt" class="floating-prompt hidden" type="button">
         <span class="keycap">E</span>
         <span id="floating-prompt-text">Talk to Chef Diana</span>
-      </div>
+      </button>
 
       <div id="toast-banner" class="toast-banner hidden"></div>
 
-      <!-- Bottom Right: Compact Controls Legend -->
+      <!-- Bottom Right: Compact Desktop Controls Legend -->
       <div class="hud-panel controls-panel">
         <div class="ctrl-item"><span class="keycap">A/D</span> or <span class="keycap">←/→</span> Ride</div>
         <div class="ctrl-item"><span class="keycap">W/↑</span> Hop Puddles</div>
         <div class="ctrl-item"><span class="keycap">S/Space</span> Soft Brake</div>
         <div class="ctrl-item"><span class="keycap">E</span> Act &nbsp;<span class="keycap">M</span> Map &nbsp;<span class="keycap">H</span> Honk</div>
+      </div>
+
+      <!-- On-Screen Touch Controls Overlay (Auto-shown on phones/tablets or via Controls: ON/OFF) -->
+      <div id="touch-controls-layer" class="touch-controls-layer hidden" aria-label="On-screen scooter controls">
+        <!-- Bottom-Left Drive Pad -->
+        <div class="touch-drive-pad">
+          <button id="btn-touch-hop" class="touch-mini-btn touch-hop-btn" type="button" aria-label="Hop over puddles and topes">
+            <span>⬆</span>
+            <small>Hop</small>
+          </button>
+          <div class="touch-pedals-row">
+            <button id="btn-touch-left" class="touch-pedal-btn" type="button" aria-label="Drive Left or Reverse">
+              <span class="pedal-arrow">◀</span>
+              <small>Left</small>
+            </button>
+            <button id="btn-touch-right" class="touch-pedal-btn pedal-accel" type="button" aria-label="Accelerate Right">
+              <span class="pedal-arrow">▶</span>
+              <small>Ride</small>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bottom-Right Action Cluster -->
+        <div class="touch-action-pad">
+          <div class="touch-utility-row">
+            <button id="btn-touch-honk" class="touch-mini-btn" type="button" aria-label="Honk Scooter Horn">
+              <span>📯</span>
+              <small>Honk</small>
+            </button>
+            <button id="btn-touch-map" class="touch-mini-btn" type="button" aria-label="Toggle Town Map">
+              <span>🗺️</span>
+              <small>Map</small>
+            </button>
+          </div>
+          <div class="touch-primary-row">
+            <button id="btn-touch-brake" class="touch-brake-btn" type="button" aria-label="Soft Brake">
+              <span>🛑</span>
+              <small>Brake</small>
+            </button>
+            <button id="btn-touch-interact" class="touch-interact-btn" type="button" aria-label="Collect Bounty or Interact">
+              <span class="interact-icon" id="touch-interact-icon">♥</span>
+              <span class="interact-label" id="touch-interact-label">Collect Bounty</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
 

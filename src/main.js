@@ -40,6 +40,21 @@ class MidnightRainGame {
     this.btnMap = document.getElementById('btn-map');
     this.btnCloseMap = document.getElementById('btn-close-map');
     this.minimapPanel = document.getElementById('minimap-panel');
+    this.floatingPromptBtn = document.getElementById('floating-prompt');
+
+    // On-Screen Touch Controls Elements
+    this.btnTouchToggle = document.getElementById('btn-touch-toggle');
+    this.touchToggleLabel = document.getElementById('touch-toggle-label');
+    this.touchControlsLayer = document.getElementById('touch-controls-layer');
+    this.btnTouchLeft = document.getElementById('btn-touch-left');
+    this.btnTouchRight = document.getElementById('btn-touch-right');
+    this.btnTouchHop = document.getElementById('btn-touch-hop');
+    this.btnTouchBrake = document.getElementById('btn-touch-brake');
+    this.btnTouchHonk = document.getElementById('btn-touch-honk');
+    this.btnTouchMap = document.getElementById('btn-touch-map');
+    this.btnTouchInteract = document.getElementById('btn-touch-interact');
+    this.touchControlsUserOverride = null;
+    this.touchControlsEnabled = false;
 
     // Custom Audio File Picker & Mini YouTube Widget
     this.customSongInput = document.getElementById('custom-song-input');
@@ -83,7 +98,151 @@ class MidnightRainGame {
     this.lastTime = performance.now();
 
     this._bindEvents();
+    this._bindTouchControls();
+    this._syncTouchControlsAuto();
     this._loop(this.lastTime);
+  }
+
+  _isMobileOrTouchViewport() {
+    const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    const hasTouch = 'ontouchstart' in window || (navigator.maxTouchPoints || 0) > 0;
+    return coarse || hasTouch || window.innerWidth <= 920;
+  }
+
+  _setTouchControlsEnabled(enabled) {
+    this.touchControlsEnabled = Boolean(enabled);
+    document.body.classList.toggle('touch-controls-on', this.touchControlsEnabled);
+    if (this.touchControlsLayer) {
+      this.touchControlsLayer.classList.toggle('hidden', !this.touchControlsEnabled);
+    }
+    if (this.btnTouchToggle) {
+      this.btnTouchToggle.classList.toggle('active', this.touchControlsEnabled);
+    }
+    if (this.touchToggleLabel) {
+      this.touchToggleLabel.textContent = this.touchControlsEnabled ? 'Controls: ON' : 'Controls: OFF';
+    }
+    if (!this.touchControlsEnabled) {
+      this.input.releaseAllVirtual();
+    }
+  }
+
+  _syncTouchControlsAuto() {
+    if (this.touchControlsUserOverride !== null) {
+      this._setTouchControlsEnabled(this.touchControlsUserOverride);
+      return;
+    }
+    this._setTouchControlsEnabled(this._isMobileOrTouchViewport());
+  }
+
+  _bindHoldPedal(el, code) {
+    if (!el) return;
+    let activePointerId = null;
+
+    const release = (e) => {
+      if (activePointerId === null) return;
+      if (e && e.pointerId !== undefined && e.pointerId !== activePointerId) return;
+      activePointerId = null;
+      el.classList.remove('pressed');
+      this.input.setVirtualDown(code, false);
+    };
+
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      this.audio.unlock();
+      activePointerId = e.pointerId;
+      try {
+        el.setPointerCapture(e.pointerId);
+      } catch {
+        // Synthetic events without pointer capture support
+      }
+      el.classList.add('pressed');
+      this.input.setVirtualDown(code, true);
+    });
+
+    el.addEventListener('pointerup', release);
+    el.addEventListener('pointercancel', release);
+    el.addEventListener('lostpointercapture', release);
+    el.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+
+  _bindTapButton(el, onTap) {
+    if (!el) return;
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      this.audio.unlock();
+      el.classList.add('pressed');
+      onTap();
+    });
+    const clear = () => el.classList.remove('pressed');
+    el.addEventListener('pointerup', clear);
+    el.addEventListener('pointercancel', clear);
+    el.addEventListener('pointerleave', clear);
+    el.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+
+  _bindTouchControls() {
+    // Unlock Web Audio cleanly on first user tap/key for mobile Safari & Chrome
+    const unlockOnce = () => {
+      this.audio.unlock();
+    };
+    window.addEventListener('pointerdown', unlockOnce, { passive: true });
+    window.addEventListener('touchstart', unlockOnce, { passive: true });
+    window.addEventListener('keydown', unlockOnce, { passive: true });
+
+    window.addEventListener('resize', () => this._syncTouchControlsAuto());
+
+    if (this.btnTouchToggle) {
+      this.btnTouchToggle.addEventListener('click', () => {
+        this.audio.unlock();
+        this.touchControlsUserOverride = !this.touchControlsEnabled;
+        this._setTouchControlsEnabled(this.touchControlsUserOverride);
+        if (document.activeElement instanceof HTMLElement) {
+          document.activeElement.blur();
+        }
+      });
+    }
+
+    // Holdable pedals (Left / Right / Soft Brake)
+    this._bindHoldPedal(this.btnTouchLeft, 'ArrowLeft');
+    this._bindHoldPedal(this.btnTouchRight, 'ArrowRight');
+    this._bindHoldPedal(this.btnTouchBrake, 'Space');
+
+    // Action tap buttons (Hop / Honk / Map / Collect Bounty & Interact)
+    this._bindTapButton(this.btnTouchHop, () => {
+      if (this.mode === 'RIDING') {
+        this.input.triggerVirtualPress('ArrowUp');
+      }
+    });
+
+    this._bindTapButton(this.btnTouchHonk, () => {
+      if (this.mode === 'RIDING') {
+        this.input.triggerVirtualPress('KeyH');
+      }
+    });
+
+    this._bindTapButton(this.btnTouchMap, () => {
+      if (this.mode === 'RIDING' || this.mode === 'MAP') {
+        this.toggleTownMap();
+      }
+    });
+
+    this._bindTapButton(this.btnTouchInteract, () => {
+      if (this.mode === 'RIDING' && this.activeInteraction) {
+        this._triggerInteraction(this.activeInteraction);
+      } else {
+        this.input.triggerVirtualPress('KeyE');
+      }
+    });
+
+    // Tapping the floating on-screen interaction prompt directly triggers the interaction
+    if (this.floatingPromptBtn) {
+      this.floatingPromptBtn.addEventListener('click', () => {
+        this.audio.unlock();
+        if (this.mode === 'RIDING' && this.activeInteraction) {
+          this._triggerInteraction(this.activeInteraction);
+        }
+      });
+    }
   }
 
   _bindEvents() {
@@ -173,6 +332,7 @@ class MidnightRainGame {
       this.modeBeforeMap = this.mode;
       this.mode = 'MAP';
       this.scooter.vx = 0;
+      this.input.releaseAllVirtual();
       this.townMapOverlay.classList.remove('hidden');
       this.audio.setRainIntensity(this.currentRainIntensity, true);
       this.input.clearPressed();
@@ -371,9 +531,10 @@ class MidnightRainGame {
 
   _openVictorCoffeeCheckIn() {
     this.scooter.vx = 0;
+    this.input.releaseAllVirtual();
     this.policeVan.triggerGreeting();
     this.mode = 'VIGNETTE';
-    this.hud.setPrompt(null);
+    this.hud.setPrompt(null, null);
     this.audio.setMusicMix('ducked');
     this.audio.setRainIntensity(this.currentRainIntensity, true);
 
@@ -404,8 +565,9 @@ class MidnightRainGame {
     }
 
     this.scooter.vx = 0;
+    this.input.releaseAllVirtual();
     this.mode = 'VIGNETTE';
-    this.hud.setPrompt(null);
+    this.hud.setPrompt(null, null);
     this.audio.setMusicMix(interaction.type === 'home' ? 'homecoming' : 'ducked');
     this.audio.setRainIntensity(this.currentRainIntensity, true);
 
@@ -784,7 +946,10 @@ class MidnightRainGame {
 
     // Proximity interaction
     this.activeInteraction = this._detectNearbyInteraction();
-    this.hud.setPrompt(this.activeInteraction ? this.activeInteraction.prompt : null);
+    this.hud.setPrompt(
+      this.activeInteraction ? this.activeInteraction.prompt : null,
+      this.activeInteraction
+    );
 
     if (this.activeInteraction && this.input.consumeInteract()) {
       this._triggerInteraction(this.activeInteraction);

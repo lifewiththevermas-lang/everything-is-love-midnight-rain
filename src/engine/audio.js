@@ -109,6 +109,24 @@ export class AudioEngine {
     this.initialized = true;
   }
 
+  unlock() {
+    // Reliable mobile Safari & Chrome AudioContext unlock on first user tap
+    this.init();
+    if (!this.ctx) return;
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+    try {
+      const silent = this.ctx.createBuffer(1, 1, this.ctx.sampleRate);
+      const src = this.ctx.createBufferSource();
+      src.buffer = silent;
+      src.connect(this.ctx.destination);
+      src.start(0);
+    } catch {
+      // Ignore if already unlocked
+    }
+  }
+
   _setupRain() {
     const sampleRate = this.ctx.sampleRate;
     const bufferSize = sampleRate * 2;

@@ -27,6 +27,10 @@ export class HudManager {
     this.minimapRouteDist = document.getElementById('minimap-route-dist');
     this.mapStatusLine = document.getElementById('map-status-line');
 
+    this.touchInteractBtn = document.getElementById('btn-touch-interact');
+    this.touchInteractIcon = document.getElementById('touch-interact-icon');
+    this.touchInteractLabel = document.getElementById('touch-interact-label');
+
     this.toastTimer = 0;
   }
 
@@ -127,13 +131,37 @@ export class HudManager {
     this.bagPanel.classList.add('jolt');
   }
 
-  setPrompt(text) {
+  setPrompt(text, interaction = null) {
     if (!text) {
       this.floatingPrompt.classList.add('hidden');
-      return;
+    } else {
+      this.floatingPromptText.textContent = text;
+      this.floatingPrompt.classList.remove('hidden');
     }
-    this.floatingPromptText.textContent = text;
-    this.floatingPrompt.classList.remove('hidden');
+
+    if (this.touchInteractBtn) {
+      const ready = Boolean(interaction);
+      this.touchInteractBtn.classList.toggle('ready', ready);
+      if (!ready) {
+        this.touchInteractIcon.textContent = '♥';
+        this.touchInteractLabel.textContent = 'Collect Bounty';
+      } else if (interaction.type === 'chef') {
+        this.touchInteractIcon.textContent = '🍲';
+        this.touchInteractLabel.textContent = 'Pick Up';
+      } else if (interaction.type === 'deliver') {
+        this.touchInteractIcon.textContent = '♥';
+        this.touchInteractLabel.textContent = 'Deliver / Bounty';
+      } else if (interaction.type === 'police_van') {
+        this.touchInteractIcon.textContent = '☕';
+        this.touchInteractLabel.textContent = 'Victor Check-In';
+      } else if (interaction.type === 'encounter') {
+        this.touchInteractIcon.textContent = '✨';
+        this.touchInteractLabel.textContent = 'Help Neighbor';
+      } else if (interaction.type === 'home') {
+        this.touchInteractIcon.textContent = '🏡';
+        this.touchInteractLabel.textContent = 'Home to Suman';
+      }
+    }
   }
 
   showToast(message, duration = 2.6) {

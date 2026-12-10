@@ -19,6 +19,8 @@
 * {
   box-sizing: border-box;
   user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 html,
@@ -26,17 +28,20 @@ body {
   margin: 0;
   padding: 0;
   width: 100%;
-  height: 100%;
+  height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   background: var(--bg-night);
   color: var(--cream);
   font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  touch-action: manipulation;
 }
 
 #game-shell {
   position: relative;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
 }
 
@@ -305,7 +310,8 @@ body {
   border: 0;
 }
 
-.map-hud-btn {
+.map-hud-btn,
+.touch-toggle-btn {
   height: 42px;
   padding: 0 12px;
   border-radius: 12px;
@@ -314,20 +320,28 @@ body {
   color: var(--cream);
   cursor: pointer;
   font-family: inherit;
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   font-weight: 800;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   backdrop-filter: blur(10px);
   box-shadow: 0 10px 26px rgba(5, 9, 22, 0.45);
   transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
 }
 
-.map-hud-btn:hover {
+.map-hud-btn:hover,
+.touch-toggle-btn:hover {
   border-color: var(--amber);
   background: rgba(255, 190, 85, 0.16);
   transform: translateY(-1px);
+}
+
+.touch-toggle-btn.active {
+  border-color: #7ee8be;
+  background: rgba(102, 209, 158, 0.22);
+  color: #dcffef;
 }
 
 .icon-btn {
@@ -597,6 +611,8 @@ body {
 
 /* Floating Prompt & Toast */
 .floating-prompt {
+  pointer-events: auto;
+  cursor: pointer;
   position: absolute;
   left: 50%;
   bottom: 196px;
@@ -604,16 +620,22 @@ body {
   background: rgba(22, 31, 58, 0.94);
   border: 1.5px solid var(--amber);
   color: var(--cream);
-  padding: 9px 18px;
+  padding: 10px 18px;
   border-radius: 999px;
+  font-family: inherit;
   font-weight: 700;
   font-size: 0.94rem;
   display: flex;
   align-items: center;
   gap: 10px;
-  max-width: calc(100vw - 40px);
-  box-shadow: 0 0 28px rgba(255, 190, 85, 0.28);
+  max-width: calc(100vw - 32px);
+  box-shadow: 0 0 28px rgba(255, 190, 85, 0.34);
   animation: floatBob 1.7s ease-in-out infinite;
+  touch-action: manipulation;
+}
+
+.floating-prompt:active {
+  transform: translateX(-50%) scale(0.97);
 }
 
 .toast-banner {
@@ -673,7 +695,9 @@ body {
   z-index: 25;
   display: grid;
   place-items: center;
-  padding: 20px;
+  padding: 16px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   background: rgba(7, 11, 26, 0.62);
   backdrop-filter: blur(5px);
 }
@@ -1315,30 +1339,435 @@ body {
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-@media (max-width: 1020px) {
+/* ================= ON-SCREEN TOUCH CONTROLS ================= */
+.touch-controls-layer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  padding: 0 14px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+  z-index: 16;
+  touch-action: none;
+}
+
+.touch-drive-pad,
+.touch-action-pad {
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.touch-drive-pad {
+  align-items: flex-start;
+}
+
+.touch-action-pad {
+  align-items: flex-end;
+}
+
+.touch-pedals-row,
+.touch-utility-row,
+.touch-primary-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.touch-pedal-btn,
+.touch-brake-btn,
+.touch-mini-btn,
+.touch-interact-btn {
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: pointer;
+  font-family: inherit;
+  border-radius: 18px;
+  border: 1.5px solid rgba(255, 198, 109, 0.36);
+  background: rgba(14, 21, 42, 0.72);
+  color: var(--cream);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 24px rgba(4, 8, 22, 0.52);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  transition: transform 0.08s ease, background 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.touch-pedal-btn {
+  width: 78px;
+  height: 70px;
+}
+
+.touch-pedal-btn.pedal-accel {
+  border-color: rgba(255, 198, 109, 0.56);
+  background: rgba(255, 190, 85, 0.16);
+}
+
+.pedal-arrow {
+  font-size: 1.45rem;
+  line-height: 1;
+  color: var(--amber-soft);
+}
+
+.touch-pedal-btn small,
+.touch-brake-btn small,
+.touch-mini-btn small {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+}
+
+.touch-mini-btn {
+  flex-direction: row;
+  gap: 5px;
+  height: 38px;
+  padding: 0 13px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+}
+
+.touch-hop-btn {
+  min-width: 90px;
+}
+
+.touch-brake-btn {
+  width: 68px;
+  height: 70px;
+  border-color: rgba(235, 106, 100, 0.45);
+  background: rgba(235, 106, 100, 0.14);
+}
+
+.touch-brake-btn span {
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.touch-interact-btn {
+  min-width: 112px;
+  height: 70px;
+  padding: 0 14px;
+  border-color: rgba(255, 198, 109, 0.42);
+  background: rgba(255, 190, 85, 0.16);
+}
+
+.interact-icon {
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--heart-red);
+}
+
+.interact-label {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--amber-soft);
+  text-align: center;
+  line-height: 1.1;
+}
+
+.touch-interact-btn.ready {
+  background: linear-gradient(135deg, rgba(255, 190, 85, 0.94), rgba(231, 111, 81, 0.94));
+  border-color: #fff3cf;
+  color: #26140c;
+  box-shadow: 0 0 28px rgba(255, 190, 85, 0.65), 0 8px 24px rgba(231, 111, 81, 0.45);
+  animation: pulseSoft 1.15s ease-in-out infinite;
+}
+
+.touch-interact-btn.ready .interact-icon,
+.touch-interact-btn.ready .interact-label {
+  color: #24120a;
+}
+
+.touch-pedal-btn.pressed,
+.touch-brake-btn.pressed,
+.touch-mini-btn.pressed,
+.touch-interact-btn.pressed {
+  transform: scale(0.94);
+  background: rgba(255, 190, 85, 0.36);
+  border-color: var(--amber);
+}
+
+/* When touch controls are ON, keep HUD cleanly clear of pedals & action cluster */
+body.touch-controls-on .controls-panel {
+  display: none;
+}
+
+body.touch-controls-on .bag-panel {
+  bottom: 146px;
+}
+
+body.touch-controls-on .floating-prompt {
+  bottom: 204px;
+}
+
+/* ================= RESPONSIVE / MOBILE FIT ================= */
+@media (max-width: 1120px) {
   .controls-panel {
     display: none;
   }
   .minimap-panel {
-    left: auto;
-    right: 20px;
-    transform: none;
-    width: min(440px, calc(100vw - 330px));
-  }
-  .minimap-panel:hover {
-    transform: translateY(-1px);
+    width: min(440px, calc(100vw - 340px));
   }
 }
 
-@media (max-width: 760px) {
-  .bag-panel {
-    width: 230px;
+@media (max-width: 920px) {
+  .hud-layer {
+    padding: 10px 12px;
   }
+
+  .hud-top {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .hearts-panel {
+    order: 1;
+    min-width: auto;
+    padding: 7px 11px;
+  }
+
+  #hearts-count {
+    font-size: 1.25rem;
+  }
+
+  .hearts-label {
+    font-size: 0.74rem;
+  }
+
+  .shift-meta {
+    font-size: 0.71rem;
+  }
+
+  .hud-actions {
+    order: 2;
+    margin-left: auto;
+    gap: 6px;
+  }
+
+  .yt-pill-btn,
+  .touch-toggle-btn,
+  .map-hud-btn,
+  .icon-btn {
+    height: 36px;
+    font-size: 0.75rem;
+    padding: 0 9px;
+    border-radius: 10px;
+  }
+
+  .icon-btn {
+    width: 36px;
+    padding: 0;
+    font-size: 1rem;
+  }
+
+  .map-hud-btn .keycap,
+  .map-btn-text {
+    display: none;
+  }
+
+  .signpost-panel {
+    order: 3;
+    flex: 1 1 100%;
+    max-width: none;
+    padding: 7px 12px;
+    gap: 9px;
+  }
+
+  .signpost-direction {
+    width: 30px;
+    height: 30px;
+    font-size: 1rem;
+  }
+
+  .signpost-objective {
+    font-size: 0.85rem;
+  }
+
+  .signpost-sub {
+    font-size: 0.74rem;
+  }
+
+  .yt-popover {
+    top: 96px;
+    right: 10px;
+    width: min(296px, calc(100vw - 20px));
+  }
+
+  /* Flow-stacked mobile Delivery Bag & Toast directly below .hud-top so overlap is impossible */
+  .bag-panel,
+  body.touch-controls-on .bag-panel {
+    position: relative;
+    top: auto;
+    bottom: auto;
+    left: auto;
+    margin-top: 8px;
+    width: 100%;
+    padding: 8px 11px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 12px;
+    align-items: center;
+  }
+
+  .bag-header {
+    grid-column: 1 / -1;
+    gap: 8px;
+    margin-bottom: 2px;
+  }
+
+  .bag-panel .meter-row + .meter-row {
+    margin-top: 0;
+  }
+
+  .bag-icon-wrap {
+    width: 28px;
+    height: 28px;
+    font-size: 0.9rem;
+  }
+
+  .bag-title {
+    font-size: 0.8rem;
+  }
+
+  .bag-sub {
+    font-size: 0.68rem;
+  }
+
+  .meter-label {
+    font-size: 0.71rem;
+  }
+
+  .toast-banner {
+    position: relative;
+    top: auto;
+    left: auto;
+    transform: none;
+    margin: 8px auto 0;
+    width: fit-content;
+    font-size: 0.78rem;
+    padding: 6px 13px;
+  }
+
+  /* Minimap sits neatly above the bottom touch controls */
   .minimap-panel {
-    width: calc(100vw - 270px);
-    min-width: 190px;
+    left: 50%;
+    right: auto;
+    bottom: max(136px, calc(128px + env(safe-area-inset-bottom)));
+    transform: translateX(-50%);
+    width: min(390px, calc(100vw - 24px));
+    min-width: 240px;
+    padding: 6px 10px 4px;
+  }
+
+  .minimap-panel:hover {
+    transform: translateX(-50%);
+  }
+
+  #minimap-canvas {
+    height: 38px;
+  }
+
+  .floating-prompt,
+  body.touch-controls-on .floating-prompt {
+    bottom: max(220px, calc(212px + env(safe-area-inset-bottom)));
+    padding: 8px 14px;
+    font-size: 0.82rem;
+    line-height: 1.25;
+  }
+
+  /* Easy-to-tap modal buttons on mobile */
+  .title-card,
+  .order-slip-card,
+  .postcard-card {
+    padding: 22px 18px;
+  }
+
+  .vignette-body {
+    padding: 12px 14px 16px;
+  }
+
+  .choice-btn,
+  .primary-btn,
+  .strum-btn {
+    min-height: 46px;
+    font-size: 0.92rem;
+  }
+}
+
+@media (max-width: 440px) {
+  .touch-controls-layer {
+    padding: 0 10px;
+  }
+
+  .touch-pedal-btn {
+    width: 68px;
+    height: 64px;
+  }
+
+  .touch-brake-btn {
+    width: 58px;
+    height: 64px;
+  }
+
+  .touch-interact-btn {
+    min-width: 98px;
+    height: 64px;
+    padding: 0 10px;
+  }
+
+  .interact-label {
+    font-size: 0.73rem;
+  }
+
+  .touch-mini-btn {
+    height: 34px;
+    padding: 0 10px;
+    font-size: 0.78rem;
+  }
+}
+
+/* Landscape mobile phones (short vertical viewport) */
+@media (max-height: 500px) and (max-width: 960px) {
+  .hud-top {
+    flex-wrap: nowrap;
   }
   .signpost-panel {
-    padding: 8px 12px;
+    order: 2;
+    flex: 1 1 auto;
+    padding: 5px 10px;
+  }
+  .hud-actions {
+    order: 3;
+  }
+  .bag-panel,
+  body.touch-controls-on .bag-panel {
+    top: 62px;
+    width: 190px;
+    padding: 7px 9px;
+  }
+  .minimap-panel {
+    bottom: max(10px, env(safe-area-inset-bottom));
+    width: min(290px, calc(100vw - 410px));
+    min-width: 180px;
+  }
+  .touch-pedal-btn,
+  .touch-brake-btn,
+  .touch-interact-btn {
+    height: 56px;
+  }
+  .floating-prompt,
+  body.touch-controls-on .floating-prompt {
+    bottom: 76px;
   }
 }
