@@ -15,7 +15,9 @@ export class HudManager {
     this.floatingPrompt = document.getElementById('floating-prompt');
     this.floatingPromptText = document.getElementById('floating-prompt-text');
     this.toastBanner = document.getElementById('toast-banner');
+    this.btnAudio = document.getElementById('btn-audio');
     this.audioIcon = document.getElementById('audio-icon');
+    this.audioLabel = document.getElementById('audio-label');
     this.minimapRouteDist = document.getElementById('minimap-route-dist');
     this.mapStatusLine = document.getElementById('map-status-line');
 
@@ -32,6 +34,13 @@ export class HudManager {
 
   setAudioMuted(muted) {
     this.audioIcon.textContent = muted ? '🔇' : '🔊';
+    if (this.audioLabel) {
+      this.audioLabel.textContent = muted ? 'OFF' : 'ON';
+    }
+    if (this.btnAudio) {
+      this.btnAudio.classList.toggle('muted', Boolean(muted));
+      this.btnAudio.setAttribute('aria-pressed', String(!muted));
+    }
   }
 
   setHearts(count, animate = false) {

@@ -35,6 +35,7 @@ class MidnightRainGame {
 
     this.btnStart = document.getElementById('btn-start-game');
     this.btnAcceptOrder = document.getElementById('btn-accept-order');
+    this.btnSlipDinner = document.getElementById('btn-slip-dinner');
     this.btnPlayAgain = document.getElementById('btn-play-again');
     this.btnAudio = document.getElementById('btn-audio');
     this.btnEndTrip = document.getElementById('btn-end-trip');
@@ -68,7 +69,9 @@ class MidnightRainGame {
     this.ytBtnLabel = document.getElementById('yt-btn-label');
     this.ytPopover = document.getElementById('yt-player-popover');
     this.ytIframeHost = document.getElementById('yt-iframe-host');
+    this.btnYtMin = document.getElementById('btn-yt-min');
     this.btnYtStop = document.getElementById('btn-yt-stop');
+    this.ytIframe = null;
     this.ytOpen = false;
     this.ytLoaded = false;
 
@@ -86,6 +89,7 @@ class MidnightRainGame {
     this.guitarPassbyCooldown = 0;
     this.churchBellCooldown = 0;
     this.truckSplashCooldown = 0;
+    this.honkCooldown = 0;
     this.bartoJumpTimer = 0;
     this.devilTemptedOrder = false;
     this.shadowDevil = {
@@ -220,9 +224,7 @@ class MidnightRainGame {
     });
 
     this._bindTapButton(this.btnTouchHonk, () => {
-      if (this.mode === 'RIDING') {
-        this.input.triggerVirtualPress('KeyH');
-      }
+      this.triggerHonk();
     });
 
     this._bindTapButton(this.btnTouchMap, () => {
@@ -253,11 +255,18 @@ class MidnightRainGame {
   _bindEvents() {
     this.btnStart.addEventListener('click', () => this.startShift());
     this.btnAcceptOrder.addEventListener('click', () => this.acceptCurrentOrder());
+    if (this.btnSlipDinner) {
+      this.btnSlipDinner.addEventListener('click', () => this.endTripForDinner());
+    }
     this.btnPlayAgain.addEventListener('click', () => this.startShift());
     this.btnAudio.addEventListener('click', () => {
-      this.audio.init();
+      this.audio.unlock();
       const muted = this.audio.toggleMute();
       this.hud.setAudioMuted(muted);
+      this._syncYoutubeMute(muted);
+      if (document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur();
+      }
     });
     this.btnMap.addEventListener('click', () => this.toggleTownMap());
     if (this.btnEndTrip) {
@@ -271,6 +280,14 @@ class MidnightRainGame {
       }
     });
 
+    // Unified physical keyboard Honk ('H' key) wired directly to triggerHonk()
+    window.addEventListener('keydown', (e) => {
+      if (e.repeat) return;
+      if (e.key && e.key.toLowerCase() === 'h') {
+        this.triggerHonk();
+      }
+    });
+
     // Local MP3 / M4A Custom Song File Picker (Bairan / Banjaare support)
     this.customSongInput.addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
@@ -279,7 +296,11 @@ class MidnightRainGame {
       if (loadedName) {
         this.customSongName.textContent = `♪ Loaded: ${loadedName}`;
         this.customSongStatus.classList.remove('hidden');
-        this.audio.init();
+        this.audio.unlock();
+        if (this.audio.muted) {
+          this.audio.setMuted(false);
+          this.hud.setAudioMuted(false);
+        }
         this.audio.startCustomTrackPlayback();
       }
     });
@@ -292,29 +313,111 @@ class MidnightRainGame {
 
     // Mini YouTube Audio Widget Toggle (Bairan - Animated Love Story | Banjaare)
     this.btnYtMusic.addEventListener('click', () => this.toggleYoutubeWidget());
+    if (this.btnYtMin) {
+      this.btnYtMin.addEventListener('click', () => this.minimizeYoutubeWidget());
+    }
     this.btnYtStop.addEventListener('click', () => this.stopYoutubeWidget());
   }
 
+  _syncYoutubeMute(muted) {
+    if (!this.ytIframe || !this.ytIframe.contentWindow) return;
+    try {
+      const func = muted ? 'mute' : 'unMute';
+      this.ytIframe.contentWindow.postMessage(
+        JSON.stringify({ event: 'command', func, args: [] }),
+        '*'
+      );
+    } catch {
+      // Ignore cross-origin frame postMessage issues
+    }
+  }
+
+  triggerHonk() {
+    if (this.mode !== 'RIDING' || this.honkCooldown > 0) return;
+    this.honkCooldown = 0.16;
+
+    // 1. Unlock Web Audio & play warm two-tone scooter horn
+    this.audio.unlock();
+    this.audio.playHorn();
+
+    // 2. Visual cue: crisp "BEEP!" + scooter headlight flash
+    this.scooter.triggerHonk();
+    this.world.spawnFloatingText(this.scooter.x, ROAD_Y - 94, 'BEEP! 🛵', '#FFE89E');
+
+    // 3. Honking near Puppy Barto makes him bark and hop happily!
+    if (Math.abs(this.scooter.x - LANDMARKS.isaac.x) < 340) {
+      this.bartoJumpTimer = 1.7;
+      this.audio.playPuppyBark();
+      this.world.spawnFloatingText(LANDMARKS.isaac.x + 28, ROAD_Y - 72, 'Woof! 🐾', '#FFD8A8');
+    }
+
+    // 4. Honking near the Shadowy Alcove startles the little devil so he ducks behind his stone archway!
+    if (Math.abs(this.scooter.x - SHADOW_ALCOVE.x) < 320) {
+      this.shadowDevil.duckTimer = 2.4;
+      this.shadowDevil.holdTimer = 0;
+      this.shadowDevil.whisperTimer = 0;
+      this.audio.playShadowWhisper();
+    }
+
+    // 5. Honking near Officer Carolina's roaming van makes her flash headlights & greet you!
+    if (Math.abs(this.scooter.x - this.policeVan.x) < 340) {
+      this.audio.playPatrolChirp();
+      this.policeVan.triggerGreeting();
+      if (!this.policeVan.coffeeCheckedIn) {
+        this._openVictorCoffeeCheckIn();
+        return;
+      }
+      this.world.spawnFloatingText(this.policeVan.x, ROAD_Y - 96, '☕ *flashes headlights* Stay safe!', '#BEE6FF');
+    }
+
+    // 6. Honking near passing local cars or trucks makes them flash headlights & tap a friendly horn back!
+    const nearbyCar = this.traffic.triggerHonkNear(this.scooter.x);
+    if (nearbyCar) {
+      this.audio.playTrafficHorn(nearbyCar.type);
+    }
+  }
+
   toggleYoutubeWidget() {
-    this.audio.init();
+    this.audio.unlock();
     if (!this.ytLoaded) {
+      // Ensure sound is unmuted when user explicitly turns Bairan music ON
+      if (this.audio.muted) {
+        this.audio.setMuted(false);
+        this.hud.setAudioMuted(false);
+      }
       const iframe = document.createElement('iframe');
-      iframe.src = `https://www.youtube.com/embed/${BAIRAN_YOUTUBE_ID}?autoplay=1&loop=1&playlist=${BAIRAN_YOUTUBE_ID}&rel=0&modestbranding=1`;
+      iframe.src = `https://www.youtube.com/embed/${BAIRAN_YOUTUBE_ID}?autoplay=1&playsinline=1&mute=0&loop=1&playlist=${BAIRAN_YOUTUBE_ID}&rel=0&modestbranding=1&enablejsapi=1`;
       iframe.title = 'Bairan - Animated Love Story | Banjaare';
-      iframe.allow = 'autoplay; encrypted-media';
+      iframe.allow = 'autoplay; encrypted-media; picture-in-picture';
       iframe.referrerPolicy = 'strict-origin-when-cross-origin';
       this.ytIframeHost.innerHTML = '';
       this.ytIframeHost.appendChild(iframe);
+      this.ytIframe = iframe;
       this.ytLoaded = true;
       this.ytOpen = true;
       this.ytPopover.classList.remove('hidden');
       this.btnYtMusic.classList.add('playing');
-      this.ytBtnLabel.textContent = 'Bairan · Live';
+      this.btnYtMusic.setAttribute('aria-pressed', 'true');
+      this.ytBtnLabel.textContent = 'Bairan · ON';
       this.audio.setYoutubeActive(true);
+    } else if (!this.ytOpen) {
+      // Re-open minimized player so user can see/control playback
+      this.ytOpen = true;
+      this.ytPopover.classList.remove('hidden');
     } else {
-      this.ytOpen = !this.ytOpen;
-      this.ytPopover.classList.toggle('hidden', !this.ytOpen);
+      // Clicking again while open stops & toggles OFF cleanly
+      this.stopYoutubeWidget();
+      return;
     }
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+  }
+
+  minimizeYoutubeWidget() {
+    if (!this.ytLoaded) return;
+    this.ytOpen = false;
+    this.ytPopover.classList.add('hidden');
     if (document.activeElement instanceof HTMLElement) {
       document.activeElement.blur();
     }
@@ -323,9 +426,11 @@ class MidnightRainGame {
   stopYoutubeWidget() {
     this.ytLoaded = false;
     this.ytOpen = false;
+    this.ytIframe = null;
     this.ytIframeHost.innerHTML = '';
     this.ytPopover.classList.add('hidden');
     this.btnYtMusic.classList.remove('playing');
+    this.btnYtMusic.setAttribute('aria-pressed', 'false');
     this.ytBtnLabel.textContent = 'Bairan · YT';
     this.audio.setYoutubeActive(false);
     if (document.activeElement instanceof HTMLElement) {
@@ -359,10 +464,11 @@ class MidnightRainGame {
   }
 
   startShift() {
-    this.audio.init();
+    this.audio.unlock();
     this.audio.playOrderBell();
     this.audio.setMusicMix('riding');
     this.audio.startCustomTrackPlayback();
+    this.hud.setAudioMuted(this.audio.muted);
 
     this.scooter.reset();
     this.policeVan.reset();
@@ -375,6 +481,7 @@ class MidnightRainGame {
     this.bountiesCompleted = 0;
     this.churchBellCooldown = 0;
     this.truckSplashCooldown = 0;
+    this.honkCooldown = 0;
     this.bartoJumpTimer = 0;
     this.devilTemptedOrder = false;
     this.shadowDevil = {
@@ -451,6 +558,17 @@ class MidnightRainGame {
       bountyTag.classList.remove('hidden');
     } else {
       bountyTag.classList.add('hidden');
+    }
+
+    // Consolidate Dinner choice directly inside the Next Delivery Order popup (no extra popup!)
+    const isNextDelivery = this.ordersCompleted > 0;
+    if (this.btnAcceptOrder) {
+      this.btnAcceptOrder.innerHTML = isNextDelivery
+        ? 'Accept Next Delivery <span class="btn-key">[E / Enter]</span>'
+        : 'Accept Order &amp; Ride <span class="btn-key">[E / Enter]</span>';
+    }
+    if (this.btnSlipDinner) {
+      this.btnSlipDinner.classList.toggle('hidden', !isNextDelivery);
     }
 
     this.hud.setShiftMeta(`Order ${order.number} / ${ORDERS.length}`, order.clockTime);
@@ -657,15 +775,8 @@ class MidnightRainGame {
 
         this.orderIndex += 1;
         if (this.orderIndex < ORDERS.length) {
-          // Cozy post-delivery choice: Take Next Delivery OR Join the Vermas for Dinner at Casa Verma's!
-          this.mode = 'VIGNETTE';
-          this.vignette.showPostDeliveryChoice(this.ordersCompleted, ORDERS.length, (choice) => {
-            if (choice === 'dinner') {
-              this._beginRideHome(true);
-            } else {
-              this._presentOrderSlip();
-            }
-          });
+          // Go straight to the single consolidated Next Delivery Order popup (contains both Accept & Dinner!)
+          this._presentOrderSlip();
         } else {
           this._beginRideHome(false);
         }
@@ -749,11 +860,13 @@ class MidnightRainGame {
 
   _update(dt) {
     if (this.input.consumeMute()) {
-      this.audio.init();
+      this.audio.unlock();
       const muted = this.audio.toggleMute();
       this.hud.setAudioMuted(muted);
+      this._syncYoutubeMute(muted);
     }
 
+    this.honkCooldown = Math.max(0, this.honkCooldown - dt);
     this.bartoJumpTimer = Math.max(0, this.bartoJumpTimer - dt);
 
     if (this.mode === 'TITLE') {
@@ -829,40 +942,6 @@ class MidnightRainGame {
     for (const ev of events) {
       if (ev.type === 'hop') {
         this.audio.playHop();
-      } else if (ev.type === 'honk') {
-        this.audio.playHorn();
-        this.world.spawnFloatingText(ev.x, ROAD_Y - 88, 'Beep beep! 🛵', '#FFE3A4');
-
-        // 1. Honking near Puppy Barto makes him bark and jump happily!
-        if (Math.abs(this.scooter.x - LANDMARKS.isaac.x) < 340) {
-          this.bartoJumpTimer = 1.7;
-          this.audio.playPuppyBark();
-        }
-
-        // 2. Honking near the Shadowy Alcove startles the little devil so he ducks behind his stone archway!
-        if (Math.abs(this.scooter.x - SHADOW_ALCOVE.x) < 320) {
-          this.shadowDevil.duckTimer = 2.4;
-          this.shadowDevil.holdTimer = 0;
-          this.shadowDevil.whisperTimer = 0;
-          this.audio.playShadowWhisper();
-        }
-
-        // 3. Honking near Officer Victor's roaming van makes him flash his headlights & greet you!
-        if (Math.abs(this.scooter.x - this.policeVan.x) < 340) {
-          this.audio.playPatrolChirp();
-          this.policeVan.triggerGreeting();
-          if (!this.policeVan.coffeeCheckedIn) {
-            this._openVictorCoffeeCheckIn();
-            return;
-          }
-          this.world.spawnFloatingText(this.policeVan.x, ROAD_Y - 96, '☕ *flashes headlights* Stay safe!', '#BEE6FF');
-        }
-
-        // 4. Honking near passing local cars or trucks makes them flash headlights / tap a friendly horn back!
-        const nearbyCar = this.traffic.triggerHonkNear(this.scooter.x);
-        if (nearbyCar) {
-          this.audio.playTrafficHorn(nearbyCar.type);
-        }
       } else if (ev.type === 'splash') {
         this.audio.playSplash();
         this.world.spawnSplash(ev.x, 16);

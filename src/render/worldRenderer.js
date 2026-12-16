@@ -2395,32 +2395,47 @@ export class WorldRenderer {
     ctx.rotate(scooter.leanAngle);
 
     // Multi-layered volumetric golden headlight cone cutting through the midnight rain mist
-    const outerCone = ctx.createLinearGradient(28, -36, 340, -6);
-    outerCone.addColorStop(0, 'rgba(255, 224, 132, 0.34)');
-    outerCone.addColorStop(0.45, 'rgba(255, 198, 92, 0.16)');
+    const headFlashActive = scooter.headlightFlash > 0 && Math.sin(scooter.headlightFlash * 26) > -0.2;
+    const headFlashBoost = headFlashActive ? 0.34 : 0;
+    const coneReach = headFlashActive ? 410 : 345;
+    const outerCone = ctx.createLinearGradient(28, -36, coneReach, -6);
+    outerCone.addColorStop(0, `rgba(255, 232, 148, ${0.34 + headFlashBoost})`);
+    outerCone.addColorStop(0.45, `rgba(255, 204, 102, ${0.16 + headFlashBoost * 0.55})`);
     outerCone.addColorStop(1, 'rgba(255, 184, 72, 0)');
     ctx.fillStyle = outerCone;
     ctx.beginPath();
     ctx.moveTo(27, -40);
-    ctx.lineTo(345, -94);
-    ctx.lineTo(345, 28);
+    ctx.lineTo(coneReach, -94 - (headFlashActive ? 16 : 0));
+    ctx.lineTo(coneReach, 28 + (headFlashActive ? 12 : 0));
     ctx.lineTo(27, -26);
     ctx.closePath();
     ctx.fill();
 
     // Bright inner warm-white headlight core beam
-    const coreBeam = ctx.createLinearGradient(28, -35, 240, -10);
-    coreBeam.addColorStop(0, 'rgba(255, 248, 212, 0.56)');
-    coreBeam.addColorStop(0.55, 'rgba(255, 222, 138, 0.22)');
+    const coreBeam = ctx.createLinearGradient(28, -35, 240 + (headFlashActive ? 65 : 0), -10);
+    coreBeam.addColorStop(0, `rgba(255, 250, 220, ${0.56 + headFlashBoost * 0.85})`);
+    coreBeam.addColorStop(0.55, `rgba(255, 226, 148, ${0.22 + headFlashBoost * 0.55})`);
     coreBeam.addColorStop(1, 'rgba(255, 206, 108, 0)');
     ctx.fillStyle = coreBeam;
     ctx.beginPath();
     ctx.moveTo(28, -38);
-    ctx.lineTo(245, -60);
-    ctx.lineTo(245, 10);
+    ctx.lineTo(245 + (headFlashActive ? 65 : 0), -60 - (headFlashActive ? 10 : 0));
+    ctx.lineTo(245 + (headFlashActive ? 65 : 0), 10 + (headFlashActive ? 8 : 0));
     ctx.lineTo(28, -28);
     ctx.closePath();
     ctx.fill();
+
+    // Crisp headlamp flash starburst when honking
+    if (headFlashActive) {
+      const flare = ctx.createRadialGradient(29, -33, 2, 29, -33, 30);
+      flare.addColorStop(0, 'rgba(255, 252, 230, 0.92)');
+      flare.addColorStop(0.45, 'rgba(255, 218, 120, 0.45)');
+      flare.addColorStop(1, 'rgba(255, 198, 90, 0)');
+      ctx.fillStyle = flare;
+      ctx.beginPath();
+      ctx.arc(29, -33, 30, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     // Soft illuminated mist/rain motes sparkling inside the golden headlight cone
     for (let m = 0; m < 7; m++) {

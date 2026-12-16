@@ -467,43 +467,6 @@ export class VignetteController {
     renderStep();
   }
 
-  showPostDeliveryChoice(completedCount, totalOrders, onChoice) {
-    this.audio.setMusicMix('ducked');
-    this.scene = {
-      type: 'homecoming',
-      totalHearts: Math.max(4, completedCount * 4),
-      transferredHearts: 4,
-      givenRatio: 0.35,
-      toasted: false,
-    };
-
-    this._openBase({
-      eyebrow: `DELIVERY #${completedCount} COMPLETE • FLEXIBLE SHIFT`,
-      title: 'Keep Riding or Head to Christmas Dinner?',
-      speaker: "Casa Verma's",
-      text: `You've finished ${completedCount} of ${totalOrders} midnight deliveries. Ready for another warm order from Tacos Gama, or would you like to ride straight to Casa Verma's for Butter Chicken & Special Naan with Sandeep & Suman?`,
-    });
-
-    this._setChoices([
-      {
-        label: '🛵 Take Next Delivery → [Enter]',
-        primary: true,
-        onClick: () => {
-          this.close();
-          onChoice('next');
-        },
-      },
-      {
-        label: "🍛 Join the Vermas for Dinner at Casa Verma's",
-        primary: false,
-        onClick: () => {
-          this.close();
-          onChoice('dinner');
-        },
-      },
-    ]);
-  }
-
   showPoliceCoffeeCheckIn(onComplete) {
     this.audio.playPatrolChirp();
     this.scene = { type: 'police_coffee', shared: false };

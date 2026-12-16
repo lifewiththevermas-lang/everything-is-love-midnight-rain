@@ -9,7 +9,7 @@ export class AudioEngine {
     this.engineOsc2 = null;
     this.muted = false;
     this.initialized = false;
-    this.ambientTimer = 0;
+    this.ambientTimer = 0.25;
     this.chordIndex = 0;
     this.homecomingMode = false;
 
@@ -112,9 +112,10 @@ export class AudioEngine {
   unlock() {
     // Reliable mobile Safari & Chrome AudioContext unlock on first user tap
     this.init();
-    if (!this.ctx) return;
+    if (!this.ctx) return Promise.resolve();
+    let resumePromise = Promise.resolve();
     if (this.ctx.state === 'suspended') {
-      this.ctx.resume().catch(() => {});
+      resumePromise = this.ctx.resume().catch(() => {});
     }
     try {
       const silent = this.ctx.createBuffer(1, 1, this.ctx.sampleRate);
@@ -124,6 +125,25 @@ export class AudioEngine {
       src.start(0);
     } catch {
       // Ignore if already unlocked
+    }
+    // Also resume custom local song if loaded, unmuted, and not paused by YouTube
+    if (this.customAudio && !this.youtubeActive && !this.muted && this.customAudio.paused) {
+      this.customAudio.play().catch(() => {});
+    }
+    return resumePromise;
+  }
+
+  _whenReady(fn) {
+    this.unlock();
+    if (!this.initialized || !this.ctx) return;
+    if (this.ctx.state === 'running') {
+      fn();
+    } else {
+      this.ctx.resume().then(() => {
+        if (this.ctx && this.ctx.state === 'running') {
+          fn();
+        }
+      }).catch(() => {});
     }
   }
 
@@ -189,15 +209,25 @@ export class AudioEngine {
     this.engineOsc2.start();
   }
 
-  toggleMute() {
-    this.muted = !this.muted;
+  setMuted(muted) {
+    this.muted = Boolean(muted);
+    if (!this.muted) {
+      this.unlock();
+    }
     if (this.masterGain && this.ctx) {
-      this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 0.78, this.ctx.currentTime, 0.06);
+      this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 0.78, this.ctx.currentTime, 0.05);
     }
     if (this.customAudio) {
       this.customAudio.muted = this.muted;
+      if (!this.muted && !this.youtubeActive) {
+        this.customAudio.play().catch(() => {});
+      }
     }
     return this.muted;
+  }
+
+  toggleMute() {
+    return this.setMuted(!this.muted);
   }
 
   setRainIntensity(level, indoor = false) {
@@ -217,7 +247,7 @@ export class AudioEngine {
       this.customAudio.volume = Math.max(0, Math.min(1, this.customVolume));
     }
 
-    if (!this.initialized || !this.ctx) return;
+    if (!this.initialized || !this.ctx || this.ctx.state !== 'running') return;
     this.homecomingMode = homecoming;
     const now = this.ctx.currentTime;
 
@@ -293,23 +323,43 @@ export class AudioEngine {
   }
 
   playHorn() {
-    this.init();
-    if (!this.initialized) return;
-    const now = this.ctx.currentTime;
-    [0, 0.13].forEach((offset, i) => {
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      osc.type = 'triangle';
-      const base = i === 0 ? 480 : 540;
-      osc.frequency.setValueAtTime(base, now + offset);
-      osc.frequency.exponentialRampToValueAtTime(base * 0.96, now + offset + 0.1);
-      gain.gain.setValueAtTime(0.001, now + offset);
-      gain.gain.linearRampToValueAtTime(0.11, now + offset + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.11);
-      osc.connect(gain);
-      gain.connect(this.masterGain);
-      osc.start(now + offset);
-      osc.stop(now + offset + 0.12);
+    this._whenReady(() => {
+      if (this.muted) return;
+      const now = this.ctx.currentTime + 0.005;
+      // Clear, warm two-tone vintage Vespa/scooter horn (double "BEEP-BEEP!")
+      [0, 0.145].forEach((offset, i) => {
+        const base = i === 0 ? 466.16 : 554.37; // Warm Bb4 -> C#5 cozy scooter interval
+        const osc1 = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
+        const filter = this.ctx.createBiquadFilter();
+        const gain = this.ctx.createGain();
+
+        osc1.type = 'sawtooth';
+        osc2.type = 'triangle';
+        osc1.frequency.setValueAtTime(base, now + offset);
+        osc1.frequency.exponentialRampToValueAtTime(base * 0.97, now + offset + 0.11);
+        osc2.frequency.setValueAtTime(base * 1.5, now + offset);
+        osc2.frequency.exponentialRampToValueAtTime(base * 1.46, now + offset + 0.11);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1650, now + offset);
+        filter.Q.value = 1.2;
+
+        gain.gain.setValueAtTime(0.001, now + offset);
+        gain.gain.linearRampToValueAtTime(0.17, now + offset + 0.014);
+        gain.gain.setValueAtTime(0.15, now + offset + 0.085);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.125);
+
+        osc1.connect(filter);
+        osc2.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.masterGain);
+
+        osc1.start(now + offset);
+        osc2.start(now + offset);
+        osc1.stop(now + offset + 0.135);
+        osc2.stop(now + offset + 0.135);
+      });
     });
   }
 

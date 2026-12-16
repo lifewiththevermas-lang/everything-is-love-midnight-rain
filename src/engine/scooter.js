@@ -29,6 +29,12 @@ export class Scooter {
     this.dishType = 'wrapped';
     this.puddleSensitivity = 1.0;
     this.honkPulse = 0;
+    this.headlightFlash = 0;
+  }
+
+  triggerHonk() {
+    this.honkPulse = 1.0;
+    this.headlightFlash = 0.55;
   }
 
   loadFood({ temp = 100, coolRate = 1.0, fragility = 1.0, dishType = 'wrapped', puddleSensitivity = 1.0 }) {
@@ -71,6 +77,7 @@ export class Scooter {
     this.hopCooldown = Math.max(0, this.hopCooldown - dt);
     this.brakeJoltCooldown = Math.max(0, this.brakeJoltCooldown - dt);
     this.honkPulse = Math.max(0, this.honkPulse - dt * 2.4);
+    this.headlightFlash = Math.max(0, this.headlightFlash - dt);
     this.bagFlashTimer = Math.max(0, this.bagFlashTimer - dt);
 
     for (const [key, val] of this.obstacleCooldowns.entries()) {
@@ -128,12 +135,6 @@ export class Scooter {
       this.hopCooldown = 0.52;
       this.bagBounceVy = -55;
       events.push({ type: 'hop', x: this.x });
-    }
-
-    // Friendly honk (H)
-    if (input.consumeHonk()) {
-      this.honkPulse = 1.0;
-      events.push({ type: 'honk', x: this.x });
     }
 
     // Integrate hop physics

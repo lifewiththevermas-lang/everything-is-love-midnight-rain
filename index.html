@@ -65,8 +65,9 @@
             <span class="map-btn-text">Map</span>
             <span class="keycap">M</span>
           </button>
-          <button id="btn-audio" class="icon-btn" title="Toggle Rain & Music (N)" aria-label="Toggle Sound">
+          <button id="btn-audio" class="icon-btn audio-state-btn" title="Toggle Rain & Music Sound (N)" aria-label="Toggle Sound">
             <span id="audio-icon">🔊</span>
+            <span id="audio-label" class="audio-state-label">ON</span>
           </button>
         </div>
       </div>
@@ -76,9 +77,10 @@
         <div class="yt-popover-head">
           <div>
             <div class="yt-track-title">Bairan — Animated Love Story</div>
-            <div class="yt-track-sub">Banjaare · Playing beneath midnight rain</div>
+            <div class="yt-track-sub">Banjaare · Tap play if browser pauses autoplay</div>
           </div>
           <div class="yt-head-actions">
+            <button id="btn-yt-min" class="yt-stop-btn" title="Minimize player (keeps playing)">–</button>
             <a class="yt-ext-link" href="https://www.youtube.com/watch?v=oafxkMv4xnc" target="_blank" rel="noopener noreferrer" title="Open on YouTube">↗</a>
             <button id="btn-yt-stop" class="yt-stop-btn" title="Stop & Close">✕</button>
           </div>
@@ -217,9 +219,14 @@
           </div>
         </div>
         <div id="slip-bounty-tag" class="slip-bounty-tag hidden">✨ Special Super Bounty Opportunity</div>
-        <button id="btn-accept-order" class="primary-btn">
-          Accept Order &amp; Ride <span class="btn-key">[E / Enter]</span>
-        </button>
+        <div class="slip-actions">
+          <button id="btn-accept-order" class="primary-btn">
+            Accept Order &amp; Ride <span class="btn-key">[E / Enter]</span>
+          </button>
+          <button id="btn-slip-dinner" class="secondary-festive-btn hidden" type="button">
+            🍛 End Shift &amp; Join Dinner at Casa Verma's
+          </button>
+        </div>
       </div>
     </div>
 
