@@ -13,7 +13,7 @@ export const CITY_BOARD = {
 // Mysterious shadowy stone archway where the little devil quietly watches the rainy town
 export const SHADOW_ALCOVE = {
   id: 'shadow_alcove',
-  x: 2595,
+  x: 2635,
   name: 'Shadowy Alcove',
   easterEggTitle: 'Even the Shadows Notice Love',
 };
@@ -21,14 +21,15 @@ export const SHADOW_ALCOVE = {
 export const LANDMARKS = {
   home: {
     id: 'home',
-    name: 'Casa de Suman',
-    subtitle: 'Warm porch where Suman waits',
+    name: 'Casa Verma (Our Home)',
+    shortName: 'Casa Verma',
+    subtitle: 'Sandeep & Suman welcome you home',
     x: 330,
     type: 'home',
     wallColor: '#C96B4B',
     trimColor: '#F3D299',
     roofColor: '#7C352B',
-    width: 250,
+    width: 260,
     height: 225,
   },
   isaac: {
@@ -36,7 +37,7 @@ export const LANDMARKS = {
     name: 'Casa de Isaac & Barto',
     shortName: 'Isaac & Barto',
     subtitle: 'Yellow shutters & lively puppy Barto',
-    x: 1220,
+    x: 1180,
     type: 'house',
     wallColor: '#D68B4C',
     trimColor: '#F7DC94',
@@ -44,11 +45,25 @@ export const LANDMARKS = {
     width: 220,
     height: 215,
   },
+  gym: {
+    id: 'gym',
+    name: 'Gym FISIOMAC',
+    shortName: 'Gym FISIOMAC',
+    subtitle: 'Warm midnight fitness & recovery lights',
+    x: 1710,
+    type: 'gym',
+    wallColor: '#2E475C',
+    trimColor: '#7CE4D2',
+    roofColor: '#1B2D3D',
+    width: 245,
+    height: 222,
+  },
   chef: {
     id: 'chef',
-    name: 'Fonda de Diana',
-    subtitle: "Chef Diana's steaming midnight kitchen",
-    x: 2240,
+    name: 'Tacos Gama',
+    shortName: 'Tacos Gama',
+    subtitle: 'De Martín & Cuquita · Desde 1995',
+    x: 2270,
     type: 'chef',
     wallColor: '#B7473A',
     trimColor: '#F6C270',
@@ -61,7 +76,7 @@ export const LANDMARKS = {
     name: 'Parroquia de Aguascalientes',
     shortName: 'Parroquia Church',
     subtitle: 'Twin bell towers & stained glass',
-    x: 3080,
+    x: 3110,
     type: 'church',
     wallColor: '#C29D76',
     trimColor: '#F5D699',
@@ -72,6 +87,7 @@ export const LANDMARKS = {
   alejandra: {
     id: 'alejandra',
     name: 'Balcón de Alejandra',
+    shortName: 'Balcón Alejandra',
     subtitle: 'Wrought-iron upstairs study',
     x: 3820,
     type: 'balcony',
@@ -81,21 +97,23 @@ export const LANDMARKS = {
     width: 230,
     height: 255,
   },
-  victor: {
-    id: 'victor',
-    name: 'Caseta de Officer Victor',
+  officer: {
+    id: 'officer',
+    name: 'Caseta de Officer Diana Elizabeth',
+    shortName: 'Officer Diana E.',
     subtitle: 'Candlelit night-watch booth',
     x: 4480,
     type: 'house',
     wallColor: '#415D78',
     trimColor: '#F4CA86',
     roofColor: '#26394D',
-    width: 235,
+    width: 245,
     height: 222,
   },
   sofia: {
     id: 'sofia',
     name: 'Clínica La Esperanza',
+    shortName: 'Clínica Sofía',
     subtitle: "Sofía's warm night-shift awning",
     x: 5120,
     type: 'clinic',
@@ -111,17 +129,17 @@ export const LANDMARK_LIST = Object.values(LANDMARKS);
 
 // Streetlamps spaced rhythmically along the whole rainy avenue (framing the Aguascalientes welcome board in warm light)
 export const STREETLAMP_POSITIONS = [
-  160, 560, 820, 1020, 1450, 1840, 2060, 2500, 2860, 3300, 3620, 4050, 4300, 4740, 4960, 5340,
+  160, 560, 820, 1010, 1445, 1940, 2085, 2500, 2860, 3330, 3620, 4050, 4300, 4740, 4960, 5340,
 ];
 
-// Road obstacles positioned between landmarks (clear of the welcome board & doors)
+// Road obstacles positioned between landmarks (clear of welcome board, Gym FISIOMAC & doors)
 export const OBSTACLES = [
-  { id: 'obs-1', type: 'puddle', x: 890, width: 96, severity: 1.0 },
-  { id: 'obs-2', type: 'tope', x: 1520, width: 58, severity: 1.0 },
-  { id: 'obs-3', type: 'puddle', x: 1870, width: 108, severity: 1.1 },
-  { id: 'obs-4', type: 'cobble', x: 2540, width: 120, severity: 0.7 },
-  { id: 'obs-5', type: 'tope', x: 2860, width: 58, severity: 1.05 },
-  { id: 'obs-6', type: 'puddle', x: 3320, width: 104, severity: 1.1 },
+  { id: 'obs-1', type: 'puddle', x: 900, width: 96, severity: 1.0 },
+  { id: 'obs-2', type: 'tope', x: 1470, width: 58, severity: 1.0 },
+  { id: 'obs-3', type: 'puddle', x: 1975, width: 104, severity: 1.1 },
+  { id: 'obs-4', type: 'cobble', x: 2510, width: 110, severity: 0.7 },
+  { id: 'obs-5', type: 'tope', x: 2875, width: 58, severity: 1.05 },
+  { id: 'obs-6', type: 'puddle', x: 3340, width: 104, severity: 1.1 },
   { id: 'obs-7', type: 'tope', x: 3560, width: 60, severity: 1.1 },
   { id: 'obs-8', type: 'puddle', x: 4060, width: 112, severity: 1.15 },
   { id: 'obs-9', type: 'tope', x: 4290, width: 58, severity: 1.1 },
@@ -129,14 +147,14 @@ export const OBSTACLES = [
   { id: 'obs-11', type: 'puddle', x: 4890, width: 100, severity: 1.1 },
 ];
 
-// Optional street kindness encounters scattered along the route
+// Optional street kindness encounters scattered along the route (including Gym FISIOMAC!)
 export const STREET_ENCOUNTERS = [
   {
     id: 'puppy',
     name: 'Canelita the Stray Puppy',
     shortName: 'Canelita',
     prompt: 'Shelter Canelita the shivering puppy',
-    x: 1690,
+    x: 1390,
     hearts: 3,
     eyebrow: 'STREET KINDNESS • CANELITA',
     title: 'A Little Shiver Under the Eaves',
@@ -151,11 +169,30 @@ export const STREET_ENCOUNTERS = [
     sceneType: 'puppy',
   },
   {
+    id: 'fisiomac_member',
+    name: 'Gym FISIOMAC Member',
+    shortName: 'Gym Boost',
+    prompt: 'Share a warm post-workout boost at Gym FISIOMAC (+3 ♥)',
+    x: 1710,
+    hearts: 3,
+    eyebrow: 'STREET KINDNESS • GYM FISIOMAC',
+    title: 'Warm Post-Workout Boost in the Rain',
+    speaker: 'Late-Night Gym Member',
+    introText:
+      '"Whew, just finished midnight rehab sets at Gym FISIOMAC and forgot my jacket!" A tired member is catching their breath under the glowing fairy-lit awning while the cold December rain pours.',
+    helpLabel: 'Share a warm thermos & dry towel (+3\u00A0♥)',
+    skipLabel: 'Give a thumbs-up and keep riding',
+    helpedSpeaker: 'Gym FISIOMAC Member',
+    helpedText:
+      '"Whoa, hot cinnamon ponche and a warm towel?! Best recovery boost in all of Aguascalientes—Feliz Navidad, Mr. Homemaker!" They beam brightly beneath the Gym FISIOMAC sign.',
+    sceneType: 'gym',
+  },
+  {
     id: 'oranges',
     name: 'Neighbor Alma',
     shortName: "Alma's Oranges",
     prompt: 'Help Neighbor Alma gather her oranges',
-    x: 2805,
+    x: 2825,
     hearts: 3,
     eyebrow: 'STREET KINDNESS • NEIGHBOR ALMA',
     title: 'Bright Oranges in the Rain',
@@ -166,7 +203,7 @@ export const STREET_ENCOUNTERS = [
     skipLabel: 'Apologize kindly — on a hot delivery',
     helpedSpeaker: 'Neighbor Alma',
     helpedText:
-      '"Bendito seas, Mr. Homemaker! Tell Suman she married a saint with a scooter!" She tucks the last orange into her basket and beams beneath the yellow lamp.',
+      '"Bendito seas, Mr. Homemaker! Tell Sandeep & Suman at Casa Verma they have the warmest heart on wheels!" She tucks the last orange into her basket beneath the yellow lamp.',
     sceneType: 'oranges',
   },
   {
@@ -174,7 +211,7 @@ export const STREET_ENCOUNTERS = [
     name: 'Mateo the Guitarist',
     shortName: 'Mateo',
     prompt: 'Help Mateo tie his dripping tarp',
-    x: 3420,
+    x: 3440,
     hearts: 4,
     eyebrow: 'STREET KINDNESS • PARROQUIA COURTYARD',
     title: 'Keeping the Cedar Guitar Dry',
@@ -209,13 +246,13 @@ export const STREET_ENCOUNTERS = [
   },
 ];
 
-// Handcrafted 4-order story shift in rainy Aguascalientes (~5-8 min)
+// Handcrafted 4-order Navidad shift in rainy Aguascalientes (~5-8 min)
 export const ORDERS = [
   {
     id: 'order-1',
     number: 1,
     clockTime: '10:35 PM',
-    dish: 'Tamales Oaxaqueños',
+    dish: 'Tacos al Pastor y Tamales',
     dishType: 'wrapped',
     puddleSensitivity: 0.65,
     trait: 'Wrapped · Sturdy',
@@ -227,13 +264,13 @@ export const ORDERS = [
     fragility: 0.72,
     baseHearts: 4,
     rainIntensity: 0.68,
-    note: '"Two banana-leaf tamales with green salsa. Barto is already waiting by the door wagging his tail!"',
+    note: '"Fresh off Tacos Gama\'s comal with green salsa! Barto is already waiting by the door in his holiday scarf!"',
     chefLine:
-      '"Buenas noches, Mr. Homemaker! Fresh out of the steamer—wrap them tight in the box. Say hi to little Barto at Isaac\'s door!"',
+      '"¡Buenas noches, Mr. Homemaker! Martín grilled these hot and Cuquita double-wrapped them in foil—say Feliz Navidad to Isaac and little Barto!"',
     chefLateLine:
-      '"Ay, took a scenic detour? No worry, I kept the steamer lid on—still warm for Isaac and little Barto!"',
+      '"No worry, amigo—Cuquita kept the bundle tucked right by the comal! Still piping hot for Isaac and Barto!"',
     deliveryGreeting:
-      '"Oh, they smell like Sunday morning in Aguascalientes! Look at Barto sniffing your warm delivery bag—go ahead and give him a quick pet!"',
+      '"Oh, Tacos Gama smells like Christmas Eve in Aguascalientes! Look at Barto sniffing your warm delivery bag—go ahead and give him a quick pet!"',
     superBounty: null,
   },
   {
@@ -251,11 +288,11 @@ export const ORDERS = [
     fragility: 1.18,
     baseHearts: 5,
     rainIntensity: 1.05,
-    note: '"Studying alone for finals while it pours... I really need cinnamon and warmth tonight."',
+    note: '"Studying alone for finals while it pours... I really need cinnamon and Cuquita\'s frothy hot chocolate tonight."',
     chefLine:
-      '"Cinnamon sugar just dusted and the abuelita chocolate is frothy! Don\'t splash through the big puddles on your way past the Parroquia to Alejandra!"',
+      '"Cuquita just whisked the abuelita chocolate until frothy and Martín dusted fresh churros! Don\'t splash through the big puddles past the Parroquia!"',
     chefLateLine:
-      '"Gave the chocolate one more whisk so it\'s frothy—hurry east past the church to Alejandra\'s balcony!"',
+      '"Gave the chocolate one more whisk so it\'s steaming hot—hurry east past the Parroquia to Alejandra\'s balcony!"',
     deliveryGreeting:
       '"You made it! Wait—before you ride back into the rain... my grandfather used to hum a rainy-night bolero when I got anxious. Would you hum a verse with me from the street?"',
     superBounty: {
@@ -294,70 +331,70 @@ export const ORDERS = [
     dishType: 'liquid',
     puddleSensitivity: 1.8,
     trait: 'Brimming Broth · Extra Sensitive',
-    customerName: 'Officer Victor',
-    landmarkId: 'victor',
+    customerName: 'Officer Diana Elizabeth',
+    landmarkId: 'officer',
     pickupSeconds: 36,
     coolRate: 1.32,
     fragility: 1.55,
     baseHearts: 6,
     rainIntensity: 1.42,
-    note: '"Extra radish and oregano, por favor. Just parked my patrol shift at the caseta for midnight dinner."',
+    note: '"Extra radish and oregano, por favor. Just parked my patrol shift at the caseta for a midnight dinner break."',
     chefLine:
-      '"Careful with this one, amigo—deep red broth filled to the brim! Hop or slow down for every tope so Officer Victor\'s lid stays sealed tight."',
+      '"Careful with this one, amigo—Cuquita filled Martín\'s deep red pozole to the brim! Hop or slow down for every tope so Officer Diana Elizabeth\'s lid stays sealed!"',
     chefLateLine:
-      '"Kept the broth simmering on low for you! Ride gentle over the bumps, Officer Victor loves his pozole intact."',
+      '"Kept the pozole simmering on low! Ride gentle over the bumps—Officer Diana Elizabeth loves Tacos Gama\'s broth intact."',
     deliveryGreeting:
-      '"Ah, steam on my glasses already... Long night patrol across Aguascalientes, and the booth gets mighty quiet. If your next order can wait a minute, would you sit while I finish my bowl?"',
+      '"Ah, steam on my glasses already... Long rainy patrol across Aguascalientes, and the watch booth gets mighty quiet. If your next order can wait a minute, would you sit while I finish my bowl?"',
     superBounty: {
       type: 'dinner',
       title: 'Super Bounty: Dinner Company',
-      eyebrow: 'SUPER BOUNTY • TABLE WITH OFFICER VICTOR',
+      eyebrow: 'SUPER BOUNTY • TABLE WITH OFFICER DIANA ELIZABETH',
       maxBonusHearts: 8,
       steps: [
         {
-          speaker: 'Officer Victor',
-          text: 'He sets his police cap neatly beside the lantern and ladles crisp radish over his steaming red pozole. Rain taps gently against the shutters.',
+          speaker: 'Officer Diana Elizabeth',
+          text: 'She sets her police cap neatly beside the lantern and ladles crisp radish over her steaming red pozole from Tacos Gama. Rain taps gently against the shutters.',
           choices: [
             {
-              label: '☕ Pour him a warm cup of café de olla',
-              reply: '"Haha, you even know where I keep the clay mugs! That cinnamon hits the soul after a rainy patrol."',
+              label: '☕ Pour her a warm cup of café de olla',
+              reply: '"Haha, you even know where I keep the clay mugs! That cinnamon hits the soul after a rainy December patrol."',
               warmth: 2,
             },
             {
-              label: '💬 "How have the Aguascalientes streets been tonight, Officer Victor?"',
-              reply: '"Peaceful and bright under these yellow lamps—especially knowing you\'re looking out for folks too!"',
+              label: '💬 "How have the Aguascalientes streets been tonight, Officer Diana Elizabeth?"',
+              reply: '"Peaceful and glowing with Christmas lights—especially knowing you\'re looking out for neighbors too!"',
               warmth: 2,
             },
           ],
         },
         {
-          speaker: 'Officer Victor',
-          text: 'Halfway through his bowl, his shoulders relax. "Funny how dinner tastes twice as good when a friend is sitting across from you."',
+          speaker: 'Officer Diana Elizabeth',
+          text: 'Halfway through her bowl, her shoulders relax. "Funny how dinner tastes twice as good when a friend is sitting across from you."',
           choices: [
             {
-              label: '😄 Share a funny story about Chef Diana\'s secret chili',
-              reply: '"Oh, Diana guards that pot like crown jewels! You really made me laugh tonight."',
+              label: '😄 Share a funny story about Martín & Cuquita\'s secret salsa recipe since 1995',
+              reply: '"Oh, Martín and Cuquita guard that molcajete like crown jewels! You really made me laugh tonight."',
               warmth: 2,
             },
             {
               label: '🌧️ Listen quietly together as midnight rain patters on the glass',
-              reply: 'For a peaceful moment neither of you speaks—just warm broth, candlelight, and distant church rain. Officer Victor smiles deeply.',
+              reply: 'For a peaceful moment neither of you speaks—just warm broth, candlelight, and distant church bells. Officer Diana Elizabeth smiles warmly.',
               warmth: 2,
             },
           ],
         },
         {
-          speaker: 'Officer Victor',
-          text: 'He scoops the very last hominy kernel from the bottom of his bowl and sets his spoon down with a contented sigh.',
+          speaker: 'Officer Diana Elizabeth',
+          text: 'She scoops the very last hominy kernel from the bottom of her bowl and sets her spoon down with a contented sigh.',
           choices: [
             {
-              label: '🧡 "Anytime the night watch gets quiet, Officer Victor. Buenas noches."',
-              reply: '"Go home safely to Suman after your shift, Mr. Homemaker. You carry real love on that little scooter."',
+              label: '🧡 "Anytime the night watch gets quiet, Officer Diana Elizabeth. ¡Feliz Navidad!"',
+              reply: '"Go home safely to Casa Verma after your shift! Give Sandeep & Suman a huge hug from me."',
               warmth: 2,
             },
             {
               label: '🥣 Help tidy the table before stepping back outside',
-              reply: '"Always taking care of everyone! Take these Hearts with you, my friend."',
+              reply: '"Always taking care of everyone! Take these Hearts with you back to Casa Verma, my friend."',
               warmth: 2,
             },
           ],
@@ -382,11 +419,11 @@ export const ORDERS = [
     rainIntensity: 1.78,
     note: '"Last dinner break at the clinic—thank you for always riding out to the far end of Aguascalientes!"',
     chefLine:
-      '"Final order of the night, Mr. Homemaker! Rich chocolate mole with warm tortillas for Sofía. Bring it home strong, then go see Suman!"',
+      '"Final order of the night from Tacos Gama! Cuquita\'s rich chocolate mole and Martín\'s hand-pressed tortillas for Sofía. Deliver it warm, then ride home to Casa Verma!"',
     chefLateLine:
-      '"Last dish of the night is hot and packed for Sofía! Ride steady through the downpour—Suman is waiting up for you."',
+      '"Last dish of the night is hot and packed for Sofía! Ride steady through the downpour—Sandeep & Suman are waiting up at Casa Verma!"',
     deliveryGreeting:
-      '"Still steaming! You have no idea how much this keeps us going on the midnight ward. Ride safe all the way home to Suman, Mr. Homemaker!"',
+      '"Still steaming! You have no idea how much Tacos Gama keeps us going on the midnight ward. ¡Feliz Navidad—ride safe home to Casa Verma!"',
     superBounty: null,
   },
 ];

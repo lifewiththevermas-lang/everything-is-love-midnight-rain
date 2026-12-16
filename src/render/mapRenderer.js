@@ -109,6 +109,33 @@ export class MapRenderer {
     ctx.restore();
   }
 
+  _drawGymIcon(ctx, x, y, scale) {
+    const g = ctx.createRadialGradient(x, y, 2, x, y, 14 * scale);
+    g.addColorStop(0, 'rgba(100, 226, 207, 0.58)');
+    g.addColorStop(1, 'rgba(100, 226, 207, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, 14 * scale, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    ctx.fillStyle = '#142B3D';
+    ctx.strokeStyle = '#6CE6D2';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, 7.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // Crisp miniature dumbbell emblem
+    ctx.fillStyle = '#E8FFFB';
+    ctx.fillRect(-4.6, -1, 9.2, 2);
+    ctx.fillRect(-5.4, -3.2, 2.2, 6.4);
+    ctx.fillRect(3.2, -3.2, 2.2, 6.4);
+    ctx.restore();
+  }
+
   _drawDevilIcon(ctx, x, y, scale, discovered = false) {
     const g = ctx.createRadialGradient(x, y, 1, x, y, 13 * scale);
     g.addColorStop(0, discovered ? 'rgba(255, 190, 85, 0.55)' : 'rgba(176, 108, 224, 0.45)');
@@ -344,7 +371,11 @@ export class MapRenderer {
       homeActive ? 'rgba(255, 206, 102, 0.78)' : 'rgba(255, 198, 102, 0.22)'
     );
 
-    // Chef Diana's Kitchen pin
+    // Gym FISIOMAC icon
+    const gymX = this._worldToX(LANDMARKS.gym.x, padL, padR, w);
+    this._drawGymIcon(ctx, gymX, roadY - 1, iconScale * 0.9);
+
+    // Tacos Gama (Martín & Cuquita) Kitchen pin
     const chefX = this._worldToX(LANDMARKS.chef.x, padL, padR, w);
     this._drawChefPin(ctx, chefX, roadY - 1, iconScale, state.phase === 'TO_CHEF');
 
@@ -407,13 +438,14 @@ export class MapRenderer {
     // Clean landmark scale along bottom edge when minimap has room
     if (!compact) {
       ctx.fillStyle = 'rgba(210, 218, 238, 0.56)';
-      ctx.font = '700 9.5px Nunito, sans-serif';
+      ctx.font = '700 9px Nunito, sans-serif';
       ctx.textBaseline = 'alphabetic';
       ctx.textAlign = 'left';
-      ctx.fillText("Suman's Home", padL - 10, h - 2);
+      ctx.fillText('Casa Verma', padL - 10, h - 2);
       ctx.textAlign = 'center';
-      ctx.fillText('Diana', chefX, h - 2);
-      ctx.fillText('Parroquia', churchX, h - 2);
+      ctx.fillText('FISIOMAC', gymX - 4, h - 2);
+      ctx.fillText('Gama', chefX + 2, h - 2);
+      ctx.fillText('Parroquia', churchX + 4, h - 2);
       ctx.textAlign = 'right';
       ctx.fillText('Clinic (360m)', w - padR + 10, h - 2);
     }
@@ -583,8 +615,9 @@ export class MapRenderer {
     ctx.font = '700 9.5px Nunito, sans-serif';
     ctx.fillText(devilFound ? '✨ Shadows Notice Love' : '👁️ Watching...', devilX, devilY + 32);
 
-    // Street Kindness Encounters pinned below the avenue
+    // Street Kindness Encounters pinned below the avenue (Gym FISIOMAC has its own dedicated landmark pin above)
     for (const enc of STREET_ENCOUNTERS) {
+      if (enc.id === 'fisiomac_member') continue;
       const ex = this._worldToX(enc.x, padL, padR, w);
       const ey = roadYAt(ex) + 38;
       const helped = state.helpedEncounters.has(enc.id);
@@ -637,10 +670,15 @@ export class MapRenderer {
           '#FFE08A',
           isTarget ? 'rgba(255, 206, 102, 0.8)' : 'rgba(255, 198, 102, 0.3)'
         );
-        tagText = "♥ Suman's Porch";
+        tagText = '♥ Sandeep & Suman';
+      } else if (lm.id === 'gym') {
+        this._drawGymIcon(ctx, lx, pinY, 1.38);
+        tagText = state.helpedEncounters.has('fisiomac_member')
+          ? '✓ Boost Shared'
+          : '🏋️ Warm Boost (+3♥)';
       } else if (lm.id === 'chef') {
         this._drawChefPin(ctx, lx, pinY, 1.35, isTarget);
-        tagText = 'Chef Diana';
+        tagText = 'Martín & Cuquita · 1995';
       } else if (lm.id === 'church') {
         this._drawChurchIcon(ctx, lx, pinY, 1.45);
         tagText = '🔔 Twin Bell Towers';
@@ -661,8 +699,8 @@ export class MapRenderer {
         }
       }
 
-      // Staggered pill label above pin so zero names collide
-      const labelY = idx % 2 === 0 ? pinY - 32 : pinY - 78;
+      // Staggered pill label above pin so zero names collide across all 8 landmarks
+      const labelY = idx % 2 === 0 ? pinY - 30 : pinY - 76;
       ctx.strokeStyle = 'rgba(255, 224, 178, 0.22)';
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -697,7 +735,7 @@ export class MapRenderer {
       }
     });
 
-    // Officer Victor's LIVE roaming police van on the illustrated map!
+    // Officer Diana Elizabeth's LIVE roaming police van on the illustrated map!
     if (state.policeVan) {
       const vanX = this._worldToX(state.policeVan.x, padL, padR, w);
       const vanY = roadYAt(vanX) - 6;
@@ -707,13 +745,13 @@ export class MapRenderer {
       ctx.strokeStyle = 'rgba(116, 192, 255, 0.72)';
       ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.roundRect(vanX - 58, vanY + 14, 116, 18, 9);
+      ctx.roundRect(vanX - 66, vanY + 14, 132, 18, 9);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#D7EEFF';
-      ctx.font = '800 9.5px Nunito, sans-serif';
+      ctx.font = '800 9px Nunito, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('🚔 VICTOR PATROL', vanX, vanY + 26.5);
+      ctx.fillText('🚔 DIANA ELIZABETH', vanX, vanY + 26.5);
     }
 
     // Mr. Homemaker's live pulsing scooter pin on the road
@@ -759,6 +797,6 @@ export class MapRenderer {
     ctx.fillStyle = 'rgba(255, 224, 178, 0.58)';
     ctx.font = '800 11px Fraunces, Georgia, serif';
     ctx.textAlign = 'right';
-    ctx.fillText('← WEST (SUMAN\'S HOME)   ·   EAST (AGUASCALIENTES CLINIC) →', w - 20, h - 13);
+    ctx.fillText('← WEST (CASA VERMA)   ·   EAST (AGUASCALIENTES CLINIC) →', w - 20, h - 13);
   }
 }

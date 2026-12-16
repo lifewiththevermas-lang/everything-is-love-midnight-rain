@@ -21,6 +21,9 @@ export class VignetteRenderer {
       case 'puppy':
         this._drawPuppyScene(ctx, w, h, scene);
         break;
+      case 'gym':
+        this._drawGymScene(ctx, w, h, scene);
+        break;
       case 'oranges':
         this._drawOrangesScene(ctx, w, h, scene);
         break;
@@ -109,64 +112,119 @@ export class VignetteRenderer {
       ctx.fill();
     }
 
-    // Chef Diana
-    const cx = w * 0.42;
-    const cy = 172;
-    ctx.fillStyle = '#FFF4DF';
+    // Mini illuminated Tacos Gama circular emblem on the back kitchen wall
+    ctx.save();
+    ctx.translate(w * 0.5, 68);
+    ctx.fillStyle = '#FFFDF4';
     ctx.beginPath();
-    ctx.roundRect(cx - 44, cy + 16, 88, 95, 24);
+    ctx.arc(0, 0, 34, 0, Math.PI * 2);
     ctx.fill();
-    // Red kitchen neckerchief
-    ctx.fillStyle = '#C94436';
+    ctx.strokeStyle = '#162852';
+    ctx.lineWidth = 2.4;
     ctx.beginPath();
-    ctx.moveTo(cx - 22, cy + 20);
-    ctx.lineTo(cx + 22, cy + 20);
-    ctx.lineTo(cx, cy + 44);
+    ctx.arc(0, 0, 31, -0.3, Math.PI + 0.3);
+    ctx.stroke();
+    ctx.fillStyle = '#F2B944';
+    ctx.beginPath();
+    ctx.arc(0, -16, 7.5, Math.PI, 0);
     ctx.closePath();
     ctx.fill();
-    // Warm hair & bun behind face
-    ctx.fillStyle = '#3B221C';
+    ctx.fillStyle = '#162852';
+    ctx.font = '900 13px Fraunces, Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('GAMA', 0, 4);
+    ctx.font = '800 5.5px Nunito, sans-serif';
+    ctx.fillText('MARTIN & CUQUITA', 0, 14);
+    ctx.fillStyle = '#162852';
     ctx.beginPath();
-    ctx.arc(cx - 28, cy - 16, 13, 0, Math.PI * 2);
-    ctx.arc(cx, cy - 12, 33, Math.PI * 0.85, Math.PI * 2.15);
+    ctx.roundRect(-17, 19, 34, 9, 4.5);
     ctx.fill();
-    // Face
-    ctx.fillStyle = '#E3AE88';
+    ctx.fillStyle = '#FFFDF5';
+    ctx.fillText('desde 1995', 0, 25.5);
+    ctx.restore();
+
+    // Martín (left) & Cuquita (right) welcoming Mr. Homemaker at Tacos Gama!
+    // Martín
+    const mx = w * 0.3;
+    const cy = 176;
+    ctx.fillStyle = '#FFF4DF';
     ctx.beginPath();
-    ctx.arc(cx, cy - 8, 29, 0, Math.PI * 2);
+    ctx.roundRect(mx - 40, cy + 16, 80, 92, 22);
     ctx.fill();
-    // Warm smile
-    ctx.strokeStyle = '#4B241A';
-    ctx.lineWidth = 3;
+    ctx.fillStyle = '#C94436';
     ctx.beginPath();
-    ctx.arc(cx, cy - 1, 10, 0.15 * Math.PI, 0.85 * Math.PI);
-    ctx.stroke();
-    // Happy eyes
+    ctx.moveTo(mx - 20, cy + 20);
+    ctx.lineTo(mx + 20, cy + 20);
+    ctx.lineTo(mx, cy + 42);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#E0A880';
+    ctx.beginPath();
+    ctx.arc(mx, cy - 8, 27, 0, Math.PI * 2);
+    ctx.fill();
+    // Martín's warm mustache & cheerful eyes
+    ctx.fillStyle = '#3B241A';
+    ctx.beginPath();
+    ctx.ellipse(mx - 9, cy + 2, 11, 4.5, -0.15, 0, Math.PI * 2);
+    ctx.ellipse(mx + 9, cy + 2, 11, 4.5, 0.15, 0, Math.PI * 2);
+    ctx.fill();
     ctx.strokeStyle = '#2B1912';
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 2.8;
     ctx.beginPath();
-    ctx.arc(cx - 11, cy - 13, 5, Math.PI, 0);
-    ctx.arc(cx + 11, cy - 13, 5, Math.PI, 0);
+    ctx.arc(mx - 10, cy - 12, 4.5, Math.PI, 0);
+    ctx.arc(mx + 10, cy - 12, 4.5, Math.PI, 0);
     ctx.stroke();
     // Chef toque hat
     ctx.fillStyle = '#FFFDF7';
     ctx.beginPath();
-    ctx.roundRect(cx - 26, cy - 58, 52, 26, 8);
+    ctx.roundRect(mx - 24, cy - 54, 48, 24, 8);
     ctx.fill();
     ctx.beginPath();
-    ctx.arc(cx - 14, cy - 58, 16, 0, Math.PI * 2);
-    ctx.arc(cx, cy - 64, 18, 0, Math.PI * 2);
-    ctx.arc(cx + 14, cy - 58, 16, 0, Math.PI * 2);
+    ctx.arc(mx - 12, cy - 54, 14, 0, Math.PI * 2);
+    ctx.arc(mx, cy - 59, 16, 0, Math.PI * 2);
+    ctx.arc(mx + 12, cy - 54, 14, 0, Math.PI * 2);
     ctx.fill();
 
-    // Wooden counter & steaming Mexican comfort meal
+    // Cuquita alongside Martín in the Tacos Gama kitchen
+    const qx = w * 0.48;
+    ctx.fillStyle = '#D94B58';
+    ctx.beginPath();
+    ctx.roundRect(qx - 36, cy + 20, 72, 88, 22);
+    ctx.fill();
+    ctx.fillStyle = '#FFF6E6';
+    ctx.fillRect(qx - 24, cy + 36, 48, 72); // crisp kitchen apron
+    // Cuquita's hair bun & crimson holiday ribbon
+    ctx.fillStyle = '#36211B';
+    ctx.beginPath();
+    ctx.arc(qx + 24, cy - 18, 12, 0, Math.PI * 2);
+    ctx.arc(qx, cy - 10, 29, Math.PI * 0.85, Math.PI * 2.15);
+    ctx.fill();
+    ctx.fillStyle = '#E84855';
+    ctx.beginPath();
+    ctx.arc(qx + 18, cy - 26, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#E5B18C';
+    ctx.beginPath();
+    ctx.arc(qx, cy - 4, 25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#3B2017';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.arc(qx - 9, cy - 8, 4.2, Math.PI, 0);
+    ctx.arc(qx + 9, cy - 8, 4.2, Math.PI, 0);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(qx, cy + 1, 8, 0.15 * Math.PI, 0.85 * Math.PI);
+    ctx.stroke();
+
+    // Wooden counter & steaming Tacos Gama meal
     ctx.fillStyle = '#733D28';
     ctx.fillRect(50, h - 74, w - 100, 74);
     ctx.fillStyle = '#96563A';
     ctx.fillRect(50, h - 74, w - 100, 12);
 
     // Hot food parcel on counter
-    const fx = w * 0.63;
+    const fx = w * 0.69;
     const fy = h - 108;
     ctx.fillStyle = '#F6DFB3';
     ctx.strokeStyle = '#C94E3B';
@@ -263,6 +321,74 @@ export class VignetteRenderer {
     } else {
       this._drawRainOverlay(ctx, w, h, 60, 0.32);
     }
+  }
+
+  _drawGymScene(ctx, w, h, scene) {
+    // Cozy midnight entrance of Gym FISIOMAC with warm illuminated fitness glass & fairy lights
+    this._drawNightBackdrop(ctx, w, h, scene.helped ? 0.44 : 0.28);
+
+    // Warm Gym FISIOMAC building & glowing window interior
+    ctx.fillStyle = '#1E3347';
+    ctx.fillRect(70, 22, w - 140, h - 76);
+    const gGlow = ctx.createRadialGradient(w * 0.5, h * 0.45, 20, w * 0.5, h * 0.45, 260);
+    gGlow.addColorStop(0, 'rgba(255, 224, 148, 0.52)');
+    gGlow.addColorStop(0.6, 'rgba(100, 226, 207, 0.24)');
+    gGlow.addColorStop(1, 'rgba(30, 51, 71, 0)');
+    ctx.fillStyle = gGlow;
+    ctx.fillRect(92, 84, w - 184, h - 148);
+
+    // Sleek glowing GYM FISIOMAC sign
+    ctx.fillStyle = '#102236';
+    ctx.strokeStyle = '#6CE6D2';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(w * 0.5 - 150, 32, 300, 42, 11);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#E8FFFB';
+    ctx.font = '800 20px Nunito, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('🏋️ GYM FISIOMAC', w * 0.5, 60);
+
+    // Silhouette dumbbells & barbell rack inside window
+    ctx.fillStyle = 'rgba(22, 34, 52, 0.65)';
+    ctx.fillRect(145, 130, 8, 108);
+    ctx.fillRect(225, 130, 8, 108);
+    ctx.fillRect(130, 164, 118, 7);
+    ctx.fillRect(128, 148, 12, 38);
+    ctx.fillRect(238, 148, 12, 38);
+
+    // Late-night Gym Member warming up outside
+    const px = w * 0.54;
+    ctx.fillStyle = scene.helped ? '#48C7B2' : '#3C5E78';
+    ctx.beginPath();
+    ctx.roundRect(px - 36, 152, 72, 120, 24);
+    ctx.fill();
+    ctx.fillStyle = '#E6B48F';
+    ctx.beginPath();
+    ctx.arc(px, 122, 25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#332018';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(px, 126, 9, 0.15 * Math.PI, 0.85 * Math.PI);
+    ctx.stroke();
+
+    // Steaming thermos & cozy towel once helped
+    if (scene.helped) {
+      ctx.fillStyle = '#FFBE55';
+      ctx.beginPath();
+      ctx.roundRect(px + 34, 174, 24, 34, 7);
+      ctx.fill();
+      for (let i = 0; i < 4; i++) {
+        const hy = 132 - ((this.time * 24 + i * 26) % 72);
+        ctx.fillStyle = '#FF7B89';
+        ctx.font = 'bold 20px Nunito, sans-serif';
+        ctx.fillText('♥', px - 28 + i * 28, hy);
+      }
+    }
+
+    this._drawRainOverlay(ctx, w, h, 38, 0.24);
   }
 
   _drawOrangesScene(ctx, w, h, scene) {
@@ -741,26 +867,31 @@ export class VignetteRenderer {
     ctx.fillStyle = candleGlow;
     ctx.fillRect(0, 0, w, h);
 
-    // Víctor (left) & Mr. Homemaker (right)
-    // Víctor
+    // Officer Diana Elizabeth (left) & Mr. Homemaker (right)
     const ax = w * 0.25;
-    ctx.fillStyle = '#5F4339';
+    ctx.fillStyle = '#1E3254';
     ctx.beginPath();
     ctx.roundRect(ax - 40, 164, 80, 95, 24);
     ctx.fill();
-    ctx.fillStyle = '#DEA883';
+    ctx.fillStyle = '#2B1B1A';
     ctx.beginPath();
-    ctx.arc(ax, 134, 27, 0, Math.PI * 2);
+    ctx.arc(ax - 24, 128, 13, 0, Math.PI * 2);
+    ctx.arc(ax, 126, 28, Math.PI * 0.85, Math.PI * 2.15);
     ctx.fill();
-    ctx.fillStyle = '#EAE4DC';
+    ctx.fillStyle = '#E4B18C';
     ctx.beginPath();
-    ctx.arc(ax, 124, 27, Math.PI, 0);
+    ctx.arc(ax, 134, 26, 0, Math.PI * 2);
     ctx.fill();
-    // Friendly spectacles
-    ctx.strokeStyle = '#D9B675';
-    ctx.lineWidth = 2.5;
-    ctx.strokeRect(ax - 16, 128, 13, 10);
-    ctx.strokeRect(ax + 3, 128, 13, 10);
+    ctx.strokeStyle = '#3B2218';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.arc(ax, 139, 9, 0.15 * Math.PI, 0.85 * Math.PI);
+    ctx.stroke();
+    // Gold badge on navy patrol uniform
+    ctx.fillStyle = '#FFCA60';
+    ctx.beginPath();
+    ctx.arc(ax + 16, 184, 5.5, 0, Math.PI * 2);
+    ctx.fill();
 
     // Mr. Homemaker seated warmly (raincoat unzipped)
     const mx = w * 0.75;
@@ -852,13 +983,18 @@ export class VignetteRenderer {
     ctx.fillStyle = cabWarmth;
     ctx.fillRect(w * 0.49, 82, 162, 82);
 
-    // Officer Victor
+    // Officer Diana Elizabeth smiling warmly from the municipal patrol van window
     const vx = w * 0.6;
     ctx.fillStyle = '#1E3254';
     ctx.beginPath();
     ctx.roundRect(vx - 34, 134, 68, 52, 16);
     ctx.fill();
-    ctx.fillStyle = '#E0AA82';
+    // Dark hair bun behind police cap
+    ctx.fillStyle = '#2B1B1A';
+    ctx.beginPath();
+    ctx.arc(vx + 22, 118, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#E4B18C';
     ctx.beginPath();
     ctx.arc(vx, 116, 22, 0, Math.PI * 2);
     ctx.fill();
@@ -1030,52 +1166,85 @@ export class VignetteRenderer {
     });
 
     // Mr. Homemaker (left) wearing his cozy Santa hat
-    const mx = w * 0.38;
+    const mx = w * 0.31;
     ctx.fillStyle = '#F2B93B';
     ctx.beginPath();
-    ctx.roundRect(mx - 34, 152, 68, 140, 24);
+    ctx.roundRect(mx - 32, 154, 64, 138, 22);
     ctx.fill();
     ctx.fillStyle = '#E5B48E';
     ctx.beginPath();
-    ctx.arc(mx, 122, 26, 0, Math.PI * 2);
+    ctx.arc(mx, 124, 24, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#3B251B';
     ctx.beginPath();
-    ctx.arc(mx, 114, 26, Math.PI, 0);
+    ctx.arc(mx, 116, 24, Math.PI, 0);
     ctx.fill();
-    ctx.fillRect(mx - 4, 129, 14, 3.5);
+    ctx.fillRect(mx - 4, 131, 13, 3.5);
     // Cozy Santa hat
     ctx.fillStyle = '#D93644';
     ctx.beginPath();
-    ctx.moveTo(mx - 23, 104);
-    ctx.quadraticCurveTo(mx - 4, 66, mx + 22, 104);
+    ctx.moveTo(mx - 22, 106);
+    ctx.quadraticCurveTo(mx - 4, 68, mx + 21, 106);
     ctx.closePath();
     ctx.fill();
     ctx.fillStyle = '#FFF9EE';
     ctx.beginPath();
-    ctx.roundRect(mx - 26, 98, 52, 9, 5);
+    ctx.roundRect(mx - 25, 100, 50, 9, 5);
     ctx.fill();
     ctx.beginPath();
-    ctx.arc(mx - 24, 88, 6.5, 0, Math.PI * 2);
+    ctx.arc(mx - 23, 90, 6, 0, Math.PI * 2);
     ctx.fill();
 
-    // Suman (right) smiling warmly beneath the porch lantern, hands outstretched
-    const ex = w * 0.62;
+    // Sandeep & Suman welcoming the player warmly beneath the Christmas star lantern at Casa Verma!
+    // Sandeep (center-right)
+    const sx = w * 0.56;
+    ctx.fillStyle = '#2F6F5E'; // Cozy emerald Christmas sweater
+    ctx.beginPath();
+    ctx.roundRect(sx - 30, 148, 60, 144, 22);
+    ctx.fill();
+    ctx.fillStyle = '#D99E76';
+    ctx.beginPath();
+    ctx.arc(sx, 118, 24, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#241818';
+    ctx.beginPath();
+    ctx.arc(sx, 111, 25, Math.PI * 0.92, Math.PI * 2.08);
+    ctx.fill();
+    // Warm smile
+    ctx.strokeStyle = '#3B2016';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.arc(sx, 123, 8, 0.15 * Math.PI, 0.85 * Math.PI);
+    ctx.stroke();
+
+    // Suman (right) standing closely beside Sandeep
+    const ex = w * 0.7;
     ctx.fillStyle = '#C8565E';
     ctx.beginPath();
-    ctx.roundRect(ex - 34, 154, 68, 140, 24);
+    ctx.roundRect(ex - 30, 156, 60, 136, 22);
     ctx.fill();
     ctx.fillStyle = '#E8B894';
     ctx.beginPath();
-    ctx.arc(ex, 124, 25, 0, Math.PI * 2);
+    ctx.arc(ex, 126, 23, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#2E1B1A';
     ctx.beginPath();
-    ctx.arc(ex + 2, 116, 27, Math.PI * 0.9, Math.PI * 2.1);
+    ctx.arc(ex + 2, 118, 25, Math.PI * 0.9, Math.PI * 2.1);
     ctx.fill();
     ctx.beginPath();
-    ctx.arc(ex + 24, 128, 12, 0, Math.PI * 2);
+    ctx.arc(ex + 22, 130, 11, 0, Math.PI * 2);
     ctx.fill();
+    ctx.strokeStyle = '#3B2016';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.arc(ex, 131, 7.5, 0.15 * Math.PI, 0.85 * Math.PI);
+    ctx.stroke();
+
+    // Warm holiday gift caption shimmering softly under the star lantern
+    ctx.fillStyle = 'rgba(255, 238, 186, 0.95)';
+    ctx.font = 'italic 700 14px Fraunces, Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('✨ Feliz Navidad from Sandeep & Suman ✨', w * 0.5, 110);
 
     // Stream of Hearts transforming into floating golden fireflies orbiting Mr. Homemaker & Suman!
     const transferred = scene.transferredHearts || 0;

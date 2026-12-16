@@ -116,13 +116,13 @@ export class HudManager {
         this.touchInteractLabel.textContent = 'Deliver / Bounty';
       } else if (interaction.type === 'police_van') {
         this.touchInteractIcon.textContent = '☕';
-        this.touchInteractLabel.textContent = 'Victor Check-In';
+        this.touchInteractLabel.textContent = 'Diana E. Check-In';
       } else if (interaction.type === 'encounter') {
         this.touchInteractIcon.textContent = '✨';
         this.touchInteractLabel.textContent = 'Help Neighbor';
       } else if (interaction.type === 'home') {
         this.touchInteractIcon.textContent = '🏡';
-        this.touchInteractLabel.textContent = 'Home to Suman';
+        this.touchInteractLabel.textContent = 'Casa Verma ♥';
       }
     }
   }

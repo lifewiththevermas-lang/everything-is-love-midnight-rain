@@ -99,9 +99,9 @@ export class VignetteController {
     this.scene = { type: 'chef', dishName: order.dish };
 
     this._openBase({
-      eyebrow: 'FONDA DE DIANA • PICKUP',
+      eyebrow: 'TACOS GAMA • DE MARTÍN & CUQUITA (DESDE 1995)',
       title: `Fresh ${order.dish}`,
-      speaker: 'Chef Diana',
+      speaker: 'Martín & Cuquita',
       text: onTime ? order.chefLine : order.chefLateLine,
       badgeText: onTime ? 'On-Time Pickup! +1 ♥' : 'Warm & Ready',
       pills: [
@@ -227,7 +227,7 @@ export class VignetteController {
               this.badge.textContent = `♥ +${earnedHearts}`;
               this.speaker.textContent = 'Isaac & Barto';
               this.text.textContent =
-                '"Haha, Barto loves you almost as much as he loves Diana\'s tamales! Look at that tail go—extra Heart from Barto!"';
+                '"Haha, Barto loves you almost as much as he loves Tacos Gama! Look at that holiday scarf go—extra Heart from Barto!"';
               renderIsaacChoices();
             },
           });
@@ -431,7 +431,7 @@ export class VignetteController {
             const nextPct = Math.round(((bounty.steps.length - stepIndex) / bounty.steps.length) * 100);
             this.scene.bowlFullness = nextPct / 100;
             this.dinnerBar.style.width = `${nextPct}%`;
-            this.speaker.textContent = 'Officer Victor';
+            this.speaker.textContent = 'Officer Diana Elizabeth';
             this.text.textContent = ch.reply;
 
             if (stepIndex < bounty.steps.length) {
@@ -473,9 +473,9 @@ export class VignetteController {
 
     this._openBase({
       eyebrow: 'NIGHT-WATCH CHECK-IN • AGUASCALIENTES PATROL',
-      title: "Officer Victor's Coffee Break",
-      speaker: 'Officer Victor',
-      text: '"¡Buenas noches, Mr. Homemaker! Saw your yellow raincoat shining through the rain. Pull up beside the van for a second—I\'ve got a fresh thermos of hot café de olla!"',
+      title: "Officer Diana Elizabeth's Coffee Break",
+      speaker: 'Officer Diana Elizabeth',
+      text: '"¡Buenas noches, Mr. Homemaker! Saw your Santa hat and fairy lights shining through the rain. Pull up beside the van—I\'ve got a fresh thermos of hot café de olla!"',
     });
 
     this._setChoices([
@@ -487,9 +487,9 @@ export class VignetteController {
           this.audio.playHeartChime(4);
           this.badge.textContent = 'Night-Watch ♥ +4';
           this.badge.classList.remove('hidden');
-          this.speaker.textContent = 'Officer Victor';
+          this.speaker.textContent = 'Officer Diana Elizabeth';
           this.text.textContent =
-            '"Nothing beats hot coffee on a rainy Aguascalientes shift! Keep those deliveries warm—and give Suman my best when you get home!"';
+            '"Nothing beats hot coffee on a rainy Aguascalientes Christmas shift! Keep those Tacos Gama orders warm—and tell Sandeep & Suman at Casa Verma ¡Feliz Navidad!"';
           this._setChoices([
             {
               label: 'Wave & Roll Back Onto the Avenue → [Enter]',
@@ -524,10 +524,10 @@ export class VignetteController {
     };
 
     this._openBase({
-      eyebrow: 'CASA DE SUMAN • WARM PORCH LANTERN',
-      title: 'Home to Suman',
-      speaker: 'Suman',
-      text: '"You\'re finally home, mi amor! Stand under the porch lantern with me... watch every Heart you gathered turn into golden fireflies."',
+      eyebrow: 'CASA VERMA (OUR HOME) • FELIZ NAVIDAD',
+      title: 'Welcome Home to Casa Verma',
+      speaker: 'Sandeep & Suman',
+      text: '"¡Feliz Navidad from Sandeep & Suman! Step beneath the Christmas fairy lights and star lantern—watch every Heart you gathered across Aguascalientes bloom into golden fireflies."',
       badgeText: `0 / ${totalHearts} ♥ Fireflies`,
     });
 
@@ -549,15 +549,15 @@ export class VignetteController {
       const remaining = st.totalHearts - st.transferred;
       this._setChoices([
         {
-          label: `♥ Give Hearts to Suman (${remaining} remaining) [Space / Enter]`,
+          label: `♥ Share Hearts with Sandeep & Suman (${remaining} remaining) [Space / Enter]`,
           primary: true,
           onClick: () => this._handleHomecomingGive(),
         },
       ]);
     } else {
-      this.speaker.textContent = 'Suman';
+      this.speaker.textContent = 'Sandeep & Suman';
       this.text.textContent =
-        '"Every single streetlamp, every warm bowl, every song—you brought the whole town\'s warmth home with you. Everything really is love."';
+        '"Feliz Navidad from Sandeep & Suman! Every streetlamp, every warm Tacos Gama meal, every song, and every kindness brought the whole city\'s warmth home to Casa Verma. Everything really is love."';
       this._setChoices([
         {
           label: 'Open Midnight Keepsake Postcard ♥ [Enter]',

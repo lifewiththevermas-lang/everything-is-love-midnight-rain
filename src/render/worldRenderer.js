@@ -1032,13 +1032,72 @@ export class WorldRenderer {
         ctx.fill();
         // Hanging warm star lantern above the stable peak
         this._drawEstrellaNavidena(ctx, natX, natY - 76, 7.5);
+      } else if (lm.type === 'gym') {
+        // Cozy illuminated Gym FISIOMAC storefront with warm interior gym equipment & fairy lights
+        // Large illuminated glass gym windows showing warm amber interior
+        const winY = topY + 64;
+        const winH = 122;
+        ctx.fillStyle = '#2B3E52';
+        ctx.fillRect(left + 16, winY, lm.width - 32, winH);
+        const gymGlow = ctx.createRadialGradient(lm.x, winY + 62, 14, lm.x, winY + 62, 135);
+        gymGlow.addColorStop(0, 'rgba(255, 222, 148, 0.72)');
+        gymGlow.addColorStop(0.6, 'rgba(116, 224, 208, 0.28)');
+        gymGlow.addColorStop(1, 'rgba(40, 68, 92, 0.1)');
+        ctx.fillStyle = gymGlow;
+        ctx.fillRect(left + 18, winY + 2, lm.width - 36, winH - 4);
+
+        // Warm interior equipment silhouettes (squat rack barbell, dumbbell rack & treadmill)
+        ctx.fillStyle = 'rgba(28, 38, 54, 0.72)';
+        // Left barbell squat rack
+        ctx.fillRect(left + 34, winY + 34, 5, 84);
+        ctx.fillRect(left + 72, winY + 34, 5, 84);
+        ctx.fillRect(left + 26, winY + 54, 58, 4);
+        ctx.fillRect(left + 25, winY + 46, 7, 20);
+        ctx.fillRect(left + 78, winY + 46, 7, 20);
+        // Center glass entrance doorway
+        ctx.fillStyle = 'rgba(255, 232, 174, 0.85)';
+        ctx.fillRect(lm.x - 22, sidewalkY - 82, 44, 82);
+        ctx.strokeStyle = '#1E3144';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(lm.x - 22, sidewalkY - 82, 44, 82);
+        // Right dumbbell rack & treadmill silhouette
+        ctx.fillStyle = 'rgba(28, 38, 54, 0.72)';
+        ctx.fillRect(left + lm.width - 82, winY + 92, 54, 6);
+        ctx.fillRect(left + lm.width - 78, winY + 78, 46, 5);
+        [-72, -58, -44].forEach((dx) => {
+          ctx.beginPath();
+          ctx.arc(left + lm.width + dx, winY + 75, 4, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Sleek glowing GYM FISIOMAC marquee sign
+        ctx.fillStyle = '#112236';
+        ctx.strokeStyle = '#6CE6D2';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.roundRect(lm.x - 92, topY + 14, 184, 34, 9);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#E8FFFB';
+        ctx.font = '800 14px Nunito, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('🏋️ GYM FISIOMAC', lm.x, topY + 36);
+
+        // Twinkling Christmas fairy lights & potted Nochebuenas
+        this._drawFairyLightStrand(ctx, left + 10, topY + 56, left + lm.width - 10, topY + 56, 7, 11, 19);
+        this._drawNochebuenaPot(ctx, left + 18, sidewalkY, 0.95);
+        this._drawNochebuenaPot(ctx, left + lm.width - 18, sidewalkY, 0.95);
       } else if (lm.type === 'chef') {
+        // Authentic Tacos Gama storefront (Martín & Cuquita · Desde 1995)
+        // Custom Circular Illuminated Tacos Gama Sign prominently mounted above roof eave!
+        this._drawTacosGamaSign(ctx, lm.x, topY - 46, 48);
+
         // Warm striped awning + steaming open kitchen counter
         for (let i = 0; i < 8; i++) {
           ctx.fillStyle = i % 2 === 0 ? '#C94436' : '#F8E3B4';
           ctx.fillRect(left + 14 + i * 33, topY + 72, 33, 24);
         }
-        // Festive golden & red fairy lights along Chef Diana's storefront awning + Nochebuenas
+        // Festive golden & red fairy lights along Tacos Gama storefront awning + Nochebuenas
         this._drawFairyLightStrand(ctx, left + 12, topY + 95, left + lm.width - 12, topY + 95, 8, 12, 11);
         this._drawNochebuenaPot(ctx, left + 18, sidewalkY, 1.0);
         this._drawNochebuenaPot(ctx, left + lm.width - 18, sidewalkY, 1.0);
@@ -1053,17 +1112,25 @@ export class WorldRenderer {
         ctx.arc(lm.x, topY + 136, 145, 0, Math.PI * 2);
         ctx.fill();
 
-        // Chef Diana silhouette inside window
+        // Martín & Cuquita warm silhouettes side-by-side inside Tacos Gama window
+        // Martín (left)
         ctx.fillStyle = '#4B281E';
         ctx.beginPath();
-        ctx.arc(lm.x, topY + 132, 14, 0, Math.PI * 2);
+        ctx.arc(lm.x - 24, topY + 132, 12, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = '#FFF9EC';
-        ctx.fillRect(lm.x - 16, topY + 146, 32, 26); // white apron
-        // Chef hat
+        ctx.fillRect(lm.x - 37, topY + 144, 26, 28);
         ctx.beginPath();
-        ctx.arc(lm.x, topY + 114, 12, 0, Math.PI * 2);
+        ctx.arc(lm.x - 24, topY + 116, 11, 0, Math.PI * 2);
         ctx.fill();
+        // Cuquita (right)
+        ctx.fillStyle = '#4B281E';
+        ctx.beginPath();
+        ctx.arc(lm.x + 24, topY + 134, 11.5, 0, Math.PI * 2);
+        ctx.arc(lm.x + 34, topY + 128, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#D94B58';
+        ctx.fillRect(lm.x + 12, topY + 146, 24, 26);
 
         // Rising kitchen steam
         for (let s = 0; s < 3; s++) {
@@ -1120,15 +1187,23 @@ export class WorldRenderer {
         ctx.fill();
 
         if (isRideHome) {
-          ctx.fillStyle = '#4E2A28';
+          // Both Sandeep & Suman welcoming Mr. Homemaker home at Casa Verma!
+          // Sandeep (left)
+          ctx.fillStyle = '#362A38';
           ctx.beginPath();
-          ctx.arc(lm.x, sidewalkY - 52, 9, 0, Math.PI * 2);
+          ctx.arc(lm.x - 9, sidewalkY - 56, 8.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillRect(lm.x - 16, sidewalkY - 46, 14, 40);
+          // Suman (right)
+          ctx.fillStyle = '#5C2932';
+          ctx.beginPath();
+          ctx.arc(lm.x + 9, sidewalkY - 52, 8.5, 0, Math.PI * 2);
           ctx.fill();
           ctx.beginPath();
-          ctx.moveTo(lm.x - 12, sidewalkY - 6);
-          ctx.lineTo(lm.x - 7, sidewalkY - 40);
-          ctx.lineTo(lm.x + 7, sidewalkY - 40);
-          ctx.lineTo(lm.x + 12, sidewalkY - 6);
+          ctx.moveTo(lm.x + 1, sidewalkY - 6);
+          ctx.lineTo(lm.x + 4, sidewalkY - 42);
+          ctx.lineTo(lm.x + 14, sidewalkY - 42);
+          ctx.lineTo(lm.x + 18, sidewalkY - 6);
           ctx.closePath();
           ctx.fill();
 
@@ -1287,24 +1362,27 @@ export class WorldRenderer {
         }
       }
 
-      // Signboard plaque
-      ctx.fillStyle = 'rgba(20, 24, 42, 0.85)';
-      ctx.strokeStyle = isTarget ? '#FFBE55' : 'rgba(255, 209, 130, 0.45)';
-      ctx.lineWidth = isTarget ? 2 : 1;
-      ctx.beginPath();
-      ctx.roundRect(lm.x - 94, topY + 14, 188, 25, 8);
-      ctx.fill();
-      ctx.stroke();
+      // Signboard plaque (skip redundant bar on Gym FISIOMAC which has its own glowing marquee)
+      if (lm.type !== 'gym') {
+        const plaqueW = Math.max(188, lm.name.length * 7.8 + 26);
+        ctx.fillStyle = 'rgba(20, 24, 42, 0.85)';
+        ctx.strokeStyle = isTarget ? '#FFBE55' : 'rgba(255, 209, 130, 0.45)';
+        ctx.lineWidth = isTarget ? 2 : 1;
+        ctx.beginPath();
+        ctx.roundRect(lm.x - plaqueW / 2, topY + 14, plaqueW, 25, 8);
+        ctx.fill();
+        ctx.stroke();
 
-      ctx.fillStyle = isTarget ? '#FFE3A4' : '#E8DFC8';
-      ctx.font = '700 12px Nunito, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(lm.name, lm.x, topY + 31);
+        ctx.fillStyle = isTarget ? '#FFE3A4' : '#E8DFC8';
+        ctx.font = '700 12px Nunito, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(lm.name, lm.x, topY + 31);
+      }
 
       // Floating glowing chevron marker when active target
       if (isTarget) {
         const bob = Math.sin(this.time * 4.5) * 7;
-        const my = topY - 40 + bob;
+        const my = (lm.type === 'chef' ? topY - 116 : topY - 40) + bob;
         ctx.fillStyle = '#FFBE55';
         ctx.beginPath();
         ctx.moveTo(lm.x, my + 16);
@@ -1314,6 +1392,120 @@ export class WorldRenderer {
         ctx.fill();
       }
     }
+  }
+
+  _drawTacosGamaSign(ctx, cx, cy, r = 48) {
+    // Authentic straight-on glowing circular Tacos Gama sign (de Martín & Cuquita · desde 1995)
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    // Subtle mounting brackets down into the storefront roof
+    ctx.fillStyle = '#2B242B';
+    ctx.fillRect(-16, r - 4, 6, 16);
+    ctx.fillRect(10, r - 4, 6, 16);
+
+    // Warm white illuminated outer glow halo
+    const glow = ctx.createRadialGradient(0, 0, r * 0.4, 0, 0, r * 1.9);
+    glow.addColorStop(0, 'rgba(255, 247, 224, 0.65)');
+    glow.addColorStop(0.55, 'rgba(255, 226, 152, 0.22)');
+    glow.addColorStop(1, 'rgba(255, 210, 120, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 1.9, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Warm white illuminated circular sign body
+    ctx.fillStyle = '#FFFDF5';
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Double dark-navy curved border arcs along sides and bottom
+    const navy = '#162852';
+    const gold = '#D99B2B';
+    ctx.strokeStyle = navy;
+    ctx.lineCap = 'round';
+    // Outer arc (sweeps left side -> bottom -> right side)
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.arc(0, 0, r - 3.5, -0.32, Math.PI + 0.32);
+    ctx.stroke();
+    // Inner matching parallel arc
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(0, 0, r - 8.2, -0.22, Math.PI + 0.22);
+    ctx.stroke();
+    // Top delicate gold accent rim
+    ctx.strokeStyle = 'rgba(217, 155, 43, 0.55)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(0, 0, r - 3.5, Math.PI + 0.42, Math.PI * 2 - 0.42);
+    ctx.stroke();
+
+    // Stylized golden-trimmed taco icon centered at the top
+    ctx.save();
+    ctx.translate(0, -r * 0.62);
+    // Green cilantro & red salsa filling peeks
+    ctx.fillStyle = '#2E8B57';
+    ctx.beginPath();
+    ctx.arc(-5, -3, 3.2, 0, Math.PI * 2);
+    ctx.arc(4, -3.5, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#D93B48';
+    ctx.beginPath();
+    ctx.arc(0, -4.5, 2.8, 0, Math.PI * 2);
+    ctx.fill();
+    // Folded golden taco shell with dark-navy outline
+    ctx.fillStyle = '#F2B944';
+    ctx.strokeStyle = navy;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(0, 2, 12, Math.PI, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // • TACOS • lettering
+    ctx.fillStyle = navy;
+    ctx.font = '800 8.5px Nunito, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('• TACOS •', 0, -15.5);
+
+    // Large bold dark-navy GAMA lettering with crisp gold drop-shadow
+    ctx.font = '900 22px Fraunces, Georgia, serif';
+    ctx.fillStyle = gold;
+    ctx.fillText('GAMA', 1.6, 4.6);
+    ctx.fillStyle = navy;
+    ctx.fillText('GAMA', 0, 3);
+
+    // Curved horizontal divider lines framing DE MARTIN & CUQUITA cleanly inside the inner arc
+    ctx.strokeStyle = gold;
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(-25, 14);
+    ctx.quadraticCurveTo(0, 16.5, 25, 14);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-22, 24.5);
+    ctx.quadraticCurveTo(0, 27, 22, 24.5);
+    ctx.stroke();
+
+    ctx.fillStyle = navy;
+    ctx.font = '800 5.7px Nunito, sans-serif';
+    ctx.fillText('DE MARTIN & CUQUITA', 0, 19.8);
+
+    // Dark-navy ribbon badge at bottom reading "desde 1995"
+    ctx.fillStyle = navy;
+    ctx.beginPath();
+    ctx.roundRect(-24, 29.5, 48, 11.5, 5.5);
+    ctx.fill();
+    ctx.fillStyle = '#FFFDF5';
+    ctx.font = '700 6.6px Nunito, sans-serif';
+    ctx.fillText('desde 1995', 0, 35.5);
+
+    ctx.restore();
   }
 
   _drawPapelPicado(ctx) {
@@ -1486,7 +1678,11 @@ export class WorldRenderer {
     ctx.roundRect(10, -50, 32, 18, [4, 10, 2, 2]);
     ctx.fill();
 
-    // Officer Victor silhouette & police cap
+    // Officer Diana Elizabeth silhouette, hair bun & police cap inside lit cab window
+    ctx.fillStyle = '#2B1B1A';
+    ctx.beginPath();
+    ctx.arc(17, -41, 4.5, 0, Math.PI * 2);
+    ctx.fill();
     ctx.fillStyle = '#E0AA82';
     ctx.beginPath();
     ctx.arc(24, -40, 6.5, 0, Math.PI * 2);
@@ -1552,7 +1748,7 @@ export class WorldRenderer {
 
     ctx.restore();
 
-    // Friendly floating badge above Officer Victor's van when nearby
+    // Friendly floating badge above Officer Diana Elizabeth's van when nearby
     const dist = Math.abs(vx - scooter.x);
     if (policeVan.waveTimer > 0) {
       ctx.fillStyle = '#FFE8B0';
@@ -1565,13 +1761,13 @@ export class WorldRenderer {
       ctx.strokeStyle = 'rgba(126, 200, 255, 0.65)';
       ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.roundRect(vx - 76, baseY - 94 + bob, 152, 22, 11);
+      ctx.roundRect(vx - 102, baseY - 94 + bob, 204, 22, 11);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#D8EEFF';
-      ctx.font = '800 11px Nunito, sans-serif';
+      ctx.font = '800 10.5px Nunito, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('☕ Officer Victor • [H / E]', vx, baseY - 79 + bob);
+      ctx.fillText('☕ Officer Diana Elizabeth • [H / E]', vx, baseY - 79 + bob);
     }
   }
 
@@ -2049,6 +2245,21 @@ export class WorldRenderer {
         ctx.fillStyle = '#8F4E2B';
         ctx.beginPath();
         ctx.ellipse(enc.x + 6 + shiver, baseY - 19, 3, 5, 0.3, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (enc.id === 'fisiomac_member') {
+        // Late-night Gym FISIOMAC member outside the entrance with gym duffel / towel
+        ctx.fillStyle = helped ? '#48C7B2' : '#3C5E78';
+        ctx.beginPath();
+        ctx.roundRect(enc.x - 11, baseY - 42, 22, 42, [10, 10, 2, 2]);
+        ctx.fill();
+        ctx.fillStyle = '#E6B48F';
+        ctx.beginPath();
+        ctx.arc(enc.x, baseY - 50, 8.5, 0, Math.PI * 2);
+        ctx.fill();
+        // Little gym bag / warm thermos
+        ctx.fillStyle = helped ? '#FFBE55' : '#25394D';
+        ctx.beginPath();
+        ctx.roundRect(enc.x + 12, baseY - 14, 16, 12, 4);
         ctx.fill();
       } else if (enc.id === 'oranges') {
         // Neighbor Alma

@@ -38,7 +38,7 @@
         <div class="hud-panel signpost-panel" id="signpost-panel">
           <div class="signpost-direction" id="signpost-arrow">→</div>
           <div class="signpost-info">
-            <div class="signpost-objective" id="signpost-objective">Ride to Fonda de Diana</div>
+            <div class="signpost-objective" id="signpost-objective">Ride to Tacos Gama</div>
             <div class="signpost-sub">
               <span id="signpost-distance">140 m</span>
               <span id="pickup-timer-pill" class="timer-pill hidden">Pickup: <strong id="pickup-timer-val">32s</strong></span>
@@ -85,7 +85,7 @@
       <!-- Floating Action Prompt & Toast (directly tappable on touch & desktop) -->
       <button id="floating-prompt" class="floating-prompt hidden" type="button">
         <span class="keycap">E</span>
-        <span id="floating-prompt-text">Talk to Chef Diana</span>
+        <span id="floating-prompt-text">Pick up from Martín &amp; Cuquita at Tacos Gama</span>
       </button>
 
       <div id="toast-banner" class="toast-banner hidden"></div>
@@ -122,7 +122,7 @@
         <div id="minimap-panel" class="hud-panel minimap-panel" title="Click or press M for Aguascalientes Night Map">
           <div class="minimap-header">
             <span class="minimap-title">Aguascalientes Route</span>
-            <span class="minimap-route-dist" id="minimap-route-dist">Fonda de Diana · 121 m →</span>
+            <span class="minimap-route-dist" id="minimap-route-dist">Tacos Gama · 121 m →</span>
           </div>
           <canvas id="minimap-canvas" width="460" height="40" aria-label="Live street route minimap"></canvas>
         </div>
@@ -173,17 +173,18 @@
         <div class="town-map-footer">
           <div class="map-legend">
             <span class="legend-item"><i class="dot dot-rider"></i>Mr. Homemaker</span>
-            <span class="legend-item"><i class="dot dot-home"></i>Suman's Home</span>
-            <span class="legend-item"><i class="dot dot-chef"></i>Chef Diana</span>
+            <span class="legend-item"><i class="dot dot-home"></i>Casa Verma</span>
+            <span class="legend-item"><i class="dot dot-gym"></i>Gym FISIOMAC</span>
+            <span class="legend-item"><i class="dot dot-chef"></i>Tacos Gama</span>
             <span class="legend-item"><i class="dot dot-church"></i>Parroquia Church</span>
-            <span class="legend-item"><i class="dot dot-police"></i>Officer Victor's Van</span>
+            <span class="legend-item"><i class="dot dot-police"></i>Officer Diana Elizabeth</span>
             <span class="legend-item"><i class="dot dot-devil"></i>Shadowy Alcove</span>
             <span class="legend-item"><i class="dot dot-customer"></i>Customers</span>
             <span class="legend-item"><i class="dot dot-kindness"></i>Kindness</span>
             <span class="legend-item"><i class="dot dot-done"></i>Delivered</span>
           </div>
           <div class="map-status-line" id="map-status-line">
-            Active Route: Ride East to Fonda de Diana
+            Active Route: Ride East to Tacos Gama
           </div>
         </div>
       </div>
@@ -223,8 +224,8 @@
       <div class="vignette-card" id="vignette-card">
         <div class="vignette-header">
           <div>
-            <div class="vignette-eyebrow" id="vignette-eyebrow">FONDA DE DIANA</div>
-            <h2 class="vignette-title" id="vignette-title">Steaming From the Kitchen</h2>
+            <div class="vignette-eyebrow" id="vignette-eyebrow">TACOS GAMA • DE MARTÍN &amp; CUQUITA</div>
+            <h2 class="vignette-title" id="vignette-title">Steaming From the Comal</h2>
           </div>
           <div class="vignette-badge hidden" id="vignette-badge">♥ +3</div>
         </div>
@@ -243,7 +244,7 @@
           <!-- Dinner Company Progress Bar (Only shown during Dinner Super Bounty) -->
           <div id="dinner-hud" class="dinner-hud hidden">
             <div class="dinner-progress-label">
-              <span>🥣 Officer Victor's Pozole</span>
+              <span>🥣 Officer Diana Elizabeth's Pozole</span>
               <span id="dinner-warmth-text">Sharing dinner by the rain...</span>
             </div>
             <div class="dinner-track">
@@ -253,7 +254,7 @@
         </div>
 
         <div class="vignette-body">
-          <div class="dialogue-speaker" id="vignette-speaker">Chef Diana</div>
+          <div class="dialogue-speaker" id="vignette-speaker">Martín &amp; Cuquita</div>
           <p class="dialogue-text" id="vignette-text"></p>
           <div id="vignette-summary-pills" class="summary-pills hidden"></div>
           <div id="vignette-choices" class="vignette-choices"></div>
@@ -268,15 +269,15 @@
         <h1 class="game-title">Everything is Love</h1>
         <div class="game-subtitle">Midnight Rain</div>
         <p class="title-desc">
-          Ride through rainy <strong>Aguascalientes</strong> at midnight as <strong>Mr. Homemaker</strong>.
-          Pick up hot dishes from Chef Diana, wave to Officer Victor on night patrol past the Parroquia bells,
-          help neighbors in the dark, share songs and dinner company, and carry every Heart home to Suman.
+          Ride through rainy Christmas <strong>Aguascalientes</strong> at midnight as <strong>Mr. Homemaker</strong>.
+          Pick up steaming dishes from <strong>Martín &amp; Cuquita at Tacos Gama</strong>, pass <strong>Gym FISIOMAC</strong>,
+          wave to <strong>Officer Diana Elizabeth</strong> past the Parroquia bells, and carry every Heart home to <strong>Casa Verma</strong>.
         </p>
         <div class="title-features">
-          <span>🛵 Smooth Scooter Riding</span>
-          <span>🗺️ Live Route Map</span>
-          <span>🎸 Super Bounties</span>
-          <span>♥ Home to Suman</span>
+          <span>🌮 Tacos Gama (1995)</span>
+          <span>🏋️ Gym FISIOMAC</span>
+          <span>🎄 Navidad Lights</span>
+          <span>♥ Casa Verma</span>
         </div>
         <div class="title-actions">
           <button id="btn-start-game" class="primary-btn start-btn">
@@ -305,15 +306,16 @@
         </div>
         <div class="postcard-eyebrow">FELIZ NAVIDAD • DECEMBER MIDNIGHT SHIFT</div>
         <h2 class="postcard-title">Everything is Love</h2>
+        <div class="postcard-gift-banner">🎄 Feliz Navidad from Sandeep &amp; Suman 🎄</div>
         <p class="postcard-quote" id="finale-quote">
-          "The rain never felt cold when you brought all this warmth back through the door."
+          "The midnight rain in Aguascalientes turned into golden fireflies the moment you rode home to Casa Verma."
         </p>
 
         <div class="postcard-hearts-total">
           <span class="big-heart">♥</span>
           <div>
             <div class="big-heart-num" id="finale-hearts-num">0</div>
-            <div class="big-heart-label">Hearts Given to Suman</div>
+            <div class="big-heart-label">Hearts Brought Home to Casa Verma</div>
           </div>
         </div>
 

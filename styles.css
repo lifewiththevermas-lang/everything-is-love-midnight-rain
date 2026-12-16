@@ -499,6 +499,7 @@ body {
 
 .dot-rider { background: #f7c948; box-shadow: 0 0 8px #f7c948; }
 .dot-home { background: #ffe08a; }
+.dot-gym { background: #64e2cf; box-shadow: 0 0 8px rgba(100, 226, 207, 0.75); }
 .dot-chef { background: #ffbe55; }
 .dot-church { background: #e8c696; box-shadow: 0 0 8px rgba(232, 198, 150, 0.7); }
 .dot-police { background: #66b8ff; box-shadow: 0 0 8px #ff5e6c; }
@@ -1241,6 +1242,19 @@ body {
   font-family: 'Fraunces', Georgia, serif;
   font-size: 2rem;
   color: #2a1810;
+}
+
+.postcard-gift-banner {
+  display: inline-block;
+  margin: 2px 0 12px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #fde2be, #f9d1c2);
+  border: 1px solid #d97c62;
+  color: #7c241d;
+  font-weight: 800;
+  font-size: 0.86rem;
+  letter-spacing: 0.02em;
 }
 
 .postcard-quote {
