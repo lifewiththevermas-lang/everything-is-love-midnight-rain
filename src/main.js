@@ -37,6 +37,7 @@ class MidnightRainGame {
     this.btnAcceptOrder = document.getElementById('btn-accept-order');
     this.btnPlayAgain = document.getElementById('btn-play-again');
     this.btnAudio = document.getElementById('btn-audio');
+    this.btnEndTrip = document.getElementById('btn-end-trip');
     this.btnMap = document.getElementById('btn-map');
     this.btnCloseMap = document.getElementById('btn-close-map');
     this.minimapPanel = document.getElementById('minimap-panel');
@@ -76,6 +77,7 @@ class MidnightRainGame {
     this.modeBeforeMap = 'RIDING';
     this.phase = 'TO_CHEF'; // TO_CHEF | TO_CUSTOMER | RIDE_HOME
     this.orderIndex = 0;
+    this.ordersCompleted = 0;
     this.pickupTimer = 0;
     this.hearts = 0;
     this.helpedEncounters = new Set();
@@ -258,6 +260,9 @@ class MidnightRainGame {
       this.hud.setAudioMuted(muted);
     });
     this.btnMap.addEventListener('click', () => this.toggleTownMap());
+    if (this.btnEndTrip) {
+      this.btnEndTrip.addEventListener('click', () => this.endTripForDinner());
+    }
     this.minimapPanel.addEventListener('click', () => this.toggleTownMap());
     this.btnCloseMap.addEventListener('click', () => this.closeTownMap());
     this.townMapOverlay.addEventListener('click', (e) => {
@@ -363,6 +368,7 @@ class MidnightRainGame {
     this.policeVan.reset();
     this.traffic.reset();
     this.orderIndex = 0;
+    this.ordersCompleted = 0;
     this.hearts = 0;
     this.helpedEncounters.clear();
     this.careScores = [];
@@ -387,6 +393,7 @@ class MidnightRainGame {
     this.townMapOverlay.classList.add('hidden');
     this.finaleOverlay.classList.add('hidden');
     this.hud.setVisible(true);
+    if (this.btnEndTrip) this.btnEndTrip.classList.remove('hidden');
     this.hud.setHearts(0, false);
     this.hud.updateBag(this.scooter, null);
 
@@ -440,7 +447,7 @@ class MidnightRainGame {
       bountyTag.textContent =
         order.superBounty.type === 'serenade'
           ? '🎸 Special Super Bounty: Balcony Serenade with Alejandra'
-          : '🕯️ Special Super Bounty: Dinner Company with Officer Diana Elizabeth';
+          : '🕯️ Special Super Bounty: Dinner Company with Diana';
       bountyTag.classList.remove('hidden');
     } else {
       bountyTag.classList.add('hidden');
@@ -473,15 +480,39 @@ class MidnightRainGame {
     this.input.clearPressed();
   }
 
-  _beginRideHome() {
+  endTripForDinner() {
+    if (this.phase === 'RIDE_HOME' || this.mode === 'TITLE' || this.mode === 'FINALE') return;
+    this.audio.unlock();
+    if (this.mode === 'MAP') {
+      this.closeTownMap();
+    }
+    this.orderSlipOverlay.classList.add('hidden');
+    if (this.vignette.active) {
+      this.vignette.close();
+    }
+    if (this.scooter.carryingFood) {
+      this.scooter.unloadFood();
+    }
+    this.input.releaseAllVirtual();
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+    this._beginRideHome(true);
+  }
+
+  _beginRideHome(early = false) {
     this.phase = 'RIDE_HOME';
     this.mode = 'RIDING';
+    if (this.btnEndTrip) this.btnEndTrip.classList.add('hidden');
     this.audio.setMusicMix('homecoming');
     this.audio.setRainIntensity(this.currentRainIntensity, false);
     this.audio.playHomecomingChord();
-    this.hud.setShiftMeta('Shift Complete', '12:14 AM');
+    this.hud.setShiftMeta(early ? 'Heading to Dinner' : 'Shift Complete', '12:14 AM');
     this.hud.updateBag(this.scooter, null);
-    this.hud.showToast('The rain calms... Ride west home to Casa Verma (Our Home) ♥', 4.2);
+    this.hud.showToast(
+      "The rain calms... Ride west to Casa Verma's for Butter Chicken & Special Naan! 🍛",
+      4.4
+    );
   }
 
   _addHearts(amount, worldX = this.scooter.x) {
@@ -508,17 +539,17 @@ class MidnightRainGame {
         };
       }
       if (this.phase === 'RIDE_HOME') {
-        return { type: 'home', prompt: 'Step into Casa Verma & celebrate with Sandeep & Suman ♥' };
+        return { type: 'home', prompt: "Join Sandeep & Suman for Christmas Dinner at Casa Verma's 🍛" };
       }
     }
 
-    // 2. Officer Diana Elizabeth's Roaming Police Van check-in when pulled up alongside
+    // 2. Officer Carolina's Roaming Police Van check-in when pulled up alongside
     if (Math.abs(x - this.policeVan.x) < 120) {
       return {
         type: 'police_van',
         prompt: this.policeVan.coffeeCheckedIn
-          ? 'Wave & greet Officer Diana Elizabeth ☕'
-          : 'Night-watch coffee check-in with Officer Diana Elizabeth (+4 ♥)',
+          ? 'Wave & greet Officer Carolina ☕'
+          : 'Night-watch coffee check-in with Officer Carolina (+4 ♥)',
       };
     }
 
@@ -545,7 +576,7 @@ class MidnightRainGame {
       if (bonusHearts > 0) {
         this.policeVan.coffeeCheckedIn = true;
         this._addHearts(bonusHearts, this.policeVan.x);
-        this.hud.showToast(`Night-watch coffee with Officer Diana Elizabeth! +${bonusHearts} Hearts ♥`, 3.0);
+        this.hud.showToast(`Night-watch coffee with Officer Carolina! +${bonusHearts} Hearts ♥`, 3.0);
       }
       this.mode = 'RIDING';
       this.audio.setMusicMix(this.phase === 'RIDE_HOME' ? 'homecoming' : 'riding');
@@ -620,14 +651,23 @@ class MidnightRainGame {
 
       this.vignette.showDelivery(order, metrics, ({ earnedHearts, avgCare, bountyHearts, bountyDone }) => {
         this.careScores.push(avgCare);
+        this.ordersCompleted += 1;
         this._addHearts(earnedHearts + bountyHearts, LANDMARKS[order.landmarkId].x);
         if (bountyDone) this.bountiesCompleted += 1;
 
         this.orderIndex += 1;
         if (this.orderIndex < ORDERS.length) {
-          this._presentOrderSlip();
+          // Cozy post-delivery choice: Take Next Delivery OR Join the Vermas for Dinner at Casa Verma's!
+          this.mode = 'VIGNETTE';
+          this.vignette.showPostDeliveryChoice(this.ordersCompleted, ORDERS.length, (choice) => {
+            if (choice === 'dinner') {
+              this._beginRideHome(true);
+            } else {
+              this._presentOrderSlip();
+            }
+          });
         } else {
-          this._beginRideHome();
+          this._beginRideHome(false);
         }
       });
     } else if (interaction.type === 'home') {
@@ -648,7 +688,7 @@ class MidnightRainGame {
         : 100;
 
     document.getElementById('finale-hearts-num').textContent = String(this.hearts);
-    document.getElementById('finale-orders').textContent = `${ORDERS.length} / ${ORDERS.length}`;
+    document.getElementById('finale-orders').textContent = `${this.ordersCompleted} / ${ORDERS.length}`;
     document.getElementById('finale-care').textContent = `${avgCare}%`;
     document.getElementById('finale-kindness').textContent = `${this.helpedEncounters.size} / ${STREET_ENCOUNTERS.length}`;
     document.getElementById('finale-bounties').textContent = `${this.bountiesCompleted} / 2`;
@@ -656,13 +696,13 @@ class MidnightRainGame {
     const quoteEl = document.getElementById('finale-quote');
     if (this.helpedEncounters.size === STREET_ENCOUNTERS.length && this.bountiesCompleted === 2) {
       quoteEl.textContent =
-        '"Not a single soul in Aguascalientes felt alone in the Christmas rain tonight. Wishing you a glowing holiday season—Feliz Navidad from Sandeep & Suman at Casa Verma!"';
+        '"Not a single soul in Aguascalientes felt alone in the Christmas rain tonight. Raising a warm toast over Butter Chicken & Special Naan—Feliz Navidad from Casa Verma\'s!"';
     } else if (this.bountiesCompleted >= 1) {
       quoteEl.textContent =
-        '"Warm Tacos Gama meals from Martín & Cuquita, Alejandra\'s song, dinner with Officer Diana Elizabeth, and golden fireflies at Casa Verma—Feliz Navidad from Sandeep & Suman!"';
+        '"Warm Tacos Gama meals from Martín & Cuquita, music, kindness, and Butter Chicken & Special Naan under the fireflies—Feliz Navidad from Casa Verma\'s!"';
     } else {
       quoteEl.textContent =
-        '"The midnight Christmas rain in Aguascalientes turned into golden fireflies the moment you rode home to Casa Verma—Feliz Navidad from Sandeep & Suman!"';
+        '"The midnight Christmas rain in Aguascalientes turned into golden fireflies over steaming Butter Chicken & Special Naan—Feliz Navidad from Casa Verma\'s!"';
     }
 
     this.finaleOverlay.classList.remove('hidden');
@@ -936,7 +976,7 @@ class MidnightRainGame {
         ? `Pick up at ${targetLm.name}`
         : this.phase === 'TO_CUSTOMER'
           ? `Deliver to ${this.currentOrder.customerName} (${targetLm.name})`
-          : 'Ride Home to Casa Verma (Our Home) ♥';
+          : "Ride Home to Casa Verma's for Christmas Dinner 🍛";
 
     this.hud.updateSignpost({
       objective: objectiveText,

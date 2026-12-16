@@ -1678,7 +1678,7 @@ export class WorldRenderer {
     ctx.roundRect(10, -50, 32, 18, [4, 10, 2, 2]);
     ctx.fill();
 
-    // Officer Diana Elizabeth silhouette, hair bun & police cap inside lit cab window
+    // Officer Carolina silhouette, hair bun & police cap inside lit cab window
     ctx.fillStyle = '#2B1B1A';
     ctx.beginPath();
     ctx.arc(17, -41, 4.5, 0, Math.PI * 2);
@@ -1748,7 +1748,7 @@ export class WorldRenderer {
 
     ctx.restore();
 
-    // Friendly floating badge above Officer Diana Elizabeth's van when nearby
+    // Friendly floating badge above Officer Carolina's van when nearby
     const dist = Math.abs(vx - scooter.x);
     if (policeVan.waveTimer > 0) {
       ctx.fillStyle = '#FFE8B0';
@@ -1761,13 +1761,13 @@ export class WorldRenderer {
       ctx.strokeStyle = 'rgba(126, 200, 255, 0.65)';
       ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.roundRect(vx - 102, baseY - 94 + bob, 204, 22, 11);
+      ctx.roundRect(vx - 88, baseY - 94 + bob, 176, 22, 11);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#D8EEFF';
       ctx.font = '800 10.5px Nunito, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('☕ Officer Diana Elizabeth • [H / E]', vx, baseY - 79 + bob);
+      ctx.fillText('☕ Officer Carolina • [H / E]', vx, baseY - 79 + bob);
     }
   }
 

@@ -199,6 +199,33 @@ body {
   gap: 8px;
 }
 
+.end-trip-btn {
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 198, 109, 0.48);
+  background: rgba(255, 184, 77, 0.14);
+  color: var(--amber-soft);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 26px rgba(5, 9, 22, 0.45);
+  transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.end-trip-btn:hover {
+  border-color: var(--amber);
+  background: rgba(255, 190, 85, 0.26);
+  color: var(--cream);
+  transform: translateY(-1px);
+}
+
 .yt-pill-btn {
   height: 42px;
   padding: 0 13px;
@@ -1563,13 +1590,14 @@ body.touch-controls-on .controls-panel {
     gap: 6px;
   }
 
+  .end-trip-btn,
   .yt-pill-btn,
   .touch-toggle-btn,
   .map-hud-btn,
   .icon-btn {
     height: 36px;
-    font-size: 0.75rem;
-    padding: 0 9px;
+    font-size: 0.72rem;
+    padding: 0 8px;
     border-radius: 10px;
   }
 

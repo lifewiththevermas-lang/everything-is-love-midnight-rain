@@ -441,7 +441,7 @@ export class MapRenderer {
       ctx.font = '700 9px Nunito, sans-serif';
       ctx.textBaseline = 'alphabetic';
       ctx.textAlign = 'left';
-      ctx.fillText('Casa Verma', padL - 10, h - 2);
+      ctx.fillText("Casa Verma's", padL - 10, h - 2);
       ctx.textAlign = 'center';
       ctx.fillText('FISIOMAC', gymX - 4, h - 2);
       ctx.fillText('Gama', chefX + 2, h - 2);
@@ -581,10 +581,10 @@ export class MapRenderer {
       ctx.setLineDash([]);
     }
 
-    // Aguascalientes City Welcome Board pinned below left avenue
+    // Aguascalientes City Welcome Board pinned cleanly below the Parroquia courtyard mid-town
     const boardX = this._worldToX(CITY_BOARD.x, padL, padR, w);
-    const boardY = roadYAt(boardX) + 46;
-    ctx.strokeStyle = 'rgba(255, 211, 122, 0.45)';
+    const boardY = roadYAt(boardX) + 74;
+    ctx.strokeStyle = 'rgba(255, 211, 122, 0.48)';
     ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.moveTo(boardX, roadYAt(boardX) + 12);
@@ -592,10 +592,10 @@ export class MapRenderer {
     ctx.stroke();
     this._drawCityBoardIcon(ctx, boardX, boardY - 2, 1.25);
     ctx.fillStyle = '#FFE3A3';
-    ctx.font = '800 10.5px Nunito, sans-serif';
+    ctx.font = '800 10px Nunito, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('Bienvenidos a', boardX, boardY + 18);
-    ctx.fillText('Aguascalientes', boardX, boardY + 30);
+    ctx.fillText('Bienvenidos a', boardX, boardY + 17);
+    ctx.fillText('Aguascalientes', boardX, boardY + 29);
 
     // Shadowy Devil's Archway pinned cleanly below the mid-avenue
     const devilX = this._worldToX(SHADOW_ALCOVE.x, padL, padR, w);
@@ -735,7 +735,7 @@ export class MapRenderer {
       }
     });
 
-    // Officer Diana Elizabeth's LIVE roaming police van on the illustrated map!
+    // Officer Carolina's LIVE roaming police van on the illustrated map!
     if (state.policeVan) {
       const vanX = this._worldToX(state.policeVan.x, padL, padR, w);
       const vanY = roadYAt(vanX) - 6;
@@ -745,13 +745,13 @@ export class MapRenderer {
       ctx.strokeStyle = 'rgba(116, 192, 255, 0.72)';
       ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.roundRect(vanX - 66, vanY + 14, 132, 18, 9);
+      ctx.roundRect(vanX - 64, vanY + 14, 128, 18, 9);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#D7EEFF';
       ctx.font = '800 9px Nunito, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('🚔 DIANA ELIZABETH', vanX, vanY + 26.5);
+      ctx.fillText('🚔 OFFICER CAROLINA', vanX, vanY + 26.5);
     }
 
     // Mr. Homemaker's live pulsing scooter pin on the road
@@ -797,6 +797,6 @@ export class MapRenderer {
     ctx.fillStyle = 'rgba(255, 224, 178, 0.58)';
     ctx.font = '800 11px Fraunces, Georgia, serif';
     ctx.textAlign = 'right';
-    ctx.fillText('← WEST (CASA VERMA)   ·   EAST (AGUASCALIENTES CLINIC) →', w - 20, h - 13);
+    ctx.fillText("← WEST (CASA VERMA'S)   ·   EAST (AGUASCALIENTES CLINIC) →", w - 20, h - 13);
   }
 }

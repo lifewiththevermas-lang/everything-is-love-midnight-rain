@@ -431,7 +431,7 @@ export class VignetteController {
             const nextPct = Math.round(((bounty.steps.length - stepIndex) / bounty.steps.length) * 100);
             this.scene.bowlFullness = nextPct / 100;
             this.dinnerBar.style.width = `${nextPct}%`;
-            this.speaker.textContent = 'Officer Diana Elizabeth';
+            this.speaker.textContent = 'Diana';
             this.text.textContent = ch.reply;
 
             if (stepIndex < bounty.steps.length) {
@@ -467,15 +467,52 @@ export class VignetteController {
     renderStep();
   }
 
+  showPostDeliveryChoice(completedCount, totalOrders, onChoice) {
+    this.audio.setMusicMix('ducked');
+    this.scene = {
+      type: 'homecoming',
+      totalHearts: Math.max(4, completedCount * 4),
+      transferredHearts: 4,
+      givenRatio: 0.35,
+      toasted: false,
+    };
+
+    this._openBase({
+      eyebrow: `DELIVERY #${completedCount} COMPLETE • FLEXIBLE SHIFT`,
+      title: 'Keep Riding or Head to Christmas Dinner?',
+      speaker: "Casa Verma's",
+      text: `You've finished ${completedCount} of ${totalOrders} midnight deliveries. Ready for another warm order from Tacos Gama, or would you like to ride straight to Casa Verma's for Butter Chicken & Special Naan with Sandeep & Suman?`,
+    });
+
+    this._setChoices([
+      {
+        label: '🛵 Take Next Delivery → [Enter]',
+        primary: true,
+        onClick: () => {
+          this.close();
+          onChoice('next');
+        },
+      },
+      {
+        label: "🍛 Join the Vermas for Dinner at Casa Verma's",
+        primary: false,
+        onClick: () => {
+          this.close();
+          onChoice('dinner');
+        },
+      },
+    ]);
+  }
+
   showPoliceCoffeeCheckIn(onComplete) {
     this.audio.playPatrolChirp();
     this.scene = { type: 'police_coffee', shared: false };
 
     this._openBase({
       eyebrow: 'NIGHT-WATCH CHECK-IN • AGUASCALIENTES PATROL',
-      title: "Officer Diana Elizabeth's Coffee Break",
-      speaker: 'Officer Diana Elizabeth',
-      text: '"¡Buenas noches, Mr. Homemaker! Saw your Santa hat and fairy lights shining through the rain. Pull up beside the van—I\'ve got a fresh thermos of hot café de olla!"',
+      title: "Officer Carolina's Coffee Break",
+      speaker: 'Officer Carolina',
+      text: '"¡Buenas noches, Mr. Homemaker! Saw your Santa hat and fairy lights shining through the rain. Pull up beside the patrol van—I\'ve got a fresh thermos of hot café de olla!"',
     });
 
     this._setChoices([
@@ -487,9 +524,9 @@ export class VignetteController {
           this.audio.playHeartChime(4);
           this.badge.textContent = 'Night-Watch ♥ +4';
           this.badge.classList.remove('hidden');
-          this.speaker.textContent = 'Officer Diana Elizabeth';
+          this.speaker.textContent = 'Officer Carolina';
           this.text.textContent =
-            '"Nothing beats hot coffee on a rainy Aguascalientes Christmas shift! Keep those Tacos Gama orders warm—and tell Sandeep & Suman at Casa Verma ¡Feliz Navidad!"';
+            '"Nothing beats hot coffee on a rainy Aguascalientes Christmas shift! Keep those Tacos Gama orders warm—and tell Sandeep & Suman at Casa Verma\'s ¡Feliz Navidad!"';
           this._setChoices([
             {
               label: 'Wave & Roll Back Onto the Avenue → [Enter]',
@@ -516,18 +553,20 @@ export class VignetteController {
   showHomecoming(totalHearts, onComplete) {
     this.audio.setMusicMix('homecoming');
     this.audio.playHomecomingChord();
+    const displayTotal = Math.max(1, totalHearts);
     this.scene = {
       type: 'homecoming',
-      totalHearts,
+      totalHearts: displayTotal,
       transferredHearts: 0,
       givenRatio: 0,
+      toasted: false,
     };
 
     this._openBase({
-      eyebrow: 'CASA VERMA (OUR HOME) • FELIZ NAVIDAD',
-      title: 'Welcome Home to Casa Verma',
+      eyebrow: "CASA VERMA'S • CHRISTMAS DINNER FEAST",
+      title: "Christmas Feast at Casa Verma's",
       speaker: 'Sandeep & Suman',
-      text: '"¡Feliz Navidad from Sandeep & Suman! Step beneath the Christmas fairy lights and star lantern—watch every Heart you gathered across Aguascalientes bloom into golden fireflies."',
+      text: '"Welcome home to Casa Verma\'s! Pull up a chair beneath the fairy lights and star lantern—we made steaming copper bowls of rich Butter Chicken and fresh Special Garlic & Butter Naan just for tonight!"',
       badgeText: `0 / ${totalHearts} ♥ Fireflies`,
     });
 
@@ -546,10 +585,14 @@ export class VignetteController {
     if (!st) return;
 
     if (!st.done) {
-      const remaining = st.totalHearts - st.transferred;
+      const remaining = Math.max(0, st.totalHearts - st.transferred);
+      const label =
+        st.totalHearts === 0
+          ? "🥂 Toast the Night & Light the Christmas Fireflies [Space / Enter]"
+          : `🥂 Share Hearts into Golden Fireflies (${remaining} left) [Space / Enter]`;
       this._setChoices([
         {
-          label: `♥ Share Hearts with Sandeep & Suman (${remaining} remaining) [Space / Enter]`,
+          label,
           primary: true,
           onClick: () => this._handleHomecomingGive(),
         },
@@ -557,10 +600,10 @@ export class VignetteController {
     } else {
       this.speaker.textContent = 'Sandeep & Suman';
       this.text.textContent =
-        '"Feliz Navidad from Sandeep & Suman! Every streetlamp, every warm Tacos Gama meal, every song, and every kindness brought the whole city\'s warmth home to Casa Verma. Everything really is love."';
+        '"¡Feliz Navidad from Casa Verma\'s! As the rain softens and the golden fireflies dance over our Butter Chicken & Special Naan, here is to warmth, kindness, and love all year long."';
       this._setChoices([
         {
-          label: 'Open Midnight Keepsake Postcard ♥ [Enter]',
+          label: '🎄 Open "Feliz Navidad from Casa Verma\'s" Postcard [Enter]',
           primary: true,
           onClick: () => {
             const cb = st.onComplete;
@@ -576,7 +619,19 @@ export class VignetteController {
     const st = this.homecomingState;
     if (!st || st.done) return;
 
-    const chunk = Math.max(3, Math.ceil(st.totalHearts / 4));
+    if (st.totalHearts <= 0) {
+      st.done = true;
+      this.scene.transferredHearts = 16;
+      this.scene.givenRatio = 1;
+      this.scene.toasted = true;
+      this.badge.textContent = '✨ Christmas Toast ♥';
+      this.audio.playHomecomingChord();
+      this.audio.playHeartChime(5);
+      this._renderHomecomingButton();
+      return;
+    }
+
+    const chunk = Math.max(3, Math.ceil(st.totalHearts / 3));
     st.transferred = Math.min(st.totalHearts, st.transferred + chunk);
     this.scene.transferredHearts = st.transferred;
     this.scene.givenRatio = st.transferred / Math.max(1, st.totalHearts);
@@ -585,6 +640,8 @@ export class VignetteController {
 
     if (st.transferred >= st.totalHearts) {
       st.done = true;
+      this.scene.toasted = true;
+      this.audio.playHeartChime(5);
     }
     this._renderHomecomingButton();
   }

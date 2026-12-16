@@ -2,10 +2,10 @@ export const WORLD_WIDTH = 5500;
 export const VIRTUAL_HEIGHT = 720;
 export const ROAD_Y = 568;
 
-// Illuminated Aguascalientes entrance board near the start of the route
+// Illuminated Aguascalientes entrance board standing right beside the Parroquia (Church) courtyard mid-town
 export const CITY_BOARD = {
   id: 'welcome',
-  x: 690,
+  x: 3395,
   title: 'BIENVENIDOS A',
   city: 'AGUASCALIENTES',
 };
@@ -21,9 +21,9 @@ export const SHADOW_ALCOVE = {
 export const LANDMARKS = {
   home: {
     id: 'home',
-    name: 'Casa Verma (Our Home)',
-    shortName: 'Casa Verma',
-    subtitle: 'Sandeep & Suman welcome you home',
+    name: "Casa Verma's",
+    shortName: "Casa Verma's",
+    subtitle: 'Sandeep & Suman — Christmas Feast',
     x: 330,
     type: 'home',
     wallColor: '#C96B4B',
@@ -89,7 +89,7 @@ export const LANDMARKS = {
     name: 'Balcón de Alejandra',
     shortName: 'Balcón Alejandra',
     subtitle: 'Wrought-iron upstairs study',
-    x: 3820,
+    x: 3860,
     type: 'balcony',
     wallColor: '#3C6985',
     trimColor: '#F4CE85',
@@ -97,17 +97,17 @@ export const LANDMARKS = {
     width: 230,
     height: 255,
   },
-  officer: {
-    id: 'officer',
-    name: 'Caseta de Officer Diana Elizabeth',
-    shortName: 'Officer Diana E.',
-    subtitle: 'Candlelit night-watch booth',
+  diana: {
+    id: 'diana',
+    name: 'Casa de Diana',
+    shortName: 'Casa de Diana',
+    subtitle: 'Candlelit wooden doorway',
     x: 4480,
     type: 'house',
-    wallColor: '#415D78',
+    wallColor: '#984B52',
     trimColor: '#F4CA86',
-    roofColor: '#26394D',
-    width: 245,
+    roofColor: '#5B2930',
+    width: 235,
     height: 222,
   },
   sofia: {
@@ -127,24 +127,23 @@ export const LANDMARKS = {
 
 export const LANDMARK_LIST = Object.values(LANDMARKS);
 
-// Streetlamps spaced rhythmically along the whole rainy avenue (framing the Aguascalientes welcome board in warm light)
+// Streetlamps spaced rhythmically along the rainy avenue (framing the Aguascalientes welcome board beside the Parroquia!)
 export const STREETLAMP_POSITIONS = [
-  160, 560, 820, 1010, 1445, 1940, 2085, 2500, 2860, 3330, 3620, 4050, 4300, 4740, 4960, 5340,
+  160, 560, 960, 1445, 1940, 2085, 2500, 2860, 3275, 3530, 3700, 4080, 4300, 4740, 4960, 5340,
 ];
 
-// Road obstacles positioned between landmarks (clear of welcome board, Gym FISIOMAC & doors)
+// Road obstacles positioned between landmarks (clear of Parroquia, welcome board, Gym FISIOMAC & doors)
 export const OBSTACLES = [
-  { id: 'obs-1', type: 'puddle', x: 900, width: 96, severity: 1.0 },
+  { id: 'obs-1', type: 'puddle', x: 840, width: 96, severity: 1.0 },
   { id: 'obs-2', type: 'tope', x: 1470, width: 58, severity: 1.0 },
   { id: 'obs-3', type: 'puddle', x: 1975, width: 104, severity: 1.1 },
   { id: 'obs-4', type: 'cobble', x: 2510, width: 110, severity: 0.7 },
   { id: 'obs-5', type: 'tope', x: 2875, width: 58, severity: 1.05 },
-  { id: 'obs-6', type: 'puddle', x: 3340, width: 104, severity: 1.1 },
-  { id: 'obs-7', type: 'tope', x: 3560, width: 60, severity: 1.1 },
-  { id: 'obs-8', type: 'puddle', x: 4060, width: 112, severity: 1.15 },
-  { id: 'obs-9', type: 'tope', x: 4290, width: 58, severity: 1.1 },
-  { id: 'obs-10', type: 'cobble', x: 4720, width: 130, severity: 0.85 },
-  { id: 'obs-11', type: 'puddle', x: 4890, width: 100, severity: 1.1 },
+  { id: 'obs-6', type: 'puddle', x: 3570, width: 100, severity: 1.1 },
+  { id: 'obs-7', type: 'tope', x: 4035, width: 60, severity: 1.1 },
+  { id: 'obs-8', type: 'puddle', x: 4230, width: 108, severity: 1.15 },
+  { id: 'obs-9', type: 'cobble', x: 4720, width: 130, severity: 0.85 },
+  { id: 'obs-10', type: 'puddle', x: 4890, width: 100, severity: 1.1 },
 ];
 
 // Optional street kindness encounters scattered along the route (including Gym FISIOMAC!)
@@ -203,7 +202,7 @@ export const STREET_ENCOUNTERS = [
     skipLabel: 'Apologize kindly — on a hot delivery',
     helpedSpeaker: 'Neighbor Alma',
     helpedText:
-      '"Bendito seas, Mr. Homemaker! Tell Sandeep & Suman at Casa Verma they have the warmest heart on wheels!" She tucks the last orange into her basket beneath the yellow lamp.',
+      '"Bendito seas, Mr. Homemaker! Tell Sandeep & Suman at Casa Verma\'s they have the warmest heart on wheels!" She tucks the last orange into her basket beneath the yellow lamp.',
     sceneType: 'oranges',
   },
   {
@@ -211,13 +210,13 @@ export const STREET_ENCOUNTERS = [
     name: 'Mateo the Guitarist',
     shortName: 'Mateo',
     prompt: 'Help Mateo tie his dripping tarp',
-    x: 3440,
+    x: 3640,
     hearts: 4,
     eyebrow: 'STREET KINDNESS • PARROQUIA COURTYARD',
     title: 'Keeping the Cedar Guitar Dry',
     speaker: 'Mateo',
     introText:
-      'Street musician Mateo is hunching over his hand-carved acoustic guitar near the Parroquia stone wall while a loose café awning flaps overhead, leaking cold rainwater straight onto his strings.',
+      'Street musician Mateo is hunching over his hand-carved acoustic guitar just past the Aguascalientes welcome board while a loose café awning flaps overhead, leaking cold rainwater onto his strings.',
     helpLabel: 'Knot the awning corner tight for him (+4\u00A0♥)',
     skipLabel: 'Wave warmly and ride on',
     helpedSpeaker: 'Mateo',
@@ -230,7 +229,7 @@ export const STREET_ENCOUNTERS = [
     name: 'Fallen Paper Lantern',
     shortName: 'Fallen Farol',
     prompt: 'Re-hang the fallen fiesta lantern',
-    x: 4175,
+    x: 4160,
     hearts: 3,
     eyebrow: 'STREET KINDNESS • CALLEJÓN DE LAS FLORES',
     title: 'A Fallen Farol on the Curb',
@@ -331,45 +330,45 @@ export const ORDERS = [
     dishType: 'liquid',
     puddleSensitivity: 1.8,
     trait: 'Brimming Broth · Extra Sensitive',
-    customerName: 'Officer Diana Elizabeth',
-    landmarkId: 'officer',
+    customerName: 'Diana',
+    landmarkId: 'diana',
     pickupSeconds: 36,
     coolRate: 1.32,
     fragility: 1.55,
     baseHearts: 6,
     rainIntensity: 1.42,
-    note: '"Extra radish and oregano, por favor. Just parked my patrol shift at the caseta for a midnight dinner break."',
+    note: '"Extra radish and oregano, por favor. The house feels very quiet with the Christmas rain tapping outside."',
     chefLine:
-      '"Careful with this one, amigo—Cuquita filled Martín\'s deep red pozole to the brim! Hop or slow down for every tope so Officer Diana Elizabeth\'s lid stays sealed!"',
+      '"Careful with this one, amigo—Cuquita filled Martín\'s deep red pozole to the brim! Hop or slow down for every tope so Diana\'s lid stays sealed!"',
     chefLateLine:
-      '"Kept the pozole simmering on low! Ride gentle over the bumps—Officer Diana Elizabeth loves Tacos Gama\'s broth intact."',
+      '"Kept the pozole simmering on low! Ride gentle over the bumps—Diana loves Tacos Gama\'s broth intact."',
     deliveryGreeting:
-      '"Ah, steam on my glasses already... Long rainy patrol across Aguascalientes, and the watch booth gets mighty quiet. If your next order can wait a minute, would you sit while I finish my bowl?"',
+      '"Ah, steam on my glasses already... My family is traveling tonight, and the house gets quiet in this December rain. If your next order can wait a minute, would you sit while I finish my bowl?"',
     superBounty: {
       type: 'dinner',
       title: 'Super Bounty: Dinner Company',
-      eyebrow: 'SUPER BOUNTY • TABLE WITH OFFICER DIANA ELIZABETH',
+      eyebrow: 'SUPER BOUNTY • TABLE WITH DIANA',
       maxBonusHearts: 8,
       steps: [
         {
-          speaker: 'Officer Diana Elizabeth',
-          text: 'She sets her police cap neatly beside the lantern and ladles crisp radish over her steaming red pozole from Tacos Gama. Rain taps gently against the shutters.',
+          speaker: 'Diana',
+          text: 'She ladles crisp radish and lime over her steaming red pozole from Tacos Gama. Rain taps gently against the wooden shutters while the candle flame dances.',
           choices: [
             {
               label: '☕ Pour her a warm cup of café de olla',
-              reply: '"Haha, you even know where I keep the clay mugs! That cinnamon hits the soul after a rainy December patrol."',
+              reply: '"Haha, you even know where I keep the clay mugs! That cinnamon hits the soul on a rainy Christmas night."',
               warmth: 2,
             },
             {
-              label: '💬 "How have the Aguascalientes streets been tonight, Officer Diana Elizabeth?"',
-              reply: '"Peaceful and glowing with Christmas lights—especially knowing you\'re looking out for neighbors too!"',
+              label: '💬 "How are your holiday plans going this week, Diana?"',
+              reply: '"So cozy! Everyone arrives tomorrow—and tonight feels bright already with a kind friend at the table!"',
               warmth: 2,
             },
           ],
         },
         {
-          speaker: 'Officer Diana Elizabeth',
-          text: 'Halfway through her bowl, her shoulders relax. "Funny how dinner tastes twice as good when a friend is sitting across from you."',
+          speaker: 'Diana',
+          text: 'Halfway through her bowl, her shoulders relax. "Funny how dinner tastes twice as good when someone is sitting across from you."',
           choices: [
             {
               label: '😄 Share a funny story about Martín & Cuquita\'s secret salsa recipe since 1995',
@@ -378,23 +377,23 @@ export const ORDERS = [
             },
             {
               label: '🌧️ Listen quietly together as midnight rain patters on the glass',
-              reply: 'For a peaceful moment neither of you speaks—just warm broth, candlelight, and distant church bells. Officer Diana Elizabeth smiles warmly.',
+              reply: 'For a peaceful moment neither of you speaks—just warm broth, candlelight, and distant Parroquia bells. Diana smiles warmly.',
               warmth: 2,
             },
           ],
         },
         {
-          speaker: 'Officer Diana Elizabeth',
+          speaker: 'Diana',
           text: 'She scoops the very last hominy kernel from the bottom of her bowl and sets her spoon down with a contented sigh.',
           choices: [
             {
-              label: '🧡 "Anytime the night watch gets quiet, Officer Diana Elizabeth. ¡Feliz Navidad!"',
-              reply: '"Go home safely to Casa Verma after your shift! Give Sandeep & Suman a huge hug from me."',
+              label: '🧡 "Anytime the night gets quiet, Diana. ¡Feliz Navidad!"',
+              reply: '"Go enjoy Butter Chicken & Special Naan at Casa Verma\'s! Give Sandeep & Suman a huge hug from me."',
               warmth: 2,
             },
             {
               label: '🥣 Help tidy the table before stepping back outside',
-              reply: '"Always taking care of everyone! Take these Hearts with you back to Casa Verma, my friend."',
+              reply: '"Always taking care of everyone! Take these Hearts with you back to Casa Verma\'s, my friend."',
               warmth: 2,
             },
           ],
@@ -419,11 +418,11 @@ export const ORDERS = [
     rainIntensity: 1.78,
     note: '"Last dinner break at the clinic—thank you for always riding out to the far end of Aguascalientes!"',
     chefLine:
-      '"Final order of the night from Tacos Gama! Cuquita\'s rich chocolate mole and Martín\'s hand-pressed tortillas for Sofía. Deliver it warm, then ride home to Casa Verma!"',
+      '"Final order of the night from Tacos Gama! Cuquita\'s rich chocolate mole and Martín\'s hand-pressed tortillas for Sofía. Deliver it warm, then ride home to Casa Verma\'s for Christmas dinner!"',
     chefLateLine:
-      '"Last dish of the night is hot and packed for Sofía! Ride steady through the downpour—Sandeep & Suman are waiting up at Casa Verma!"',
+      '"Last dish of the night is hot and packed for Sofía! Ride steady through the downpour—Sandeep & Suman have Butter Chicken & Naan waiting at Casa Verma\'s!"',
     deliveryGreeting:
-      '"Still steaming! You have no idea how much Tacos Gama keeps us going on the midnight ward. ¡Feliz Navidad—ride safe home to Casa Verma!"',
+      '"Still steaming! You have no idea how much Tacos Gama keeps us going on the midnight ward. ¡Feliz Navidad—ride safe to Casa Verma\'s!"',
     superBounty: null,
   },
 ];
