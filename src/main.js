@@ -661,7 +661,7 @@ class MidnightRainGame {
     const targetLm = LANDMARKS[this.targetLandmarkId];
     if (targetLm && Math.abs(x - targetLm.x) < 92) {
       if (this.phase === 'TO_CHEF') {
-        return { type: 'chef', prompt: `Pick up ${this.currentOrder.dish} from Martín & Cuquita at Don Martín\'s Tacos` };
+        return { type: 'chef', prompt: `Pick up ${this.currentOrder.dish} from Martín & Cuquita at Don Martín's Tacos` };
       }
       if (this.phase === 'TO_CUSTOMER') {
         return {
