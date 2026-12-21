@@ -1033,7 +1033,7 @@ export class WorldRenderer {
         // Hanging warm star lantern above the stable peak
         this._drawEstrellaNavidena(ctx, natX, natY - 76, 7.5);
       } else if (lm.type === 'gym') {
-        // Cozy illuminated Gym FISIOMAC storefront with warm interior gym equipment & fairy lights
+        // Cozy illuminated Gym Coach Noé storefront with warm interior gym equipment & fairy lights
         // Large illuminated glass gym windows showing warm amber interior
         const winY = topY + 64;
         const winH = 122;
@@ -1070,7 +1070,7 @@ export class WorldRenderer {
           ctx.fill();
         });
 
-        // Sleek glowing GYM FISIOMAC marquee sign
+        // Sleek glowing GYM COACH NOÉ marquee sign
         ctx.fillStyle = '#112236';
         ctx.strokeStyle = '#6CE6D2';
         ctx.lineWidth = 2.4;
@@ -1081,15 +1081,15 @@ export class WorldRenderer {
         ctx.fillStyle = '#E8FFFB';
         ctx.font = '800 14px Nunito, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('🏋️ GYM FISIOMAC', lm.x, topY + 36);
+        ctx.fillText('🏋️ GYM COACH NOÉ', lm.x, topY + 36);
 
         // Twinkling Christmas fairy lights & potted Nochebuenas
         this._drawFairyLightStrand(ctx, left + 10, topY + 56, left + lm.width - 10, topY + 56, 7, 11, 19);
         this._drawNochebuenaPot(ctx, left + 18, sidewalkY, 0.95);
         this._drawNochebuenaPot(ctx, left + lm.width - 18, sidewalkY, 0.95);
       } else if (lm.type === 'chef') {
-        // Authentic Tacos Gama storefront (Martín & Cuquita · Desde 1995)
-        // Custom Circular Illuminated Tacos Gama Sign prominently mounted above roof eave!
+        // Authentic Don Martín's Tacos storefront (Martín & Cuquita · Desde 1995)
+        // Custom Circular Illuminated Don Martín's Tacos Sign prominently mounted above roof eave!
         this._drawTacosGamaSign(ctx, lm.x, topY - 46, 48);
 
         // Warm striped awning + steaming open kitchen counter
@@ -1097,7 +1097,7 @@ export class WorldRenderer {
           ctx.fillStyle = i % 2 === 0 ? '#C94436' : '#F8E3B4';
           ctx.fillRect(left + 14 + i * 33, topY + 72, 33, 24);
         }
-        // Festive golden & red fairy lights along Tacos Gama storefront awning + Nochebuenas
+        // Festive golden & red fairy lights along Don Martín's Tacos storefront awning + Nochebuenas
         this._drawFairyLightStrand(ctx, left + 12, topY + 95, left + lm.width - 12, topY + 95, 8, 12, 11);
         this._drawNochebuenaPot(ctx, left + 18, sidewalkY, 1.0);
         this._drawNochebuenaPot(ctx, left + lm.width - 18, sidewalkY, 1.0);
@@ -1112,7 +1112,7 @@ export class WorldRenderer {
         ctx.arc(lm.x, topY + 136, 145, 0, Math.PI * 2);
         ctx.fill();
 
-        // Martín & Cuquita warm silhouettes side-by-side inside Tacos Gama window
+        // Martín & Cuquita warm silhouettes side-by-side inside Don Martín's Tacos window
         // Martín (left)
         ctx.fillStyle = '#4B281E';
         ctx.beginPath();
@@ -1187,7 +1187,7 @@ export class WorldRenderer {
         ctx.fill();
 
         if (isRideHome) {
-          // Both Sandeep & Suman welcoming Mr. Homemaker home at Casa Verma!
+          // Both Sandeep & Suman welcoming Mr. Homemaker home at Home Sweet Home!
           // Sandeep (left)
           ctx.fillStyle = '#362A38';
           ctx.beginPath();
@@ -1362,7 +1362,7 @@ export class WorldRenderer {
         }
       }
 
-      // Signboard plaque (skip redundant bar on Gym FISIOMAC which has its own glowing marquee)
+      // Signboard plaque (skip redundant bar on Gym Coach Noé which has its own glowing marquee)
       if (lm.type !== 'gym') {
         const plaqueW = Math.max(188, lm.name.length * 7.8 + 26);
         ctx.fillStyle = 'rgba(20, 24, 42, 0.85)';
@@ -1395,7 +1395,7 @@ export class WorldRenderer {
   }
 
   _drawTacosGamaSign(ctx, cx, cy, r = 48) {
-    // Authentic straight-on glowing circular Tacos Gama sign (de Martín & Cuquita · desde 1995)
+    // Authentic straight-on glowing circular Don Martín's Tacos sign (de Martín & Cuquita · desde 1995)
     ctx.save();
     ctx.translate(cx, cy);
 
@@ -1466,19 +1466,19 @@ export class WorldRenderer {
     ctx.stroke();
     ctx.restore();
 
-    // • TACOS • lettering
+    // • TAQUERÍA • lettering
     ctx.fillStyle = navy;
     ctx.font = '800 8.5px Nunito, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('• TACOS •', 0, -15.5);
+    ctx.fillText('• TAQUERÍA •', 0, -15.5);
 
-    // Large bold dark-navy GAMA lettering with crisp gold drop-shadow
-    ctx.font = '900 22px Fraunces, Georgia, serif';
+    // Large bold dark-navy DON MARTÍN lettering with crisp gold drop-shadow
+    ctx.font = '900 11.5px Fraunces, Georgia, serif';
     ctx.fillStyle = gold;
-    ctx.fillText('GAMA', 1.6, 4.6);
+    ctx.fillText('DON MARTÍN', 1.2, 4.2);
     ctx.fillStyle = navy;
-    ctx.fillText('GAMA', 0, 3);
+    ctx.fillText('DON MARTÍN', 0, 3);
 
     // Curved horizontal divider lines framing DE MARTIN & CUQUITA cleanly inside the inner arc
     ctx.strokeStyle = gold;
@@ -1672,7 +1672,7 @@ export class WorldRenderer {
     ctx.fillStyle = '#E6B34B';
     ctx.fillRect(-57, -33, 112, 4);
 
-    // Warm lit cab window with Officer Victor inside
+    // Warm lit cab window with Officer Carolina inside
     ctx.fillStyle = '#FFE4A8';
     ctx.beginPath();
     ctx.roundRect(10, -50, 32, 18, [4, 10, 2, 2]);
@@ -1727,7 +1727,7 @@ export class WorldRenderer {
     ctx.arc(2, -63, 44, 0, Math.PI * 2);
     ctx.fill();
 
-    // Small festive pine wreath mounted on the front grille of Officer Victor's police van!
+    // Small festive pine wreath mounted on the front grille of Officer Carolina's police van!
     this._drawPineWreath(ctx, 54, -22, 7.5);
 
     // Wheels
@@ -2064,7 +2064,7 @@ export class WorldRenderer {
       });
     }
 
-    // Subtle red & blue wet-puddle reflections underneath Officer Victor's roaming police van
+    // Subtle red & blue wet-puddle reflections underneath Officer Carolina's roaming police van
     if (policeVan && policeVan.x > this.cameraX - 240 && policeVan.x < this.cameraX + this.width + 240) {
       const redPhase = Math.sin(policeVan.lightTime * 8.5) > 0;
       const pGlow = ctx.createRadialGradient(
@@ -2247,7 +2247,7 @@ export class WorldRenderer {
         ctx.ellipse(enc.x + 6 + shiver, baseY - 19, 3, 5, 0.3, 0, Math.PI * 2);
         ctx.fill();
       } else if (enc.id === 'fisiomac_member') {
-        // Late-night Gym FISIOMAC member outside the entrance with gym duffel / towel
+        // Late-night Gym Coach Noé member outside the entrance with gym duffel / towel
         ctx.fillStyle = helped ? '#48C7B2' : '#3C5E78';
         ctx.beginPath();
         ctx.roundRect(enc.x - 11, baseY - 42, 22, 42, [10, 10, 2, 2]);

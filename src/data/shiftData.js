@@ -21,9 +21,9 @@ export const SHADOW_ALCOVE = {
 export const LANDMARKS = {
   home: {
     id: 'home',
-    name: "Casa Verma's",
-    shortName: "Casa Verma's",
-    subtitle: 'Sandeep & Suman — Christmas Feast',
+    name: 'Home Sweet Home',
+    shortName: 'Home Sweet Home',
+    subtitle: 'Warm Midnight Christmas Feast',
     x: 330,
     type: 'home',
     wallColor: '#C96B4B',
@@ -47,8 +47,8 @@ export const LANDMARKS = {
   },
   gym: {
     id: 'gym',
-    name: 'Gym FISIOMAC',
-    shortName: 'Gym FISIOMAC',
+    name: 'Gym Coach Noé',
+    shortName: 'Coach Noé',
     subtitle: 'Warm midnight fitness & recovery lights',
     x: 1710,
     type: 'gym',
@@ -60,8 +60,8 @@ export const LANDMARKS = {
   },
   chef: {
     id: 'chef',
-    name: 'Tacos Gama',
-    shortName: 'Tacos Gama',
+    name: "Don Martín's Tacos",
+    shortName: "Don Martín's",
     subtitle: 'De Martín & Cuquita · Desde 1995',
     x: 2270,
     type: 'chef',
@@ -132,7 +132,7 @@ export const STREETLAMP_POSITIONS = [
   160, 560, 960, 1445, 1940, 2085, 2500, 2860, 3275, 3530, 3700, 4080, 4300, 4740, 4960, 5340,
 ];
 
-// Road obstacles positioned between landmarks (clear of Parroquia, welcome board, Gym FISIOMAC & doors)
+// Road obstacles positioned between landmarks (clear of Parroquia, welcome board, Gym Coach Noé & doors)
 export const OBSTACLES = [
   { id: 'obs-1', type: 'puddle', x: 840, width: 96, severity: 1.0 },
   { id: 'obs-2', type: 'tope', x: 1470, width: 58, severity: 1.0 },
@@ -146,7 +146,7 @@ export const OBSTACLES = [
   { id: 'obs-10', type: 'puddle', x: 4890, width: 100, severity: 1.1 },
 ];
 
-// Optional street kindness encounters scattered along the route (including Gym FISIOMAC!)
+// Optional street kindness encounters scattered along the route (including Gym Coach Noé!)
 export const STREET_ENCOUNTERS = [
   {
     id: 'puppy',
@@ -169,21 +169,21 @@ export const STREET_ENCOUNTERS = [
   },
   {
     id: 'fisiomac_member',
-    name: 'Gym FISIOMAC Member',
+    name: 'Gym Coach Noé Member',
     shortName: 'Gym Boost',
-    prompt: 'Share a warm post-workout boost at Gym FISIOMAC (+3 ♥)',
+    prompt: 'Share a warm post-workout boost at Gym Coach Noé (+3 ♥)',
     x: 1710,
     hearts: 3,
     eyebrow: 'STREET KINDNESS • GYM FISIOMAC',
     title: 'Warm Post-Workout Boost in the Rain',
     speaker: 'Late-Night Gym Member',
     introText:
-      '"Whew, just finished midnight rehab sets at Gym FISIOMAC and forgot my jacket!" A tired member is catching their breath under the glowing fairy-lit awning while the cold December rain pours.',
+      '"Whew, just finished midnight rehab sets at Gym Coach Noé and forgot my jacket!" A tired member is catching their breath under the glowing fairy-lit awning while the cold December rain pours.',
     helpLabel: 'Share a warm thermos & dry towel (+3\u00A0♥)',
     skipLabel: 'Give a thumbs-up and keep riding',
-    helpedSpeaker: 'Gym FISIOMAC Member',
+    helpedSpeaker: 'Gym Coach Noé Member',
     helpedText:
-      '"Whoa, hot cinnamon ponche and a warm towel?! Best recovery boost in all of Aguascalientes—Feliz Navidad, Mr. Homemaker!" They beam brightly beneath the Gym FISIOMAC sign.',
+      '"Whoa, hot cinnamon ponche and a warm towel?! Best recovery boost in all of Aguascalientes—Feliz Navidad, Mr. Homemaker!" They beam brightly beneath the Gym Coach Noé sign.',
     sceneType: 'gym',
   },
   {
@@ -263,13 +263,13 @@ export const ORDERS = [
     fragility: 0.72,
     baseHearts: 4,
     rainIntensity: 0.68,
-    note: '"Fresh off Tacos Gama\'s comal with green salsa! Barto is already waiting by the door in his holiday scarf!"',
+    note: '"Fresh off Don Martín's Tacos\'s comal with green salsa! Barto is already waiting by the door in his holiday scarf!"',
     chefLine:
       '"¡Buenas noches, Mr. Homemaker! Martín grilled these hot and Cuquita double-wrapped them in foil—say Feliz Navidad to Isaac and little Barto!"',
     chefLateLine:
       '"No worry, amigo—Cuquita kept the bundle tucked right by the comal! Still piping hot for Isaac and Barto!"',
     deliveryGreeting:
-      '"Oh, Tacos Gama smells like Christmas Eve in Aguascalientes! Look at Barto sniffing your warm delivery bag—go ahead and give him a quick pet!"',
+      '"Oh, Don Martín's Tacos smells like Christmas Eve in Aguascalientes! Look at Barto sniffing your warm delivery bag—go ahead and give him a quick pet!"',
     superBounty: null,
   },
   {
@@ -341,7 +341,7 @@ export const ORDERS = [
     chefLine:
       '"Careful with this one, amigo—Cuquita filled Martín\'s deep red pozole to the brim! Hop or slow down for every tope so Diana\'s lid stays sealed!"',
     chefLateLine:
-      '"Kept the pozole simmering on low! Ride gentle over the bumps—Diana loves Tacos Gama\'s broth intact."',
+      '"Kept the pozole simmering on low! Ride gentle over the bumps—Diana loves Don Martín's Tacos\'s broth intact."',
     deliveryGreeting:
       '"Ah, steam on my glasses already... My family is traveling tonight, and the house gets quiet in this December rain. If your next order can wait a minute, would you sit while I finish my bowl?"',
     superBounty: {
@@ -352,7 +352,7 @@ export const ORDERS = [
       steps: [
         {
           speaker: 'Diana',
-          text: 'She ladles crisp radish and lime over her steaming red pozole from Tacos Gama. Rain taps gently against the wooden shutters while the candle flame dances.',
+          text: 'She ladles crisp radish and lime over her steaming red pozole from Don Martín's Tacos. Rain taps gently against the wooden shutters while the candle flame dances.',
           choices: [
             {
               label: '☕ Pour her a warm cup of café de olla',
@@ -418,11 +418,51 @@ export const ORDERS = [
     rainIntensity: 1.78,
     note: '"Last dinner break at the clinic—thank you for always riding out to the far end of Aguascalientes!"',
     chefLine:
-      '"Final order of the night from Tacos Gama! Cuquita\'s rich chocolate mole and Martín\'s hand-pressed tortillas for Sofía. Deliver it warm, then ride home to Casa Verma\'s for Christmas dinner!"',
+      '"Final order of the night from Don Martín's Tacos! Cuquita\'s rich chocolate mole and Martín\'s hand-pressed tortillas for Sofía. Deliver it warm, then ride home to Casa Verma\'s for Christmas dinner!"',
     chefLateLine:
       '"Last dish of the night is hot and packed for Sofía! Ride steady through the downpour—Sandeep & Suman have Butter Chicken & Naan waiting at Casa Verma\'s!"',
     deliveryGreeting:
-      '"Still steaming! You have no idea how much Tacos Gama keeps us going on the midnight ward. ¡Feliz Navidad—ride safe to Casa Verma\'s!"',
+      '"Still steaming! You have no idea how much Don Martín's Tacos keeps us going on the midnight ward. ¡Feliz Navidad—ride safe to Casa Verma\'s!"',
     superBounty: null,
+  },
+];
+
+// 4 Fictionalized Aguascalientes neighborhood spots (muted icons on minimap/map + subtle 1-line toast on pass)
+export const NEIGHBORHOOD_SPOTS = [
+  {
+    id: 'farmacia',
+    name: 'Farmacia La Esperanza',
+    shortName: 'Farmacia',
+    x: 740,
+    type: 'farmacia',
+    toastEn: 'Farmacia La Esperanza — 24h green cross glowing warmly in the rain.',
+    toastEs: 'Farmacia La Esperanza — Cruz verde 24h brillando bajo la lluvia.',
+  },
+  {
+    id: 'minisuper',
+    name: 'Minisúper El Faro',
+    shortName: 'El Faro',
+    x: 1920,
+    type: 'minisuper',
+    toastEn: 'Minisúper El Faro — The midnight clerk waves from behind the counter!',
+    toastEs: 'Minisúper El Faro — ¡El encargado te saluda desde el mostrador!',
+  },
+  {
+    id: 'agua',
+    name: 'Agua Pura El Manantial',
+    shortName: 'Manantial',
+    x: 3560,
+    type: 'agua',
+    toastEn: 'Agua Pura El Manantial — Blue garrafón lights shimmer on the wet curb.',
+    toastEs: 'Agua Pura El Manantial — Luces azules de garrafón en la banqueta.',
+  },
+  {
+    id: 'parque',
+    name: 'Parque del Barrio',
+    shortName: 'Parque',
+    x: 4180,
+    type: 'parque',
+    toastEn: 'Parque del Barrio — Raindrops bounce off the lit basketball court. (Try Honk!)',
+    toastEs: 'Parque del Barrio — Gotas de lluvia en la cancha iluminada. (¡Toca el claxon!)',
   },
 ];

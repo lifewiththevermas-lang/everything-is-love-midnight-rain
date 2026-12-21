@@ -1,4 +1,4 @@
-import { LANDMARKS, OBSTACLES, ORDERS, ROAD_Y, SHADOW_ALCOVE, STREET_ENCOUNTERS } from './data/shiftData.js';
+import { LANDMARKS, NEIGHBORHOOD_SPOTS, OBSTACLES, ORDERS, ROAD_Y, SHADOW_ALCOVE, STREET_ENCOUNTERS } from './data/shiftData.js';
 import { AudioEngine } from './engine/audio.js';
 import { InputManager } from './engine/input.js';
 import { PoliceVan } from './engine/policeVan.js';
@@ -102,6 +102,19 @@ class MidnightRainGame {
       cooldown: 0,
     };
     this.activeInteraction = null;
+    // Safe URL personalization (?home=...&from=...&to=...&wish=...&lang=...)
+    const _params = new URLSearchParams(window.location.search);
+    const _customHome = (_params.get('home') || '').trim().slice(0, 28);
+    if (_customHome) {
+      LANDMARKS.home.name = _customHome;
+      LANDMARKS.home.shortName = _customHome;
+      const legendHome = document.getElementById('legend-home-name');
+      if (legendHome) legendHome.textContent = _customHome;
+      const titleHome = document.getElementById('title-home-name');
+      if (titleHome) titleHome.textContent = _customHome;
+    }
+    this.coachGreeted = false;
+    this.hoodSpotToasted = new Set();
     this.lastTime = performance.now();
 
     this._bindEvents();
@@ -364,7 +377,7 @@ class MidnightRainGame {
       this.audio.playPatrolChirp();
       this.policeVan.triggerGreeting();
       if (!this.policeVan.coffeeCheckedIn) {
-        this._openVictorCoffeeCheckIn();
+        this._openCarolinaCoffeeCheckIn();
         return;
       }
       this.world.spawnFloatingText(this.policeVan.x, ROAD_Y - 96, '☕ *flashes headlights* Stay safe!', '#BEE6FF');
@@ -594,7 +607,7 @@ class MidnightRainGame {
     this.pickupTimer = order.pickupSeconds;
     this.audio.setMusicMix('riding');
     this.audio.setRainIntensity(order.rainIntensity, false);
-    this.hud.showToast(`Ride to Tacos Gama for ${order.dish}!`, 2.8);
+    this.hud.showToast(`Ride to Don Martín's Tacos for ${order.dish}!`, 2.8);
     this.input.clearPressed();
   }
 
@@ -628,7 +641,7 @@ class MidnightRainGame {
     this.hud.setShiftMeta(early ? 'Heading to Dinner' : 'Shift Complete', '12:14 AM');
     this.hud.updateBag(this.scooter, null);
     this.hud.showToast(
-      "The rain calms... Ride west to Casa Verma's for Butter Chicken & Special Naan! 🍛",
+      "The rain calms... Ride west to Home Sweet Home for Butter Chicken & Special Naan! 🍛",
       4.4
     );
   }
@@ -648,7 +661,7 @@ class MidnightRainGame {
     const targetLm = LANDMARKS[this.targetLandmarkId];
     if (targetLm && Math.abs(x - targetLm.x) < 92) {
       if (this.phase === 'TO_CHEF') {
-        return { type: 'chef', prompt: `Pick up ${this.currentOrder.dish} from Martín & Cuquita at Tacos Gama` };
+        return { type: 'chef', prompt: `Pick up ${this.currentOrder.dish} from Martín & Cuquita at Don Martín's Tacos` };
       }
       if (this.phase === 'TO_CUSTOMER') {
         return {
@@ -657,7 +670,7 @@ class MidnightRainGame {
         };
       }
       if (this.phase === 'RIDE_HOME') {
-        return { type: 'home', prompt: "Join Sandeep & Suman for Christmas Dinner at Casa Verma's 🍛" };
+        return { type: 'home', prompt: "Join Sandeep & Suman for Christmas Dinner at Home Sweet Home 🍛" };
       }
     }
 
@@ -681,7 +694,7 @@ class MidnightRainGame {
     return null;
   }
 
-  _openVictorCoffeeCheckIn() {
+  _openCarolinaCoffeeCheckIn() {
     this.scooter.vx = 0;
     this.input.releaseAllVirtual();
     this.policeVan.triggerGreeting();
@@ -707,7 +720,7 @@ class MidnightRainGame {
 
     if (interaction.type === 'police_van') {
       if (!this.policeVan.coffeeCheckedIn) {
-        this._openVictorCoffeeCheckIn();
+        this._openCarolinaCoffeeCheckIn();
       } else {
         this.audio.playPatrolChirp();
         this.policeVan.triggerGreeting();
@@ -810,7 +823,7 @@ class MidnightRainGame {
         '"Not a single soul in Aguascalientes felt alone in the Christmas rain tonight. Raising a warm toast over Butter Chicken & Special Naan—Feliz Navidad from Casa Verma\'s!"';
     } else if (this.bountiesCompleted >= 1) {
       quoteEl.textContent =
-        '"Warm Tacos Gama meals from Martín & Cuquita, music, kindness, and Butter Chicken & Special Naan under the fireflies—Feliz Navidad from Casa Verma\'s!"';
+        '"Warm Don Martín's Tacos meals from Martín & Cuquita, music, kindness, and Butter Chicken & Special Naan under the fireflies—Feliz Navidad from Casa Verma\'s!"';
     } else {
       quoteEl.textContent =
         '"The midnight Christmas rain in Aguascalientes turned into golden fireflies over steaming Butter Chicken & Special Naan—Feliz Navidad from Casa Verma\'s!"';
@@ -1024,6 +1037,20 @@ class MidnightRainGame {
     this.shadowDevil.peek += (targetPeek - this.shadowDevil.peek) * Math.min(1, dt * 3.5);
     this.shadowDevil.duck += (targetDuck - this.shadowDevil.duck) * Math.min(1, dt * 7.5);
 
+    // First-pass greeting for Gym Coach Noé
+    if (!this.coachGreeted && Math.abs(this.scooter.x - LANDMARKS.gym.x) < 130) {
+      this.coachGreeted = true;
+      this.world.spawnFloatingText(this.scooter.x, ROAD_Y - 100, '¡Hola, Coach!', '#6CE6D2');
+    }
+
+    // Subtle 1-line toasts when passing the 4 fictionalized neighborhood spots
+    for (const spot of NEIGHBORHOOD_SPOTS) {
+      if (!this.hoodSpotToasted.has(spot.id) && Math.abs(this.scooter.x - spot.x) < 85) {
+        this.hoodSpotToasted.add(spot.id);
+        this.hud.showToast(spot.toastEn, 2.8);
+      }
+    }
+
     // Gentle resonant bell chime when riding past Parroquia de Aguascalientes
     this.churchBellCooldown = Math.max(0, this.churchBellCooldown - dt);
     if (
@@ -1055,7 +1082,7 @@ class MidnightRainGame {
         ? `Pick up at ${targetLm.name}`
         : this.phase === 'TO_CUSTOMER'
           ? `Deliver to ${this.currentOrder.customerName} (${targetLm.name})`
-          : "Ride Home to Casa Verma's for Christmas Dinner 🍛";
+          : "Ride Home to Home Sweet Home for Christmas Dinner 🍛";
 
     this.hud.updateSignpost({
       objective: objectiveText,

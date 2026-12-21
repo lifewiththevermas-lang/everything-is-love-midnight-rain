@@ -112,7 +112,7 @@ export class VignetteRenderer {
       ctx.fill();
     }
 
-    // Mini illuminated Tacos Gama circular emblem on the back kitchen wall
+    // Mini illuminated Don Martín's Tacos circular emblem on the back kitchen wall
     ctx.save();
     ctx.translate(w * 0.5, 68);
     ctx.fillStyle = '#FFFDF4';
@@ -132,7 +132,7 @@ export class VignetteRenderer {
     ctx.fillStyle = '#162852';
     ctx.font = '900 13px Fraunces, Georgia, serif';
     ctx.textAlign = 'center';
-    ctx.fillText('GAMA', 0, 4);
+    ctx.fillText('MARTÍN', 0, 4);
     ctx.font = '800 5.5px Nunito, sans-serif';
     ctx.fillText('MARTIN & CUQUITA', 0, 14);
     ctx.fillStyle = '#162852';
@@ -143,7 +143,7 @@ export class VignetteRenderer {
     ctx.fillText('desde 1995', 0, 25.5);
     ctx.restore();
 
-    // Martín (left) & Cuquita (right) welcoming Mr. Homemaker at Tacos Gama!
+    // Martín (left) & Cuquita (right) welcoming Mr. Homemaker at Don Martín's Tacos!
     // Martín
     const mx = w * 0.3;
     const cy = 176;
@@ -185,7 +185,7 @@ export class VignetteRenderer {
     ctx.arc(mx + 12, cy - 54, 14, 0, Math.PI * 2);
     ctx.fill();
 
-    // Cuquita alongside Martín in the Tacos Gama kitchen
+    // Cuquita alongside Martín in the Don Martín's Tacos kitchen
     const qx = w * 0.48;
     ctx.fillStyle = '#D94B58';
     ctx.beginPath();
@@ -217,7 +217,7 @@ export class VignetteRenderer {
     ctx.arc(qx, cy + 1, 8, 0.15 * Math.PI, 0.85 * Math.PI);
     ctx.stroke();
 
-    // Wooden counter & steaming Tacos Gama meal
+    // Wooden counter & steaming Don Martín's Tacos meal
     ctx.fillStyle = '#733D28';
     ctx.fillRect(50, h - 74, w - 100, 74);
     ctx.fillStyle = '#96563A';
@@ -324,10 +324,10 @@ export class VignetteRenderer {
   }
 
   _drawGymScene(ctx, w, h, scene) {
-    // Cozy midnight entrance of Gym FISIOMAC with warm illuminated fitness glass & fairy lights
+    // Cozy midnight entrance of Gym Coach Noé with warm illuminated fitness glass & fairy lights
     this._drawNightBackdrop(ctx, w, h, scene.helped ? 0.44 : 0.28);
 
-    // Warm Gym FISIOMAC building & glowing window interior
+    // Warm Gym Coach Noé building & glowing window interior
     ctx.fillStyle = '#1E3347';
     ctx.fillRect(70, 22, w - 140, h - 76);
     const gGlow = ctx.createRadialGradient(w * 0.5, h * 0.45, 20, w * 0.5, h * 0.45, 260);
@@ -337,7 +337,7 @@ export class VignetteRenderer {
     ctx.fillStyle = gGlow;
     ctx.fillRect(92, 84, w - 184, h - 148);
 
-    // Sleek glowing GYM FISIOMAC sign
+    // Sleek glowing GYM COACH NOÉ sign
     ctx.fillStyle = '#102236';
     ctx.strokeStyle = '#6CE6D2';
     ctx.lineWidth = 3;
@@ -348,7 +348,7 @@ export class VignetteRenderer {
     ctx.fillStyle = '#E8FFFB';
     ctx.font = '800 20px Nunito, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('🏋️ GYM FISIOMAC', w * 0.5, 60);
+    ctx.fillText('🏋️ GYM COACH NOÉ', w * 0.5, 60);
 
     // Silhouette dumbbells & barbell rack inside window
     ctx.fillStyle = 'rgba(22, 34, 52, 0.65)';
@@ -946,7 +946,7 @@ export class VignetteRenderer {
   }
 
   _drawPoliceCoffeeScene(ctx, w, h, scene) {
-    // Cozy midnight patrol coffee check-in beside Officer Victor's municipal van
+    // Cozy midnight patrol coffee check-in beside Officer Carolina's municipal van
     this._drawNightBackdrop(ctx, w, h, 0.34);
 
     // Subtle red/blue lightbar wash in the rainy night sky
@@ -967,7 +967,7 @@ export class VignetteRenderer {
     ctx.fillStyle = '#E6B34B';
     ctx.fillRect(w * 0.44, 166, 330, 10);
 
-    // Open cab window showing Officer Victor smiling warmly
+    // Open cab window showing Officer Carolina smiling warmly
     ctx.fillStyle = '#2E3D5C';
     ctx.beginPath();
     ctx.roundRect(w * 0.49, 82, 162, 82, 14);
@@ -1051,7 +1051,7 @@ export class VignetteRenderer {
   }
 
   _drawHomecomingScene(ctx, w, h, scene) {
-    // Upgraded Climax: Warm fairy-lit Christmas Dinner Feast at Casa Verma's (Butter Chicken & Special Naan!)
+    // Upgraded Climax: Warm fairy-lit Christmas Dinner Feast at Home Sweet Home (Butter Chicken & Special Naan!)
     const warmth = 0.48 + (scene.givenRatio || 0) * 0.42;
     this._drawNightBackdrop(ctx, w, h, warmth);
 
@@ -1069,7 +1069,7 @@ export class VignetteRenderer {
     ctx.roundRect(78, 12, w - 156, h + 24, [100, 100, 0, 0]);
     ctx.stroke();
 
-    // Twinkling warm golden & crimson fairy lights strung across Casa Verma's patio
+    // Twinkling warm golden & crimson fairy lights strung across Home Sweet Home patio
     for (let i = 0; i < 17; i++) {
       const t = i / 16;
       const fx = 112 + t * (w - 224);
@@ -1128,7 +1128,7 @@ export class VignetteRenderer {
     ctx.fill();
     ctx.restore();
 
-    // Three warm friends gathered around the Casa Verma's Christmas Feast table!
+    // Three warm friends gathered around the Home Sweet Home Christmas Feast table!
     // 1. Sandeep (left-center, emerald Christmas sweater)
     const sx = w * 0.28;
     ctx.fillStyle = '#2A6D5B';
@@ -1202,7 +1202,7 @@ export class VignetteRenderer {
     ctx.arc(mx + 22, 92, 6, 0, Math.PI * 2);
     ctx.fill();
 
-    // Festive Candlelit Wooden Dining Table at Casa Verma's
+    // Festive Candlelit Wooden Dining Table at Home Sweet Home
     const tableY = 224;
     ctx.fillStyle = '#6B3724';
     ctx.fillRect(62, tableY, w - 124, h - tableY);
@@ -1386,7 +1386,7 @@ export class VignetteRenderer {
       ctx.fillStyle = 'rgba(255, 240, 186, 0.96)';
       ctx.font = 'italic 700 15px Fraunces, Georgia, serif';
       ctx.textAlign = 'center';
-      ctx.fillText("✨ ¡Feliz Navidad from Casa Verma's! ✨", w * 0.5, 102);
+      ctx.fillText("✨ ¡Feliz Navidad from Home Sweet Home! ✨", w * 0.5, 102);
     }
 
     // Hushed silver drizzle at outer edges

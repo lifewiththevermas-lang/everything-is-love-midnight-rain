@@ -97,7 +97,7 @@ export class TrafficManager {
       v.headlightFlash = Math.max(0, v.headlightFlash - dt);
       v.honkTextTimer = Math.max(0, v.honkTextTimer - dt);
 
-      // Gentle spacing cushion so cars never stack onto other same-direction cars or Officer Victor's van
+      // Gentle spacing cushion so cars never stack onto other same-direction cars or Officer Carolina's van
       let speedScale = 1.0;
 
       for (const other of this.vehicles) {

@@ -371,11 +371,11 @@ export class MapRenderer {
       homeActive ? 'rgba(255, 206, 102, 0.78)' : 'rgba(255, 198, 102, 0.22)'
     );
 
-    // Gym FISIOMAC icon
+    // Gym COACH NOÉ icon
     const gymX = this._worldToX(LANDMARKS.gym.x, padL, padR, w);
     this._drawGymIcon(ctx, gymX, roadY - 1, iconScale * 0.9);
 
-    // Tacos Gama (Martín & Cuquita) Kitchen pin
+    // Tacos Martín (Martín & Cuquita) Kitchen pin
     const chefX = this._worldToX(LANDMARKS.chef.x, padL, padR, w);
     this._drawChefPin(ctx, chefX, roadY - 1, iconScale, state.phase === 'TO_CHEF');
 
@@ -383,7 +383,7 @@ export class MapRenderer {
     const churchX = this._worldToX(LANDMARKS.church.x, padL, padR, w);
     this._drawChurchIcon(ctx, churchX, roadY - 3, iconScale);
 
-    // Customer / Super Bounty doors (Isaac, Alejandra, Officer Victor, Sofía)
+    // Customer / Super Bounty doors (Isaac, Alejandra, Officer Carolina, Sofía)
     ORDERS.forEach((ord, idx) => {
       const lm = LANDMARKS[ord.landmarkId];
       const cx = this._worldToX(lm.x, padL, padR, w);
@@ -392,7 +392,7 @@ export class MapRenderer {
       this._drawHeartPin(ctx, cx, roadY - 1, iconScale, active, Boolean(ord.superBounty), completed);
     });
 
-    // Subtle muted dots for ambient cars & trucks along the street (never crowding Officer Victor's distinct van)
+    // Subtle muted dots for ambient cars & trucks along the street (never crowding Officer Carolina's distinct van)
     if (state.traffic && state.traffic.length > 0) {
       for (const v of state.traffic) {
         if (v.x < 160 || v.x > WORLD_WIDTH - 160) continue;
@@ -404,7 +404,7 @@ export class MapRenderer {
       }
     }
 
-    // Officer Victor's live moving police van beacon
+    // Officer Carolina's live moving police van beacon
     if (state.policeVan) {
       const vanX = this._worldToX(state.policeVan.x, padL, padR, w);
       this._drawPoliceVanIcon(ctx, vanX, roadY - 9, compact ? 0.96 : 0.74, state.policeVan.facing, state.policeVan.lightTime);
@@ -441,10 +441,10 @@ export class MapRenderer {
       ctx.font = '700 9px Nunito, sans-serif';
       ctx.textBaseline = 'alphabetic';
       ctx.textAlign = 'left';
-      ctx.fillText("Casa Verma's", padL - 10, h - 2);
+      ctx.fillText("Home Sweet Home", padL - 10, h - 2);
       ctx.textAlign = 'center';
-      ctx.fillText('FISIOMAC', gymX - 4, h - 2);
-      ctx.fillText('Gama', chefX + 2, h - 2);
+      ctx.fillText('COACH NOÉ', gymX - 4, h - 2);
+      ctx.fillText('Martín', chefX + 2, h - 2);
       ctx.fillText('Parroquia', churchX + 4, h - 2);
       ctx.textAlign = 'right';
       ctx.fillText('Clinic (360m)', w - padR + 10, h - 2);
@@ -615,7 +615,7 @@ export class MapRenderer {
     ctx.font = '700 9.5px Nunito, sans-serif';
     ctx.fillText(devilFound ? '✨ Shadows Notice Love' : '👁️ Watching...', devilX, devilY + 32);
 
-    // Street Kindness Encounters pinned below the avenue (Gym FISIOMAC has its own dedicated landmark pin above)
+    // Street Kindness Encounters pinned below the avenue (Gym COACH NOÉ has its own dedicated landmark pin above)
     for (const enc of STREET_ENCOUNTERS) {
       if (enc.id === 'fisiomac_member') continue;
       const ex = this._worldToX(enc.x, padL, padR, w);
@@ -670,7 +670,7 @@ export class MapRenderer {
           '#FFE08A',
           isTarget ? 'rgba(255, 206, 102, 0.8)' : 'rgba(255, 198, 102, 0.3)'
         );
-        tagText = '♥ Sandeep & Suman';
+        tagText = '♥ Welcome Home';
       } else if (lm.id === 'gym') {
         this._drawGymIcon(ctx, lx, pinY, 1.38);
         tagText = state.helpedEncounters.has('fisiomac_member')
@@ -797,6 +797,6 @@ export class MapRenderer {
     ctx.fillStyle = 'rgba(255, 224, 178, 0.58)';
     ctx.font = '800 11px Fraunces, Georgia, serif';
     ctx.textAlign = 'right';
-    ctx.fillText("← WEST (CASA VERMA'S)   ·   EAST (AGUASCALIENTES CLINIC) →", w - 20, h - 13);
+    ctx.fillText("← WEST (HOME SWEET HOME)   ·   EAST (AGUASCALIENTES CLINIC) →", w - 20, h - 13);
   }
 }

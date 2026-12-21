@@ -99,7 +99,7 @@ export class VignetteController {
     this.scene = { type: 'chef', dishName: order.dish };
 
     this._openBase({
-      eyebrow: 'TACOS GAMA • DE MARTÍN & CUQUITA (DESDE 1995)',
+      eyebrow: 'DON MARTÍN'S TACOS • DE MARTÍN & CUQUITA (DESDE 1995)',
       title: `Fresh ${order.dish}`,
       speaker: 'Martín & Cuquita',
       text: onTime ? order.chefLine : order.chefLateLine,
@@ -227,7 +227,7 @@ export class VignetteController {
               this.badge.textContent = `♥ +${earnedHearts}`;
               this.speaker.textContent = 'Isaac & Barto';
               this.text.textContent =
-                '"Haha, Barto loves you almost as much as he loves Tacos Gama! Look at that holiday scarf go—extra Heart from Barto!"';
+                '"Haha, Barto loves you almost as much as he loves Don Martín's Tacos! Look at that holiday scarf go—extra Heart from Barto!"';
               renderIsaacChoices();
             },
           });
@@ -489,7 +489,7 @@ export class VignetteController {
           this.badge.classList.remove('hidden');
           this.speaker.textContent = 'Officer Carolina';
           this.text.textContent =
-            '"Nothing beats hot coffee on a rainy Aguascalientes Christmas shift! Keep those Tacos Gama orders warm—and tell Sandeep & Suman at Casa Verma\'s ¡Feliz Navidad!"';
+            '"Nothing beats hot coffee on a rainy Aguascalientes Christmas shift! Keep those Don Martín's Tacos orders warm—and tell Sandeep & Suman at Casa Verma\'s ¡Feliz Navidad!"';
           this._setChoices([
             {
               label: 'Wave & Roll Back Onto the Avenue → [Enter]',
@@ -526,8 +526,8 @@ export class VignetteController {
     };
 
     this._openBase({
-      eyebrow: "CASA VERMA'S • CHRISTMAS DINNER FEAST",
-      title: "Christmas Feast at Casa Verma's",
+      eyebrow: "HOME SWEET HOME • CHRISTMAS DINNER FEAST",
+      title: "Christmas Feast at Home Sweet Home",
       speaker: 'Sandeep & Suman',
       text: '"Welcome home to Casa Verma\'s! Pull up a chair beneath the fairy lights and star lantern—we made steaming copper bowls of rich Butter Chicken and fresh Special Garlic & Butter Naan just for tonight!"',
       badgeText: `0 / ${totalHearts} ♥ Fireflies`,
