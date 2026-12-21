@@ -1,3 +1,5 @@
+import { LANDMARKS } from '../data/shiftData.js';
+
 export class HudManager {
   constructor() {
     this.hudLayer = document.getElementById('hud-layer');
@@ -95,13 +97,8 @@ export class HudManager {
     }
   }
 
-  updateBag() {
-    // Food Temp & Packaging gauges are rendered diegetically on Mr. Homemaker's scooter delivery bag
-  }
-
-  triggerBagJolt() {
-    // Visual wobble & flash happen directly on the scooter's delivery bag
-  }
+  updateBag() {}
+  triggerBagJolt() {}
 
   setPrompt(text, interaction = null) {
     if (!text) {
@@ -131,7 +128,7 @@ export class HudManager {
         this.touchInteractLabel.textContent = 'Help Neighbor';
       } else if (interaction.type === 'home') {
         this.touchInteractIcon.textContent = '🍛';
-        this.touchInteractLabel.textContent = "Casa Verma's";
+        this.touchInteractLabel.textContent = LANDMARKS.home.shortName;
       }
     }
   }

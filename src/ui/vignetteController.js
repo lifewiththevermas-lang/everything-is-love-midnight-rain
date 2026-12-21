@@ -1,3 +1,4 @@
+import { LANDMARKS } from '../data/shiftData.js';
 import { VignetteRenderer } from '../render/vignetteRenderer.js';
 
 export class VignetteController {
@@ -99,14 +100,14 @@ export class VignetteController {
     this.scene = { type: 'chef', dishName: order.dish };
 
     this._openBase({
-      eyebrow: 'DON MARTÍN'S TACOS • DE MARTÍN & CUQUITA (DESDE 1995)',
+      eyebrow: "DON MARTÍN'S TACOS • DE MARTÍN & CUQUITA (DESDE 1995)",
       title: `Fresh ${order.dish}`,
       speaker: 'Martín & Cuquita',
       text: onTime ? order.chefLine : order.chefLateLine,
       badgeText: onTime ? 'On-Time Pickup! +1 ♥' : 'Warm & Ready',
       pills: [
         `🌡️ Starting Temp: ${startTemp}%`,
-        `📦 Packaging: 100%`,
+        '📦 Packaging: 100%',
         `⚠️ ${order.trait}`,
       ],
     });
@@ -247,7 +248,7 @@ export class VignetteController {
       const bountyBtnLabel =
         order.superBounty.type === 'serenade'
           ? '🎸 Accept Super Bounty: Sing a Midnight Bolero (+♥)'
-          : '🕯️ Accept Super Bounty: Stay Until He Finishes Dinner (+♥)';
+          : '🕯️ Accept Super Bounty: Stay Until She Finishes Dinner (+♥)';
 
       this._setChoices([
         {
@@ -332,7 +333,6 @@ export class VignetteController {
 
     this.scene.ringPulse = 1.0;
 
-    // Find closest unhit note within generous cozy window (±0.34s)
     let bestNote = null;
     let bestDiff = Infinity;
     for (const n of st.notes) {
@@ -489,7 +489,7 @@ export class VignetteController {
           this.badge.classList.remove('hidden');
           this.speaker.textContent = 'Officer Carolina';
           this.text.textContent =
-            '"Nothing beats hot coffee on a rainy Aguascalientes Christmas shift! Keep those Don Martín\'s Tacos orders warm—and tell Sandeep & Suman at Casa Verma\'s ¡Feliz Navidad!"';
+            `"Nothing beats hot coffee on a rainy Aguascalientes Christmas shift! Keep those Don Martín's Tacos orders warm—and tell Sandeep & Suman at ${LANDMARKS.home.name} ¡Feliz Navidad!"`;
           this._setChoices([
             {
               label: 'Wave & Roll Back Onto the Avenue → [Enter]',
@@ -526,10 +526,10 @@ export class VignetteController {
     };
 
     this._openBase({
-      eyebrow: "HOME SWEET HOME • CHRISTMAS DINNER FEAST",
-      title: "Christmas Feast at Home Sweet Home",
+      eyebrow: `${LANDMARKS.home.name.toUpperCase()} • CHRISTMAS DINNER FEAST`,
+      title: `Christmas Feast at ${LANDMARKS.home.name}`,
       speaker: 'Sandeep & Suman',
-      text: '"Welcome home to Casa Verma\'s! Pull up a chair beneath the fairy lights and star lantern—we made steaming copper bowls of rich Butter Chicken and fresh Special Garlic & Butter Naan just for tonight!"',
+      text: `"Welcome home to ${LANDMARKS.home.name}! Pull up a chair beneath the fairy lights and star lantern—we made steaming copper bowls of rich Butter Chicken and fresh Special Garlic & Butter Naan just for tonight!"`,
       badgeText: `0 / ${totalHearts} ♥ Fireflies`,
     });
 
@@ -551,7 +551,7 @@ export class VignetteController {
       const remaining = Math.max(0, st.totalHearts - st.transferred);
       const label =
         st.totalHearts === 0
-          ? "🥂 Toast the Night & Light the Christmas Fireflies [Space / Enter]"
+          ? '🥂 Toast the Night & Light the Christmas Fireflies [Space / Enter]'
           : `🥂 Share Hearts into Golden Fireflies (${remaining} left) [Space / Enter]`;
       this._setChoices([
         {
@@ -563,10 +563,10 @@ export class VignetteController {
     } else {
       this.speaker.textContent = 'Sandeep & Suman';
       this.text.textContent =
-        '"¡Feliz Navidad from Casa Verma\'s! As the rain softens and the golden fireflies dance over our Butter Chicken & Special Naan, here is to warmth, kindness, and love all year long."';
+        `"¡Feliz Navidad from ${LANDMARKS.home.name}! As the rain softens and the golden fireflies dance over our Butter Chicken & Special Naan, here is to warmth, kindness, and love all year long."`;
       this._setChoices([
         {
-          label: '🎄 Open "Feliz Navidad from Casa Verma\'s" Postcard [Enter]',
+          label: `🎄 Open "Feliz Navidad from ${LANDMARKS.home.name}" Postcard [Enter]`,
           primary: true,
           onClick: () => {
             const cb = st.onComplete;
@@ -612,7 +612,6 @@ export class VignetteController {
   update(dt, input) {
     if (!this.active) return;
 
-    // Rhythm Serenade tick
     if (this.serenadeState && !this.serenadeState.finished) {
       const st = this.serenadeState;
       st.songTime += dt;
@@ -620,14 +619,12 @@ export class VignetteController {
       this.scene.ringPulse = Math.max(0, (this.scene.ringPulse || 0) - dt * 4.5);
       this.scene.feedbackTimer = Math.max(0, (this.scene.feedbackTimer || 0) - dt * 1.4);
 
-      // Update floating lyric line
       const lyricIdx = Math.min(
         st.bounty.lyrics.length - 1,
         Math.floor((st.songTime / st.endTime) * st.bounty.lyrics.length)
       );
       this.serenadeLyric.textContent = st.bounty.lyrics[lyricIdx];
 
-      // Mark passed notes gently
       for (const n of st.notes) {
         if (!n.hit && !n.missed && st.songTime - n.time > 0.34) {
           n.missed = true;
@@ -646,7 +643,6 @@ export class VignetteController {
         this._handleHomecomingGive();
       }
     } else if (input.consumeInteract()) {
-      // Allow Enter/E to activate the primary button when only 1 choice exists
       const buttons = this.choicesEl.querySelectorAll('button');
       if (buttons.length === 1) {
         buttons[0].click();

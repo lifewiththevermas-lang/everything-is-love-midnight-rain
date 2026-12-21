@@ -102,9 +102,17 @@ class MidnightRainGame {
       cooldown: 0,
     };
     this.activeInteraction = null;
-    // Safe URL personalization (?home=...&from=...&to=...&wish=...&lang=...)
     const _params = new URLSearchParams(window.location.search);
-    const _customHome = (_params.get('home') || '').trim().slice(0, 28);
+    const _cleanParam = (key, maxLen) =>
+      (_params.get(key) || '')
+        .replace(/[\u0000-\u001F\u007F<>]/g, '')
+        .trim()
+        .slice(0, maxLen);
+    const _customHome = _cleanParam('home', 28);
+    this.customFrom = _cleanParam('from', 36);
+    this.customTo = _cleanParam('to', 28);
+    this.customWish = _cleanParam('wish', 180);
+    this.lang = _cleanParam('lang', 5).toLowerCase() === 'es' ? 'es' : 'en';
     if (_customHome) {
       LANDMARKS.home.name = _customHome;
       LANDMARKS.home.shortName = _customHome;
@@ -112,7 +120,12 @@ class MidnightRainGame {
       if (legendHome) legendHome.textContent = _customHome;
       const titleHome = document.getElementById('title-home-name');
       if (titleHome) titleHome.textContent = _customHome;
+      const slipDinnerHome = document.getElementById('slip-dinner-home-name');
+      if (slipDinnerHome) slipDinnerHome.textContent = _customHome;
+      const finaleHeartsLabel = document.getElementById('finale-hearts-home-label');
+      if (finaleHeartsLabel) finaleHeartsLabel.textContent = `Hearts Brought Home to ${_customHome}`;
     }
+    this.guitaristX = STREET_ENCOUNTERS.find((e) => e.id === 'guitarist')?.x ?? 3640;
     this.coachGreeted = false;
     this.hoodSpotToasted = new Set();
     this.lastTime = performance.now();
@@ -296,7 +309,8 @@ class MidnightRainGame {
     // Unified physical keyboard Honk ('H' key) wired directly to triggerHonk()
     window.addEventListener('keydown', (e) => {
       if (e.repeat) return;
-      if (e.key && e.key.toLowerCase() === 'h') {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if ((e.key && e.key.toLowerCase() === 'h') || e.code === 'KeyH') {
         this.triggerHonk();
       }
     });
@@ -1067,12 +1081,12 @@ class MidnightRainGame {
     this.guitarPassbyCooldown = Math.max(0, this.guitarPassbyCooldown - dt);
     if (
       this.helpedEncounters.has('guitarist') &&
-      Math.abs(this.scooter.x - 3420) < 90 &&
+      Math.abs(this.scooter.x - this.guitaristX) < 90 &&
       this.guitarPassbyCooldown <= 0
     ) {
       this.guitarPassbyCooldown = 10;
       this.audio.playGuitarPassby();
-      this.world.spawnFloatingText(3420, ROAD_Y - 90, '♪ Gracias, amigo! ♪', '#FFE29E');
+      this.world.spawnFloatingText(this.guitaristX, ROAD_Y - 90, '♪ Gracias, amigo! ♪', '#FFE29E');
     }
 
     // Update signpost, live minimap & delivery bag HUD
