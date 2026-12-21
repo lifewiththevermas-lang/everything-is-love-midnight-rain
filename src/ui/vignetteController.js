@@ -227,7 +227,7 @@ export class VignetteController {
               this.badge.textContent = `♥ +${earnedHearts}`;
               this.speaker.textContent = 'Isaac & Barto';
               this.text.textContent =
-                '"Haha, Barto loves you almost as much as he loves Don Martín's Tacos! Look at that holiday scarf go—extra Heart from Barto!"';
+                '"Haha, Barto loves you almost as much as he loves Don Martín\'s Tacos! Look at that holiday scarf go—extra Heart from Barto!"';
               renderIsaacChoices();
             },
           });
@@ -489,7 +489,7 @@ export class VignetteController {
           this.badge.classList.remove('hidden');
           this.speaker.textContent = 'Officer Carolina';
           this.text.textContent =
-            '"Nothing beats hot coffee on a rainy Aguascalientes Christmas shift! Keep those Don Martín's Tacos orders warm—and tell Sandeep & Suman at Casa Verma\'s ¡Feliz Navidad!"';
+            '"Nothing beats hot coffee on a rainy Aguascalientes Christmas shift! Keep those Don Martín\'s Tacos orders warm—and tell Sandeep & Suman at Casa Verma\'s ¡Feliz Navidad!"';
           this._setChoices([
             {
               label: 'Wave & Roll Back Onto the Avenue → [Enter]',

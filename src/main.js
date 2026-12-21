@@ -661,7 +661,7 @@ class MidnightRainGame {
     const targetLm = LANDMARKS[this.targetLandmarkId];
     if (targetLm && Math.abs(x - targetLm.x) < 92) {
       if (this.phase === 'TO_CHEF') {
-        return { type: 'chef', prompt: `Pick up ${this.currentOrder.dish} from Martín & Cuquita at Don Martín's Tacos` };
+        return { type: 'chef', prompt: `Pick up ${this.currentOrder.dish} from Martín & Cuquita at Don Martín\'s Tacos` };
       }
       if (this.phase === 'TO_CUSTOMER') {
         return {
@@ -823,7 +823,7 @@ class MidnightRainGame {
         '"Not a single soul in Aguascalientes felt alone in the Christmas rain tonight. Raising a warm toast over Butter Chicken & Special Naan—Feliz Navidad from Casa Verma\'s!"';
     } else if (this.bountiesCompleted >= 1) {
       quoteEl.textContent =
-        '"Warm Don Martín's Tacos meals from Martín & Cuquita, music, kindness, and Butter Chicken & Special Naan under the fireflies—Feliz Navidad from Casa Verma\'s!"';
+        '"Warm Don Martín\'s Tacos meals from Martín & Cuquita, music, kindness, and Butter Chicken & Special Naan under the fireflies—Feliz Navidad from Casa Verma\'s!"';
     } else {
       quoteEl.textContent =
         '"The midnight Christmas rain in Aguascalientes turned into golden fireflies over steaming Butter Chicken & Special Naan—Feliz Navidad from Casa Verma\'s!"';

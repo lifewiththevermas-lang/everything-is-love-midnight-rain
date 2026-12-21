@@ -60,8 +60,8 @@ export const LANDMARKS = {
   },
   chef: {
     id: 'chef',
-    name: "Don Martín's Tacos",
-    shortName: "Don Martín's",
+    name: "Don Martín\'s Tacos",
+    shortName: "Don Martín\'s",
     subtitle: 'De Martín & Cuquita · Desde 1995',
     x: 2270,
     type: 'chef',
@@ -263,13 +263,13 @@ export const ORDERS = [
     fragility: 0.72,
     baseHearts: 4,
     rainIntensity: 0.68,
-    note: '"Fresh off Don Martín's Tacos\'s comal with green salsa! Barto is already waiting by the door in his holiday scarf!"',
+    note: '"Fresh off Don Martín\'s Tacos\'s comal with green salsa! Barto is already waiting by the door in his holiday scarf!"',
     chefLine:
       '"¡Buenas noches, Mr. Homemaker! Martín grilled these hot and Cuquita double-wrapped them in foil—say Feliz Navidad to Isaac and little Barto!"',
     chefLateLine:
       '"No worry, amigo—Cuquita kept the bundle tucked right by the comal! Still piping hot for Isaac and Barto!"',
     deliveryGreeting:
-      '"Oh, Don Martín's Tacos smells like Christmas Eve in Aguascalientes! Look at Barto sniffing your warm delivery bag—go ahead and give him a quick pet!"',
+      '"Oh, Don Martín\'s Tacos smells like Christmas Eve in Aguascalientes! Look at Barto sniffing your warm delivery bag—go ahead and give him a quick pet!"',
     superBounty: null,
   },
   {
@@ -341,7 +341,7 @@ export const ORDERS = [
     chefLine:
       '"Careful with this one, amigo—Cuquita filled Martín\'s deep red pozole to the brim! Hop or slow down for every tope so Diana\'s lid stays sealed!"',
     chefLateLine:
-      '"Kept the pozole simmering on low! Ride gentle over the bumps—Diana loves Don Martín's Tacos\'s broth intact."',
+      '"Kept the pozole simmering on low! Ride gentle over the bumps—Diana loves Don Martín\'s Tacos\'s broth intact."',
     deliveryGreeting:
       '"Ah, steam on my glasses already... My family is traveling tonight, and the house gets quiet in this December rain. If your next order can wait a minute, would you sit while I finish my bowl?"',
     superBounty: {
@@ -352,7 +352,7 @@ export const ORDERS = [
       steps: [
         {
           speaker: 'Diana',
-          text: 'She ladles crisp radish and lime over her steaming red pozole from Don Martín's Tacos. Rain taps gently against the wooden shutters while the candle flame dances.',
+          text: 'She ladles crisp radish and lime over her steaming red pozole from Don Martín\'s Tacos. Rain taps gently against the wooden shutters while the candle flame dances.',
           choices: [
             {
               label: '☕ Pour her a warm cup of café de olla',
@@ -418,11 +418,11 @@ export const ORDERS = [
     rainIntensity: 1.78,
     note: '"Last dinner break at the clinic—thank you for always riding out to the far end of Aguascalientes!"',
     chefLine:
-      '"Final order of the night from Don Martín's Tacos! Cuquita\'s rich chocolate mole and Martín\'s hand-pressed tortillas for Sofía. Deliver it warm, then ride home to Casa Verma\'s for Christmas dinner!"',
+      '"Final order of the night from Don Martín\'s Tacos! Cuquita\'s rich chocolate mole and Martín\'s hand-pressed tortillas for Sofía. Deliver it warm, then ride home to Casa Verma\'s for Christmas dinner!"',
     chefLateLine:
       '"Last dish of the night is hot and packed for Sofía! Ride steady through the downpour—Sandeep & Suman have Butter Chicken & Naan waiting at Casa Verma\'s!"',
     deliveryGreeting:
-      '"Still steaming! You have no idea how much Don Martín's Tacos keeps us going on the midnight ward. ¡Feliz Navidad—ride safe to Casa Verma\'s!"',
+      '"Still steaming! You have no idea how much Don Martín\'s Tacos keeps us going on the midnight ward. ¡Feliz Navidad—ride safe to Casa Verma\'s!"',
     superBounty: null,
   },
 ];
