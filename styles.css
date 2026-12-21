@@ -23,6 +23,11 @@
   -webkit-touch-callout: none;
 }
 
+input, select, textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
 html,
 body {
   margin: 0;
@@ -84,12 +89,12 @@ body {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
 }
 
 .hearts-panel {
   padding: 10px 16px;
-  min-width: 196px;
+  min-width: 184px;
 }
 
 .hearts-badge {
@@ -143,7 +148,7 @@ body {
   align-items: center;
   gap: 12px;
   padding: 10px 18px;
-  max-width: 440px;
+  max-width: 420px;
   border-color: rgba(255, 190, 85, 0.45);
 }
 
@@ -196,12 +201,13 @@ body {
   pointer-events: auto;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
 }
 
-.end-trip-btn {
+.end-trip-btn,
+.lang-pill-btn {
   height: 42px;
-  padding: 0 12px;
+  padding: 0 11px;
   border-radius: 12px;
   border: 1px solid rgba(255, 198, 109, 0.48);
   background: rgba(255, 184, 77, 0.14);
@@ -219,7 +225,23 @@ body {
   transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
 }
 
-.end-trip-btn:hover {
+.lang-pill-btn {
+  background: var(--panel-bg);
+  border-color: rgba(13, 148, 136, 0.55);
+  color: #a7f3d0;
+  font-size: 0.78rem;
+  letter-spacing: 0.03em;
+}
+
+.lang-pill-btn.compact {
+  height: 30px;
+  padding: 0 9px;
+  font-size: 0.72rem;
+  border-radius: 9px;
+}
+
+.end-trip-btn:hover,
+.lang-pill-btn:hover {
   border-color: var(--amber);
   background: rgba(255, 190, 85, 0.26);
   color: var(--cream);
@@ -228,14 +250,14 @@ body {
 
 .yt-pill-btn {
   height: 42px;
-  padding: 0 13px;
+  padding: 0 12px;
   border-radius: 12px;
   border: 1px solid rgba(255, 134, 148, 0.45);
   background: var(--panel-bg);
   color: var(--cream);
   cursor: pointer;
   font-family: inherit;
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 800;
   white-space: nowrap;
   display: inline-flex;
@@ -340,14 +362,14 @@ body {
 .map-hud-btn,
 .touch-toggle-btn {
   height: 42px;
-  padding: 0 12px;
+  padding: 0 11px;
   border-radius: 12px;
   border: 1px solid rgba(255, 198, 109, 0.42);
   background: var(--panel-bg);
   color: var(--cream);
   cursor: pointer;
   font-family: inherit;
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 800;
   white-space: nowrap;
   display: inline-flex;
@@ -374,7 +396,7 @@ body {
 .icon-btn {
   height: 42px;
   min-width: 42px;
-  padding: 0 11px;
+  padding: 0 10px;
   border-radius: 12px;
   border: 1px solid var(--panel-border);
   background: var(--panel-bg);
@@ -397,8 +419,28 @@ body {
   transform: translateY(-1px);
 }
 
+.info-hud-btn {
+  min-width: 38px;
+  padding: 0 8px;
+  font-size: 0.95rem;
+  color: var(--amber-soft);
+}
+
+.info-mini-btn {
+  height: 30px;
+  width: 30px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 198, 109, 0.35);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--amber-soft);
+  cursor: pointer;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+
 .audio-state-label {
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   letter-spacing: 0.03em;
   color: #a7f0cb;
 }
@@ -527,8 +569,8 @@ body {
 .map-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px 16px;
-  font-size: 0.78rem;
+  gap: 10px 14px;
+  font-size: 0.76rem;
   color: var(--muted);
 }
 
@@ -554,108 +596,13 @@ body {
 .dot-police { background: #66b8ff; box-shadow: 0 0 8px #ff5e6c; }
 .dot-devil { background: #c98bff; box-shadow: 0 0 8px #ffc24a; }
 .dot-customer { background: #ff6b7a; box-shadow: 0 0 8px #ff6b7a; }
-.dot-kindness { background: #7be8ff; box-shadow: 0 0 8px #7be8ff; }
+.dot-hood { background: #7be8ff; box-shadow: 0 0 8px #7be8ff; }
 .dot-done { background: #66d19e; }
 
 .map-status-line {
   font-size: 0.86rem;
   font-weight: 700;
   color: var(--amber-soft);
-}
-
-/* Delivery Bag Monitor */
-.bag-panel {
-  position: absolute;
-  left: 20px;
-  bottom: 18px;
-  width: 282px;
-  padding: 13px 15px;
-  transition: transform 0.14s ease;
-}
-
-.bag-panel.jolt {
-  animation: bagShake 0.35s ease;
-  border-color: rgba(235, 106, 100, 0.75);
-}
-
-.bag-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 10px;
-}
-
-.bag-icon-wrap {
-  position: relative;
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
-  background: linear-gradient(145deg, #c94e3f, #942e29);
-  border: 1px solid rgba(255, 224, 178, 0.4);
-  display: grid;
-  place-items: center;
-  font-size: 1.15rem;
-}
-
-.steam-dot {
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: rgba(255, 246, 229, 0.72);
-  top: -5px;
-  animation: steamRise 1.6s ease-in-out infinite;
-}
-
-.steam-dot.s1 { left: 10px; }
-.steam-dot.s2 { left: 20px; animation-delay: 0.7s; }
-
-.bag-title {
-  font-weight: 800;
-  font-size: 0.92rem;
-  color: var(--cream);
-}
-
-.bag-sub {
-  font-size: 0.76rem;
-  color: var(--muted);
-}
-
-.meter-row + .meter-row {
-  margin-top: 8px;
-}
-
-.meter-label {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.79rem;
-  color: var(--muted);
-  margin-bottom: 4px;
-}
-
-.meter-label strong {
-  color: var(--cream);
-}
-
-.meter-track {
-  height: 9px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.11);
-  overflow: hidden;
-}
-
-.meter-fill {
-  height: 100%;
-  border-radius: 999px;
-  transition: width 0.15s linear, background-color 0.25s ease;
-}
-
-.temp-fill {
-  background: linear-gradient(90deg, #e76f51, #ffbe55);
-}
-
-.pack-fill {
-  background: linear-gradient(90deg, #52b788, #8ce0b3);
 }
 
 /* Floating Prompt & Toast */
@@ -758,9 +705,9 @@ body {
 }
 
 .title-card {
-  max-width: 570px;
+  max-width: 590px;
   width: 100%;
-  padding: 34px 36px;
+  padding: 28px 34px 24px;
   text-align: center;
   border-radius: 26px;
   background: rgba(14, 21, 42, 0.88);
@@ -768,10 +715,23 @@ body {
   box-shadow: var(--shadow-deep), 0 0 80px rgba(255, 184, 77, 0.14);
 }
 
+.title-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.title-mini-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .title-kicker {
   text-transform: uppercase;
-  letter-spacing: 0.16em;
-  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  font-size: 0.74rem;
   font-weight: 800;
   color: var(--amber);
 }
@@ -779,7 +739,7 @@ body {
 .game-title {
   margin: 8px 0 0;
   font-family: 'Fraunces', Georgia, serif;
-  font-size: clamp(2.1rem, 4.8vw, 3.1rem);
+  font-size: clamp(2.05rem, 4.8vw, 3rem);
   font-weight: 700;
   color: var(--cream);
   line-height: 1.08;
@@ -789,15 +749,15 @@ body {
 .game-subtitle {
   font-family: 'Fraunces', Georgia, serif;
   font-style: italic;
-  font-size: 1.35rem;
+  font-size: 1.32rem;
   color: var(--amber-soft);
   margin-top: 2px;
 }
 
 .title-desc {
-  margin: 16px 0 20px;
-  font-size: 0.96rem;
-  line-height: 1.6;
+  margin: 14px 0 18px;
+  font-size: 0.94rem;
+  line-height: 1.58;
   color: #dde3f2;
 }
 
@@ -806,7 +766,7 @@ body {
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 
 .title-features span {
@@ -815,7 +775,7 @@ body {
   color: var(--amber-soft);
   padding: 5px 11px;
   border-radius: 999px;
-  font-size: 0.8rem;
+  font-size: 0.79rem;
   font-weight: 700;
 }
 
@@ -852,25 +812,41 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 11px;
+  gap: 10px;
 }
 
+.title-secondary-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.personalize-btn,
 .custom-song-btn {
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 10px 18px;
+  gap: 7px;
+  padding: 9px 15px;
   border-radius: 13px;
   border: 1px solid rgba(255, 198, 109, 0.42);
   background: rgba(255, 190, 85, 0.12);
   color: var(--amber-soft);
-  font-size: 0.9rem;
+  font-family: inherit;
+  font-size: 0.86rem;
   font-weight: 800;
   transition: transform 0.14s ease, background 0.15s ease, border-color 0.15s ease;
 }
 
+.personalize-btn {
+  border-color: rgba(13, 148, 136, 0.65);
+  background: rgba(13, 148, 136, 0.22);
+  color: #a7f3d0;
+}
+
+.personalize-btn:hover,
 .custom-song-btn:hover {
   background: rgba(255, 190, 85, 0.22);
   border-color: var(--amber);
@@ -914,9 +890,133 @@ body {
 }
 
 .title-hint {
-  margin-top: 13px;
-  font-size: 0.78rem;
+  margin-top: 12px;
+  font-size: 0.76rem;
   color: var(--muted);
+}
+
+.sumsan-credit {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 198, 109, 0.15);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.sumsan-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: 7px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(79, 70, 229, 0.5);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #e2e8f0;
+}
+
+.ss-teal { color: #14b8a6; }
+.ss-indigo { color: #818cf8; }
+
+.postcard-credit {
+  border-top-color: rgba(130, 84, 52, 0.22);
+  color: #7c5440;
+}
+
+/* Personalize & Info Modals */
+.personalize-card,
+.info-card {
+  width: 100%;
+  max-width: 540px;
+  background: rgba(14, 21, 42, 0.96);
+  border: 1.5px solid rgba(255, 198, 109, 0.45);
+  border-radius: 22px;
+  padding: 20px 22px;
+  box-shadow: var(--shadow-deep);
+  animation: slipPop 0.22s ease;
+}
+
+.personalize-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--amber-soft);
+}
+
+.form-field.full {
+  grid-column: 1 / -1;
+}
+
+.form-field input,
+.form-field select {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 198, 109, 0.35);
+  background: rgba(9, 16, 36, 0.85);
+  color: var(--cream);
+  font-family: inherit;
+  font-size: 0.86rem;
+}
+
+.personalize-actions {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.personalize-actions .primary-btn {
+  flex: 1 1 160px;
+  padding: 10px 16px;
+  font-size: 0.9rem;
+}
+
+.personalize-actions .secondary-festive-btn {
+  flex: 1 1 130px;
+  color: var(--amber-soft);
+  border-color: rgba(255, 198, 109, 0.45);
+}
+
+.pers-copy-feedback {
+  margin-top: 10px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: rgba(102, 209, 158, 0.18);
+  border: 1px solid rgba(102, 209, 158, 0.5);
+  color: #a7f0cb;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.info-body {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: #dde3f2;
 }
 
 /* Order Slip Paper Card */
@@ -950,6 +1050,18 @@ body {
   font-weight: 800;
   letter-spacing: 0.12em;
   color: #a8482f;
+}
+
+.slip-prev-summary {
+  margin: 8px auto 4px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(102, 209, 158, 0.24);
+  border: 1px solid rgba(56, 142, 100, 0.4);
+  color: #1f5c3e;
+  font-size: 0.78rem;
+  font-weight: 800;
+  display: inline-block;
 }
 
 .slip-dish {
@@ -1266,11 +1378,11 @@ body {
 .postcard-card {
   position: relative;
   width: 100%;
-  max-width: 520px;
+  max-width: 530px;
   background: var(--paper);
   color: var(--paper-ink);
   border-radius: 22px;
-  padding: 32px 30px 28px;
+  padding: 28px 28px 22px;
   text-align: center;
   box-shadow: var(--shadow-deep), 0 0 0 8px rgba(255, 190, 85, 0.2);
   animation: slipPop 0.35s ease;
@@ -1278,10 +1390,10 @@ body {
 
 .postcard-stamp {
   position: absolute;
-  top: 18px;
-  right: 20px;
-  width: 72px;
-  height: 70px;
+  top: 16px;
+  right: 18px;
+  width: 68px;
+  height: 66px;
   padding: 4px;
   border: 2px dashed #c84b44;
   border-radius: 8px;
@@ -1298,80 +1410,102 @@ body {
 }
 
 .postcard-stamp span {
-  font-size: 1.2rem;
+  font-size: 1.15rem;
   line-height: 1;
   color: #d98c2b;
 }
 
 .postcard-stamp small {
-  font-size: 0.54rem;
+  font-size: 0.52rem;
   letter-spacing: 0.08em;
   line-height: 1.1;
 }
 
 .postcard-eyebrow {
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.14em;
   color: #a8482f;
 }
 
 .postcard-title {
-  margin: 6px 0 6px;
+  margin: 4px 0 6px;
   font-family: 'Fraunces', Georgia, serif;
-  font-size: 2rem;
+  font-size: 1.9rem;
   color: #2a1810;
 }
 
 .postcard-gift-banner {
   display: inline-block;
-  margin: 2px 0 12px;
+  margin: 2px 0 8px;
   padding: 5px 14px;
   border-radius: 999px;
   background: linear-gradient(135deg, #fde2be, #f9d1c2);
   border: 1px solid #d97c62;
   color: #7c241d;
   font-weight: 800;
-  font-size: 0.86rem;
-  letter-spacing: 0.02em;
+  font-size: 0.84rem;
+}
+
+.postcard-archetype {
+  display: inline-block;
+  margin: 0 0 10px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #38251a;
+  color: #ffd993;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
 }
 
 .postcard-quote {
-  margin: 0 0 18px;
+  margin: 0 0 12px;
   font-family: 'Fraunces', Georgia, serif;
   font-style: italic;
   color: #633d29;
-  font-size: 0.98rem;
-  line-height: 1.5;
+  font-size: 0.94rem;
+  line-height: 1.48;
+}
+
+.postcard-wish-box {
+  margin: 0 0 14px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(212, 122, 67, 0.13);
+  border-left: 3px solid #c96846;
+  font-size: 0.84rem;
+  color: #4f3122;
+  text-align: left;
 }
 
 .postcard-hearts-total {
   display: inline-flex;
   align-items: center;
   gap: 14px;
-  padding: 12px 24px;
+  padding: 10px 22px;
   border-radius: 16px;
   background: #fde5d4;
   border: 1.5px solid #e79678;
-  margin-bottom: 18px;
+  margin-bottom: 14px;
   text-align: left;
 }
 
 .big-heart {
-  font-size: 2.3rem;
+  font-size: 2.1rem;
   color: #d94b5a;
 }
 
 .big-heart-num {
   font-family: 'Fraunces', Georgia, serif;
-  font-size: 2rem;
+  font-size: 1.9rem;
   font-weight: 700;
   line-height: 1;
   color: #2c170f;
 }
 
 .big-heart-label {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 700;
   color: #7c4632;
 }
@@ -1379,28 +1513,34 @@ body {
 .postcard-stats {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-  margin-bottom: 22px;
+  gap: 8px;
+  margin-bottom: 14px;
 }
 
 .p-stat {
   background: rgba(255, 255, 255, 0.7);
   border: 1px solid rgba(130, 84, 52, 0.25);
   border-radius: 12px;
-  padding: 10px;
+  padding: 8px;
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
 .p-stat span {
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   color: #7c5440;
 }
 
 .p-stat strong {
-  font-size: 1.05rem;
+  font-size: 1rem;
   color: #2f1b11;
+}
+
+.postcard-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .postcard-card .primary-btn {
@@ -1413,19 +1553,6 @@ body {
   50% { transform: scale(1.06); }
 }
 
-@keyframes bagShake {
-  0%, 100% { transform: translateX(0); }
-  20% { transform: translateX(-7px) rotate(-1.5deg); }
-  45% { transform: translateX(7px) rotate(1.5deg); }
-  70% { transform: translateX(-4px); }
-}
-
-@keyframes steamRise {
-  0% { transform: translateY(3px) scale(0.6); opacity: 0; }
-  45% { opacity: 0.85; }
-  100% { transform: translateY(-10px) scale(1.1); opacity: 0; }
-}
-
 @keyframes floatBob {
   0%, 100% { transform: translate(-50%, 0); }
   50% { transform: translate(-50%, -5px); }
@@ -1436,7 +1563,7 @@ body {
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-/* ================= UNIFIED BOTTOM DOCK (PEDALS + CENTER MINIMAP + ACTIONS) ================= */
+/* ================= UNIFIED BOTTOM DOCK ================= */
 .bottom-dock {
   position: absolute;
   left: 0;
@@ -1461,13 +1588,8 @@ body {
   gap: 6px;
 }
 
-.touch-drive-pad {
-  align-items: flex-start;
-}
-
-.touch-action-pad {
-  align-items: flex-end;
-}
+.touch-drive-pad { align-items: flex-start; }
+.touch-action-pad { align-items: flex-end; }
 
 .touch-pedals-row,
 .touch-utility-row,
@@ -1502,21 +1624,13 @@ body {
   transition: transform 0.08s ease, background 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.touch-pedal-btn {
-  width: 68px;
-  height: 64px;
-}
-
+.touch-pedal-btn { width: 68px; height: 64px; }
 .touch-pedal-btn.pedal-accel {
   border-color: rgba(255, 198, 109, 0.56);
   background: rgba(255, 190, 85, 0.18);
 }
 
-.pedal-arrow {
-  font-size: 1.3rem;
-  line-height: 1;
-  color: var(--amber-soft);
-}
+.pedal-arrow { font-size: 1.3rem; line-height: 1; color: var(--amber-soft); }
 
 .touch-pedal-btn small,
 .touch-brake-btn small,
@@ -1536,9 +1650,7 @@ body {
   font-size: 0.8rem;
 }
 
-.touch-hop-btn {
-  min-width: 78px;
-}
+.touch-hop-btn { min-width: 78px; }
 
 .touch-brake-btn {
   width: 62px;
@@ -1547,10 +1659,7 @@ body {
   background: rgba(235, 106, 100, 0.16);
 }
 
-.touch-brake-btn span {
-  font-size: 1.15rem;
-  line-height: 1;
-}
+.touch-brake-btn span { font-size: 1.15rem; line-height: 1; }
 
 .touch-interact-btn {
   min-width: 102px;
@@ -1560,19 +1669,8 @@ body {
   background: rgba(255, 190, 85, 0.16);
 }
 
-.interact-icon {
-  font-size: 1.15rem;
-  line-height: 1;
-  color: var(--heart-red);
-}
-
-.interact-label {
-  font-size: 0.74rem;
-  font-weight: 800;
-  color: var(--amber-soft);
-  text-align: center;
-  line-height: 1.1;
-}
+.interact-icon { font-size: 1.15rem; line-height: 1; color: var(--heart-red); }
+.interact-label { font-size: 0.74rem; font-weight: 800; color: var(--amber-soft); text-align: center; line-height: 1.1; }
 
 .touch-interact-btn.ready {
   background: linear-gradient(135deg, rgba(255, 190, 85, 0.95), rgba(231, 111, 81, 0.95));
@@ -1583,9 +1681,7 @@ body {
 }
 
 .touch-interact-btn.ready .interact-icon,
-.touch-interact-btn.ready .interact-label {
-  color: #24120a;
-}
+.touch-interact-btn.ready .interact-label { color: #24120a; }
 
 .touch-pedal-btn.pressed,
 .touch-brake-btn.pressed,
@@ -1596,714 +1692,211 @@ body {
   border-color: var(--amber);
 }
 
-/* When touch controls are ON, hide desktop keyboard legend so dock stays clean */
 body.touch-controls-on .controls-panel {
   display: none;
 }
 
 /* ================= RESPONSIVE / MOBILE FIT ================= */
 @media (max-width: 1120px) {
-  .controls-panel {
-    display: none;
-  }
+  .controls-panel { display: none; }
 }
 
 @media (max-width: 920px) {
-  .hud-layer {
-    padding: 10px 12px;
-  }
-
-  .hud-top {
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .hearts-panel {
-    order: 1;
-    min-width: auto;
-    padding: 7px 11px;
-  }
-
-  #hearts-count {
-    font-size: 1.25rem;
-  }
-
-  .hearts-label {
-    font-size: 0.74rem;
-  }
-
-  .shift-meta {
-    font-size: 0.71rem;
-  }
-
-  .hud-actions {
-    order: 2;
-    margin-left: auto;
-    gap: 6px;
-  }
-
-  .end-trip-btn,
-  .yt-pill-btn,
-  .touch-toggle-btn,
-  .map-hud-btn,
-  .icon-btn {
+  .hud-layer { padding: 10px 12px; }
+  .hud-top { flex-wrap: wrap; gap: 8px; }
+  .hearts-panel { order: 1; min-width: auto; padding: 7px 11px; }
+  #hearts-count { font-size: 1.25rem; }
+  .hearts-label { font-size: 0.74rem; }
+  .shift-meta { font-size: 0.71rem; }
+  .hud-actions { order: 2; margin-left: auto; gap: 5px; }
+  .end-trip-btn, .lang-pill-btn, .yt-pill-btn, .touch-toggle-btn, .map-hud-btn, .icon-btn {
     height: 36px;
     font-size: 0.72rem;
     padding: 0 8px;
     border-radius: 10px;
   }
-
-  .icon-btn {
-    min-width: 36px;
-    padding: 0 7px;
-    font-size: 0.9rem;
-  }
-
-  .audio-state-label {
-    font-size: 0.68rem;
-  }
-
-  .map-hud-btn .keycap,
-  .map-btn-text {
-    display: none;
-  }
-
-  .signpost-panel {
-    order: 3;
-    flex: 1 1 100%;
-    max-width: none;
-    padding: 7px 12px;
-    gap: 9px;
-  }
-
-  .signpost-direction {
-    width: 30px;
-    height: 30px;
-    font-size: 1rem;
-  }
-
-  .signpost-objective {
-    font-size: 0.85rem;
-  }
-
-  .signpost-sub {
-    font-size: 0.74rem;
-  }
-
-  .yt-popover {
-    top: 96px;
-    right: 10px;
-    width: min(296px, calc(100vw - 20px));
-  }
-
+  .icon-btn { min-width: 34px; padding: 0 6px; font-size: 0.9rem; }
+  .audio-state-label { font-size: 0.68rem; }
+  .map-hud-btn .keycap, .map-btn-text { display: none; }
+  .signpost-panel { order: 3; flex: 1 1 100%; max-width: none; padding: 7px 12px; gap: 9px; }
+  .signpost-direction { width: 30px; height: 30px; font-size: 1rem; }
+  .signpost-objective { font-size: 0.85rem; }
+  .signpost-sub { font-size: 0.74rem; }
+  .yt-popover { top: 96px; right: 10px; width: min(296px, calc(100vw - 20px)); }
   .toast-banner {
-    position: relative;
-    top: auto;
-    left: auto;
-    transform: none;
-    margin: 8px auto 0;
-    width: fit-content;
-    font-size: 0.78rem;
-    padding: 6px 13px;
+    position: relative; top: auto; left: auto; transform: none;
+    margin: 8px auto 0; width: fit-content; font-size: 0.78rem; padding: 6px 13px;
   }
-
-  /* Floating prompt sits cleanly below road/scooter and above bottom dock */
   .floating-prompt {
     bottom: max(108px, calc(100px + env(safe-area-inset-bottom)));
-    padding: 7px 13px;
-    font-size: 0.8rem;
-    line-height: 1.2;
+    padding: 7px 13px; font-size: 0.8rem; line-height: 1.2;
   }
-
-  /* Easy-to-tap modal buttons on mobile */
-  .title-card,
-  .order-slip-card,
-  .postcard-card {
-    padding: 22px 18px;
-  }
-
-  .vignette-body {
-    padding: 12px 14px 16px;
-  }
-
-  .choice-btn,
-  .primary-btn,
-  .strum-btn {
-    min-height: 46px;
-    font-size: 0.92rem;
-  }
+  .title-card, .order-slip-card, .postcard-card, .personalize-card, .info-card { padding: 20px 16px; }
+  .vignette-body { padding: 12px 14px 16px; }
+  .choice-btn, .primary-btn, .strum-btn { min-height: 44px; font-size: 0.9rem; }
 }
 
-/* Portrait phone widths (e.g., 390x844): compact top bar & side pads so center minimap fits flush between them */
 @media (max-width: 540px) {
-  .hud-layer {
-    padding: 8px 8px;
-  }
-
-  .hud-top {
-    gap: 6px;
-  }
-
-  .hearts-panel {
-    padding: 5px 8px;
-  }
-
-  .hearts-label {
-    display: none;
-  }
-
-  #hearts-count {
-    font-size: 1.15rem;
-  }
-
-  .shift-meta {
-    font-size: 0.65rem;
-    gap: 4px;
-  }
-
-  .hud-actions {
-    gap: 4px;
-    flex-wrap: nowrap;
-  }
-
-  .end-trip-btn,
-  .yt-pill-btn,
-  .touch-toggle-btn,
-  .map-hud-btn,
-  .icon-btn {
-    height: 32px;
-    font-size: 0.66rem;
-    padding: 0 6px;
-    border-radius: 9px;
+  .hud-layer { padding: 8px 8px; }
+  .hud-top { gap: 5px; }
+  .hearts-panel { padding: 5px 8px; }
+  .hearts-label { display: none; }
+  #hearts-count { font-size: 1.12rem; }
+  .shift-meta { font-size: 0.64rem; gap: 4px; }
+  .hud-actions { gap: 3px; flex-wrap: nowrap; }
+  .end-trip-btn, .lang-pill-btn, .yt-pill-btn, .touch-toggle-btn, .map-hud-btn, .icon-btn {
+    height: 31px;
+    font-size: 0.64rem;
+    padding: 0 5px;
+    border-radius: 8px;
     gap: 3px;
   }
-
-  .icon-btn {
-    min-width: 32px;
-    padding: 0 5px;
-  }
-
-  .audio-state-label {
-    display: none;
-  }
-
-  .touch-toggle-btn #touch-toggle-label {
-    display: none;
-  }
-
-  .bottom-dock {
-    bottom: max(8px, env(safe-area-inset-bottom));
-    padding: 0 8px;
-    gap: 6px;
-  }
-
-  .touch-pedals-row,
-  .touch-utility-row,
-  .touch-primary-row {
-    gap: 4px;
-  }
-
-  .touch-pedal-btn {
-    width: 46px;
-    height: 58px;
-    border-radius: 14px;
-  }
-
-  .pedal-arrow {
-    font-size: 1.15rem;
-  }
-
-  .touch-pedal-btn small,
-  .touch-brake-btn small {
-    font-size: 0.62rem;
-  }
-
-  .touch-mini-btn {
-    height: 30px;
-    padding: 0 8px;
-    border-radius: 10px;
-    font-size: 0.72rem;
-  }
-
-  .touch-hop-btn {
-    min-width: 66px;
-  }
-
-  .touch-brake-btn {
-    width: 44px;
-    height: 58px;
-    border-radius: 14px;
-  }
-
-  .touch-brake-btn span {
-    font-size: 1rem;
-  }
-
-  .touch-interact-btn {
-    min-width: 68px;
-    max-width: 76px;
-    height: 58px;
-    padding: 0 6px;
-    border-radius: 14px;
-  }
-
-  .interact-icon {
-    font-size: 1rem;
-  }
-
-  .interact-label {
-    font-size: 0.62rem;
-  }
-
+  .icon-btn { min-width: 30px; padding: 0 4px; }
+  .audio-state-label, .touch-toggle-btn #touch-toggle-label { display: none; }
+  .bottom-dock { bottom: max(8px, env(safe-area-inset-bottom)); padding: 0 8px; gap: 6px; }
+  .touch-pedals-row, .touch-utility-row, .touch-primary-row { gap: 4px; }
+  .touch-pedal-btn { width: 46px; height: 58px; border-radius: 14px; }
+  .pedal-arrow { font-size: 1.15rem; }
+  .touch-pedal-btn small, .touch-brake-btn small { font-size: 0.62rem; }
+  .touch-mini-btn { height: 30px; padding: 0 8px; border-radius: 10px; font-size: 0.72rem; }
+  .touch-hop-btn { min-width: 66px; }
+  .touch-brake-btn { width: 44px; height: 58px; border-radius: 14px; }
+  .touch-brake-btn span { font-size: 1rem; }
+  .touch-interact-btn { min-width: 68px; max-width: 76px; height: 58px; padding: 0 6px; border-radius: 14px; }
+  .interact-icon { font-size: 1rem; }
+  .interact-label { font-size: 0.62rem; }
   .minimap-panel {
-    min-width: 112px;
-    height: 58px;
-    padding: 4px 7px 3px;
-    border-radius: 14px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+    min-width: 112px; height: 58px; padding: 4px 7px 3px; border-radius: 14px;
+    display: flex; flex-direction: column; justify-content: space-between;
   }
-
-  .minimap-title {
-    display: none;
-  }
-
-  .minimap-header {
-    justify-content: center;
-    margin-bottom: 0;
-  }
-
-  .minimap-route-dist {
-    font-size: 0.66rem;
-    color: var(--amber-soft);
-  }
-
-  #minimap-canvas {
-    height: 34px;
-  }
-
-  .floating-prompt {
-    bottom: max(106px, calc(98px + env(safe-area-inset-bottom)));
-  }
-
-  .secondary-festive-btn {
-    min-height: 44px;
-    font-size: 0.86rem;
-    padding: 9px 12px;
-  }
+  .minimap-title { display: none; }
+  .minimap-header { justify-content: center; margin-bottom: 0; }
+  .minimap-route-dist { font-size: 0.66rem; color: var(--amber-soft); }
+  #minimap-canvas { height: 34px; }
+  .floating-prompt { bottom: max(106px, calc(98px + env(safe-area-inset-bottom))); }
+  .secondary-festive-btn { min-height: 42px; font-size: 0.84rem; padding: 9px 12px; }
+  .form-grid { grid-template-columns: 1fr; }
 }
 
-/* Landscape mobile phones (short vertical viewport, e.g. 844x390): strict 100dvh fit, zero clipping */
 @media (max-height: 500px) and (max-width: 960px) {
-  .hud-layer {
-    padding: 6px 10px;
-  }
-
-  .hud-top {
-    flex-wrap: nowrap;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .hearts-panel {
-    padding: 4px 9px;
-    min-width: auto;
-  }
-
-  #hearts-count {
-    font-size: 1.05rem;
-  }
-
-  .hearts-label {
-    display: none;
-  }
-
-  .shift-meta {
-    margin-top: 1px;
-    font-size: 0.64rem;
-  }
-
-  .signpost-panel {
-    order: 2;
-    flex: 1 1 auto;
-    min-width: 0;
-    padding: 4px 9px;
-    gap: 7px;
-  }
-
-  .signpost-direction {
-    width: 24px;
-    height: 24px;
-    font-size: 0.86rem;
-  }
-
-  .signpost-objective {
-    font-size: 0.76rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .signpost-sub {
-    margin-top: 0;
-    font-size: 0.66rem;
-  }
-
-  .hud-actions {
-    order: 3;
-    gap: 4px;
-  }
-
-  .end-trip-btn,
-  .yt-pill-btn,
-  .touch-toggle-btn,
-  .map-hud-btn,
-  .icon-btn {
-    height: 32px;
-    font-size: 0.68rem;
-    padding: 0 7px;
-    border-radius: 9px;
-  }
-
-  .touch-toggle-btn #touch-toggle-label {
-    display: none;
-  }
-
-  .bottom-dock {
-    bottom: max(5px, env(safe-area-inset-bottom));
-    padding: 0 10px;
-    gap: 8px;
-  }
-
-  .touch-drive-pad,
-  .touch-action-pad {
-    gap: 4px;
-  }
-
-  .touch-mini-btn {
-    height: 26px;
-    padding: 0 8px;
-    border-radius: 9px;
-    font-size: 0.68rem;
-  }
-
-  .touch-pedal-btn {
-    width: 56px;
-    height: 46px;
-    border-radius: 12px;
-  }
-
-  .touch-brake-btn {
-    width: 52px;
-    height: 46px;
-    border-radius: 12px;
-  }
-
-  .touch-interact-btn {
-    min-width: 84px;
-    height: 46px;
-    padding: 0 8px;
-    border-radius: 12px;
-  }
-
-  .minimap-panel {
-    height: 46px;
-    padding: 3px 8px 2px;
-    border-radius: 12px;
-  }
-
-  .minimap-header {
-    margin-bottom: 1px;
-  }
-
-  .minimap-title,
-  .minimap-route-dist {
-    font-size: 0.64rem;
-  }
-
-  #minimap-canvas {
-    height: 25px;
-  }
-
-  .floating-prompt {
-    bottom: 60px;
-    padding: 5px 12px;
-    font-size: 0.74rem;
-  }
-
-  .yt-popover {
-    top: 44px;
-    right: 10px;
-    width: 256px;
-    padding: 7px 9px 9px;
-  }
-
-  .yt-iframe-host {
-    height: 120px;
-  }
-
-  /* Compact Modals for Landscape (844x390): Full visibility without clipping */
-  .modal-backdrop,
-  .title-overlay {
-    padding: 8px 14px;
-  }
-
-  .title-card {
-    max-width: 620px;
-    padding: 14px 20px 12px;
-    border-radius: 18px;
-  }
-
-  .game-title {
-    margin-top: 2px;
-    font-size: 1.75rem;
-  }
-
-  .game-subtitle {
-    font-size: 1rem;
-  }
-
-  .title-desc {
-    margin: 7px 0 10px;
-    font-size: 0.78rem;
-    line-height: 1.38;
-  }
-
-  .title-features {
-    gap: 5px;
-    margin-bottom: 10px;
-  }
-
-  .title-features span {
-    padding: 3px 8px;
-    font-size: 0.7rem;
-  }
-
-  .title-actions {
-    flex-direction: row;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .title-hint {
-    margin-top: 7px;
-    font-size: 0.68rem;
-  }
-
-  /* Order Slip Popup in Landscape */
-  .order-slip-card {
-    max-width: 500px;
-    padding: 14px 20px 12px;
-    border-radius: 16px;
-  }
-
-  .slip-pin {
-    width: 16px;
-    height: 16px;
-    top: -8px;
-  }
-
-  .slip-dish {
-    margin: 4px 0 2px;
-    font-size: 1.25rem;
-  }
-
-  .slip-customer {
-    font-size: 0.8rem;
-  }
-
-  .slip-note {
-    margin: 7px 0 9px;
-    padding: 6px 10px;
-    font-size: 0.78rem;
-  }
-
-  .slip-stats {
-    gap: 6px;
-    margin-bottom: 9px;
-  }
-
-  .slip-stat {
-    padding: 5px 6px;
-  }
-
-  .slip-bounty-tag {
-    margin-bottom: 8px;
-    padding: 3px 10px;
-    font-size: 0.72rem;
-  }
-
-  .slip-actions {
-    flex-direction: row;
-    gap: 8px;
-  }
-
-  .order-slip-card .primary-btn,
-  .secondary-festive-btn {
-    min-height: 38px;
-    padding: 8px 12px;
-    font-size: 0.8rem;
-  }
-
-  /* Close-up Vignettes (including Casa Verma's Dinner Feast!) in Landscape */
-  .vignette-card {
-    max-width: 720px;
-    max-height: 95dvh;
-    border-radius: 16px;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .vignette-header {
-    padding: 7px 14px 6px;
-  }
-
-  .vignette-eyebrow {
-    font-size: 0.64rem;
-  }
-
-  .vignette-title {
-    font-size: 1.02rem;
-  }
-
-  .vignette-badge {
-    padding: 3px 10px;
-    font-size: 0.76rem;
-  }
-
-  #vignette-canvas {
-    max-height: 144px;
-    width: auto;
-    max-width: 100%;
-    margin: 0 auto;
-  }
-
-  .vignette-body {
-    padding: 8px 14px 10px;
-  }
-
-  .dialogue-speaker {
-    font-size: 0.7rem;
-    margin-bottom: 2px;
-  }
-
-  .dialogue-text {
-    margin: 0 0 8px;
-    font-size: 0.8rem;
-    line-height: 1.35;
-    min-height: auto;
-  }
-
-  .summary-pills {
-    gap: 5px;
-    margin-bottom: 7px;
-  }
-
-  .summary-pill {
-    padding: 2px 8px;
-    font-size: 0.7rem;
-  }
-
-  .choice-btn,
-  .primary-btn,
-  .strum-btn {
-    min-height: 36px;
-    padding: 7px 12px;
-    font-size: 0.82rem;
-  }
-
-  /* Town Map Modal in Landscape */
-  .town-map-card {
-    max-height: 95dvh;
-    border-radius: 16px;
-  }
-
-  .town-map-header {
-    padding: 7px 14px;
-  }
-
-  #town-map-canvas {
-    max-height: 220px;
-    width: auto;
-    max-width: 100%;
-    margin: 0 auto;
-  }
-
-  .town-map-footer {
-    padding: 6px 12px 8px;
-  }
-
-  /* Final Keepsake Postcard in Landscape: Full visibility without clipping */
-  .postcard-card {
-    max-width: 680px;
-    padding: 12px 20px 12px;
-    border-radius: 18px;
-  }
-
-  .postcard-stamp {
-    top: 10px;
-    right: 12px;
-    width: 54px;
-    height: 52px;
-  }
-
-  .postcard-eyebrow {
-    font-size: 0.66rem;
-  }
-
-  .postcard-title {
-    margin: 2px 0 3px;
-    font-size: 1.38rem;
-  }
-
-  .postcard-gift-banner {
-    margin: 0 0 6px;
-    padding: 3px 11px;
-    font-size: 0.74rem;
-  }
-
-  .postcard-quote {
-    margin: 0 0 8px;
-    font-size: 0.78rem;
-    line-height: 1.32;
-  }
-
-  .postcard-hearts-total {
-    padding: 6px 14px;
-    gap: 10px;
-    margin-bottom: 8px;
-  }
-
-  .big-heart {
-    font-size: 1.5rem;
-  }
-
-  .big-heart-num {
-    font-size: 1.35rem;
-  }
-
-  .big-heart-label {
-    font-size: 0.72rem;
-  }
-
-  .postcard-stats {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
-    margin-bottom: 10px;
-  }
-
-  .p-stat {
-    padding: 5px 6px;
-    border-radius: 9px;
-  }
-
-  .p-stat span {
-    font-size: 0.66rem;
-  }
-
-  .p-stat strong {
-    font-size: 0.86rem;
-  }
+  .hud-layer { padding: 6px 10px; }
+  .hud-top { flex-wrap: nowrap; align-items: center; gap: 6px; }
+  .hearts-panel { padding: 4px 9px; min-width: auto; }
+  #hearts-count { font-size: 1.05rem; }
+  .hearts-label { display: none; }
+  .shift-meta { margin-top: 1px; font-size: 0.64rem; }
+  .signpost-panel { order: 2; flex: 1 1 auto; min-width: 0; padding: 4px 9px; gap: 7px; }
+  .signpost-direction { width: 24px; height: 24px; font-size: 0.86rem; }
+  .signpost-objective { font-size: 0.76rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .signpost-sub { margin-top: 0; font-size: 0.66rem; }
+  .hud-actions { order: 3; gap: 4px; }
+  .end-trip-btn, .lang-pill-btn, .yt-pill-btn, .touch-toggle-btn, .map-hud-btn, .icon-btn {
+    height: 32px; font-size: 0.68rem; padding: 0 7px; border-radius: 9px;
+  }
+  .touch-toggle-btn #touch-toggle-label { display: none; }
+  .bottom-dock { bottom: max(5px, env(safe-area-inset-bottom)); padding: 0 10px; gap: 8px; }
+  .touch-drive-pad, .touch-action-pad { gap: 4px; }
+  .touch-mini-btn { height: 26px; padding: 0 8px; border-radius: 9px; font-size: 0.68rem; }
+  .touch-pedal-btn { width: 56px; height: 46px; border-radius: 12px; }
+  .touch-brake-btn { width: 52px; height: 46px; border-radius: 12px; }
+  .touch-interact-btn { min-width: 84px; height: 46px; padding: 0 8px; border-radius: 12px; }
+  .minimap-panel { height: 46px; padding: 3px 8px 2px; border-radius: 12px; }
+  .minimap-header { margin-bottom: 1px; }
+  .minimap-title, .minimap-route-dist { font-size: 0.64rem; }
+  #minimap-canvas { height: 25px; }
+  .floating-prompt { bottom: 60px; padding: 5px 12px; font-size: 0.74rem; }
+  .yt-popover { top: 44px; right: 10px; width: 256px; padding: 7px 9px 9px; }
+  .yt-iframe-host { height: 120px; }
+  .modal-backdrop, .title-overlay { padding: 8px 14px; }
+  .title-card { max-width: 620px; padding: 14px 20px 12px; border-radius: 18px; }
+  .game-title { margin-top: 2px; font-size: 1.75rem; }
+  .game-subtitle { font-size: 1rem; }
+  .title-desc { margin: 7px 0 10px; font-size: 0.78rem; line-height: 1.38; }
+  .title-features { gap: 5px; margin-bottom: 10px; }
+  .title-features span { padding: 3px 8px; font-size: 0.7rem; }
+  .title-actions { flex-direction: row; justify-content: center; flex-wrap: wrap; gap: 8px; }
+  .title-hint { margin-top: 7px; font-size: 0.68rem; }
+  .order-slip-card { max-width: 500px; padding: 14px 20px 12px; border-radius: 16px; }
+  .slip-pin { width: 16px; height: 16px; top: -8px; }
+  .slip-dish { margin: 4px 0 2px; font-size: 1.25rem; }
+  .slip-customer { font-size: 0.8rem; }
+  .slip-note { margin: 7px 0 9px; padding: 6px 10px; font-size: 0.78rem; }
+  .slip-stats { gap: 6px; margin-bottom: 9px; }
+  .slip-stat { padding: 5px 6px; }
+  .slip-bounty-tag { margin-bottom: 8px; padding: 3px 10px; font-size: 0.72rem; }
+  .slip-actions { flex-direction: row; gap: 8px; }
+  .order-slip-card .primary-btn, .secondary-festive-btn { min-height: 38px; padding: 8px 12px; font-size: 0.8rem; }
+  .vignette-card { max-width: 720px; max-height: 95dvh; border-radius: 16px; display: flex; flex-direction: column; }
+  .vignette-header { padding: 7px 14px 6px; }
+  .vignette-eyebrow { font-size: 0.64rem; }
+  .vignette-title { font-size: 1.02rem; }
+  .vignette-badge { padding: 3px 10px; font-size: 0.76rem; }
+  #vignette-canvas { max-height: 144px; width: auto; max-width: 100%; margin: 0 auto; }
+  .vignette-body { padding: 8px 14px 10px; }
+  .dialogue-speaker { font-size: 0.7rem; margin-bottom: 2px; }
+  .dialogue-text { margin: 0 0 8px; font-size: 0.8rem; line-height: 1.35; min-height: auto; }
+  .summary-pills { gap: 5px; margin-bottom: 7px; }
+  .summary-pill { padding: 2px 8px; font-size: 0.7rem; }
+  .choice-btn, .primary-btn, .strum-btn { min-height: 36px; padding: 7px 12px; font-size: 0.82rem; }
+  .town-map-card { max-height: 95dvh; border-radius: 16px; }
+  .town-map-header { padding: 7px 14px; }
+  #town-map-canvas { max-height: 220px; width: auto; max-width: 100%; margin: 0 auto; }
+  .town-map-footer { padding: 6px 12px 8px; }
+  .postcard-card { max-width: 680px; padding: 12px 20px 12px; border-radius: 18px; }
+  .postcard-stamp { top: 10px; right: 12px; width: 54px; height: 52px; }
+  .postcard-eyebrow { font-size: 0.66rem; }
+  .postcard-title { margin: 2px 0 3px; font-size: 1.38rem; }
+  .postcard-gift-banner { margin: 0 0 6px; padding: 3px 11px; font-size: 0.74rem; }
+  .postcard-quote { margin: 0 0 8px; font-size: 0.78rem; line-height: 1.32; }
+  .postcard-hearts-total { padding: 6px 14px; gap: 10px; margin-bottom: 8px; }
+  .big-heart { font-size: 1.5rem; }
+  .big-heart-num { font-size: 1.35rem; }
+  .big-heart-label { font-size: 0.72rem; }
+  .postcard-stats { grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+  .p-stat { padding: 5px 6px; border-radius: 9px; }
+  .p-stat span { font-size: 0.66rem; }
+  .p-stat strong { font-size: 0.86rem; }
 }
+```
+
+Now let's write `src/main.js` — clean, modularly structured inside a single zero-build ES6 module so there are no missing files or broken imports.
+Let's verify every single requirement is implemented in `src/main.js`:
+1. **Language Auto-Detect (`EN | ES`)**:
+   - `?lang=es|en` first, else `navigator.language.startsWith('es') ? 'es' : 'en'`.
+   - Compact `I18N` dictionary for `en` and `es`.
+   - Top-header `EN | ES` pill (`#btn-lang-toggle` and `#btn-title-lang`) toggles without resetting gameplay.
+2. **Personalization & Safe URL Parsing**:
+   - `URLSearchParams` for `home`, `theme`, `from`, `to`, `wish`, `meal`, `color`, `lang`.
+   - Strict `escapeHtml` / `textContent` for DOM rendering.
+   - `applyPersonalizationToUI()` updates house signboard, minimap destination pin, Next Delivery popup, climax table, and PNG postcard.
+   - `Copy Gift Link` + `navigator.share` fallback.
+3. **Audio Engine & Mobile Audio Unlock**:
+   - `unlockAudio()` calls `AudioContext.resume()` on first user gesture (Start, Music, Honk, or pedal).
+   - Clean fallback switching between YouTube (`Bairan`), local MP3/M4A (`custom-song-input`), and procedural rain + warm midnight chords.
+   - `triggerHonk()` unified for keyboard `H` and mobile Honk button:
+     - 2-tone Web Audio horn
+     - `"BEEP!"` bubble above Mr. Homemaker
+     - headlight flash
+     - reactions from Puppy Barto, Officer Carolina, passing traffic, Hiding Devil, and Parque del Barrio (basketball bounce sound + bounce visual!).
+4. **World & Landmarks**:
+   - `BIENVENIDOS A AGUASCALIENTES` archway
+   - `Farmacia La Esperanza` (24h green/white cross sign, toast on pass)
+   - `Gym Coach Noé` (replaced Gym FISIOMAC everywhere, +3 Hearts encounter, first-pass `"¡Hola, Coach!"` speech bubble + bounce)
+   - `Minisúper El Faro` (warm red/yellow corner store, waving clerk, toast on pass)
+   - `Don Martín's Tacos` (original vintage white/navy/gold neighborhood sign, Martín & Cuquita)
+   - `Parroquia Church` (twin towers, soft bell chime on pass)
+   - `Agua Pura El Manantial` (blue glowing garrafón refill kiosk, toast on pass)
+   - `Parque del Barrio` (lit wet basketball court, hoop, bench; ball-bounce sound on Honk, toast on pass)
+   - `Shadowy Alcove` (Hiding Devil super bounty)
+   - `Isaac & Puppy Barto`, `Alejandra`, `Canelita`
+   - `[House Name]` (default `"Home Sweet Home"`, themed `terracotta | cream | pine` & lights `red | emerald | gold`)
+   - Roaming `Officer Carolina` van, moving traffic, rain, puddles, topes, diegetic bag Warmth & Packaging gauges.
+5. **Single Delivery Popup**:
+   - On delivering an order, award Hearts, update care stats, show a celebratory toast, and immediately open ONE consolidated "Next Delivery Order" popup with "Accept Next Delivery" and "End Shift & Join Dinner at [House Name]" (or after Order 4, prompt/ride to `[House Name]`).
+6. **Climax ("Bringing the Love Home")**:
+   - At `[House Name]` under the estrella navideña lantern, open Mr. Homemaker's bag over the selected feast table (`Tamales & Ponche`, `Butter Chicken & Special Naan`, `Hot Pizza & Cocoa`, `Midnight Ramen`, `Classic Roast & Pie`) — every collected Heart rises as glowing golden Christmas fireflies around family & invited guests while Bairan/music swells softly, showing warm localized caption + `From / To / Wish` when set.
+7. **Keepsake Postcard, Archetypes & PNG Export**:
+   - Awards one of the 5 archetypes (`Barto's Best Friend`, `Guardian of Warm Food`, `Light in the Shadows`, `Smooth Midnight Rider`, `Aguascalientes Angel`).
+   - `Save Postcard (PNG)` via Canvas `.toBlob()` with house name, `[X] Hearts of Love Brought Home`, custom wish, stats, archetype badge, festive border, holiday stamp, game URL, and `SUM & SAN LAB • @MrHomemakerShow`.
+
+Let's write `src/main.js` cleanly and carefully.
