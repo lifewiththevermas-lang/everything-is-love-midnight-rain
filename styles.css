@@ -552,10 +552,509 @@ body {
 .dot-chef { background: #ffbe55; }
 .dot-church { background: #e8c696; box-shadow: 0 0 8px rgba(232, 198, 150, 0.7); }
 .dot-police { background: #66b8ff; box-shadow: 0 0 8px #ff5e6c; }
+.dot-spot { background: #8fd8ff; box-shadow: 0 0 6px rgba(143, 216, 255, 0.55); }
 .dot-devil { background: #c98bff; box-shadow: 0 0 8px #ffc24a; }
 .dot-customer { background: #ff6b7a; box-shadow: 0 0 8px #ff6b7a; }
 .dot-kindness { background: #7be8ff; box-shadow: 0 0 8px #7be8ff; }
 .dot-done { background: #66d19e; }
+
+/* Compact EN | ES Language Toggle Pill */
+.lang-pill-btn {
+  height: 42px;
+  padding: 0 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 198, 109, 0.42);
+  background: var(--panel-bg);
+  color: var(--muted);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 26px rgba(5, 9, 22, 0.45);
+  transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.lang-pill-btn:hover {
+  border-color: var(--amber);
+  background: rgba(255, 190, 85, 0.16);
+  transform: translateY(-1px);
+}
+
+.lang-pill-btn .lang-opt.active {
+  color: var(--amber);
+}
+
+.lang-pill-btn .lang-sep {
+  opacity: 0.4;
+}
+
+.info-pill-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 198, 109, 0.35);
+  background: rgba(255, 190, 85, 0.12);
+  color: var(--cream);
+  cursor: pointer;
+  font-size: 0.92rem;
+  display: grid;
+  place-items: center;
+  transition: transform 0.14s ease, border-color 0.16s ease;
+}
+
+.info-pill-btn:hover {
+  border-color: var(--amber);
+  transform: translateY(-1px);
+}
+
+.toast-banner.subtle {
+  background: rgba(14, 22, 44, 0.84);
+  border-color: rgba(178, 214, 255, 0.38);
+  color: #e4eeff;
+  font-size: 0.84rem;
+}
+
+.title-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.title-top-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.title-top-controls .lang-pill-btn {
+  height: 34px;
+  padding: 0 9px;
+  font-size: 0.74rem;
+  border-radius: 10px;
+}
+
+.title-gift-banner {
+  display: inline-block;
+  margin: 10px 0 0;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(255, 190, 85, 0.24), rgba(231, 111, 81, 0.24));
+  border: 1px solid rgba(255, 198, 109, 0.55);
+  color: #ffe8b8;
+  font-size: 0.84rem;
+  font-weight: 800;
+}
+
+.title-secondary-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.personalize-trigger-btn {
+  border-color: rgba(126, 232, 190, 0.48);
+  background: rgba(102, 209, 158, 0.14);
+  color: #d6ffea;
+}
+
+.personalize-trigger-btn:hover {
+  border-color: #7ee8be;
+  background: rgba(102, 209, 158, 0.24);
+}
+
+.title-disclaimer {
+  margin-top: 10px;
+  font-size: 0.72rem;
+  color: rgba(198, 205, 224, 0.76);
+  line-height: 1.4;
+}
+
+/* Personalize & Share Modal + Info Modal + Hidden #admin Telemetry Modal */
+#personalize-overlay,
+#info-overlay {
+  z-index: 45;
+}
+
+#admin-telemetry-overlay {
+  z-index: 55;
+}
+
+.admin-card {
+  width: 100%;
+  max-width: 560px;
+  max-height: 92dvh;
+  overflow-y: auto;
+  background: rgba(12, 18, 36, 0.97);
+  border: 1.5px solid rgba(126, 200, 255, 0.42);
+  border-radius: 22px;
+  padding: 20px 22px 22px;
+  box-shadow: var(--shadow-deep), 0 0 60px rgba(84, 168, 255, 0.16);
+  animation: slipPop 0.22s ease;
+}
+
+.admin-auth-gate {
+  text-align: center;
+  padding: 18px 14px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-lock-icon {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.admin-gate-title {
+  margin: 0;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.18rem;
+  color: var(--cream);
+}
+
+.admin-gate-desc {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.48;
+  color: var(--muted);
+  max-width: 420px;
+}
+
+.admin-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.admin-kpi {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 198, 109, 0.24);
+  border-radius: 14px;
+  padding: 12px 10px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.admin-kpi span {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.admin-kpi strong {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.55rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--amber-soft);
+  line-height: 1.1;
+}
+
+.admin-lang-box {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 198, 109, 0.22);
+  border-radius: 14px;
+  padding: 11px 14px;
+  margin-bottom: 12px;
+}
+
+.admin-lang-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--cream);
+  margin-bottom: 8px;
+}
+
+.admin-lang-track {
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  display: flex;
+}
+
+.admin-lang-en {
+  height: 100%;
+  background: linear-gradient(90deg, #ffbe55, #f4a261);
+  transition: width 0.25s ease;
+}
+
+.admin-lang-es {
+  height: 100%;
+  background: linear-gradient(90deg, #52b788, #7be8ff);
+  transition: width 0.25s ease;
+}
+
+.admin-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.76rem;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+.admin-source-badge {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(102, 209, 158, 0.16);
+  border: 1px solid rgba(102, 209, 158, 0.42);
+  color: #a7f0cb;
+  font-weight: 800;
+  font-size: 0.7rem;
+}
+
+.admin-privacy-note {
+  font-size: 0.74rem;
+  color: rgba(198, 205, 224, 0.78);
+  margin: 0 0 12px;
+  line-height: 1.4;
+}
+
+.admin-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.personalize-card,
+.info-card {
+  width: 100%;
+  max-width: 600px;
+  max-height: 92dvh;
+  overflow-y: auto;
+  background: rgba(14, 21, 42, 0.97);
+  border: 1.5px solid rgba(255, 198, 109, 0.46);
+  border-radius: 22px;
+  padding: 20px 22px 22px;
+  box-shadow: var(--shadow-deep), 0 0 60px rgba(255, 190, 85, 0.16);
+  animation: slipPop 0.24s ease;
+}
+
+.info-card {
+  max-width: 500px;
+}
+
+.personalize-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.pers-desc {
+  margin: 0 0 14px;
+  font-size: 0.86rem;
+  line-height: 1.48;
+  color: var(--muted);
+}
+
+.pers-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pers-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.pers-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--amber-soft);
+  text-align: left;
+}
+
+.pers-field input,
+.pers-field select {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 198, 109, 0.34);
+  background: rgba(9, 15, 32, 0.9);
+  color: var(--cream);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.pers-field input:focus,
+.pers-field select:focus {
+  outline: none;
+  border-color: var(--amber);
+  box-shadow: 0 0 0 2px rgba(255, 190, 85, 0.22);
+}
+
+.pers-wish-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pers-wish-head small {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.pers-preview-box {
+  background: rgba(8, 13, 28, 0.78);
+  border: 1px dashed rgba(255, 198, 109, 0.32);
+  border-radius: 10px;
+  padding: 8px 10px;
+  overflow: hidden;
+}
+
+.pers-url-preview {
+  display: block;
+  font-size: 0.74rem;
+  color: #a8d2ff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pers-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pers-actions .primary-btn {
+  flex: 1 1 160px;
+  padding: 10px 16px;
+  font-size: 0.9rem;
+}
+
+.pers-actions .custom-song-btn {
+  flex: 1 1 120px;
+  text-decoration: none;
+  padding: 9px 12px;
+  font-size: 0.84rem;
+}
+
+.whatsapp-btn {
+  border-color: rgba(76, 224, 150, 0.52);
+  background: rgba(46, 168, 108, 0.18);
+  color: #caffdf;
+}
+
+.pers-status-msg {
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #9bf2c6;
+  background: rgba(102, 209, 158, 0.14);
+  border: 1px solid rgba(102, 209, 158, 0.42);
+  border-radius: 10px;
+  padding: 7px 10px;
+}
+
+.info-list {
+  margin: 0 0 14px;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--cream);
+}
+
+.info-credit {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--amber-soft);
+  text-align: center;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 198, 109, 0.2);
+}
+
+/* Upgraded Keepsake Postcard (Hero Row + Archetype Badge + PNG Export Actions) */
+.postcard-hero-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.postcard-hero-row .postcard-hearts-total {
+  margin-bottom: 0;
+  width: 100%;
+  justify-content: center;
+  padding: 10px 14px;
+}
+
+.postcard-archetype {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: #fff4d6;
+  border: 1.5px solid #e0aa50;
+  text-align: left;
+}
+
+.arch-icon {
+  font-size: 1.65rem;
+  line-height: 1;
+}
+
+.arch-name {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: #6d3111;
+}
+
+.arch-desc {
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: #7c5440;
+}
+
+.postcard-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.postcard-actions .primary-btn {
+  grid-column: 1 / -1;
+}
+
+.postcard-credit {
+  margin-top: 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #8c5e46;
+}
 
 .map-status-line {
   font-size: 0.86rem;
@@ -1762,25 +2261,26 @@ body.touch-controls-on .controls-panel {
   }
 
   .hud-actions {
-    gap: 4px;
+    gap: 3px;
     flex-wrap: nowrap;
   }
 
   .end-trip-btn,
+  .lang-pill-btn,
   .yt-pill-btn,
   .touch-toggle-btn,
   .map-hud-btn,
   .icon-btn {
-    height: 32px;
-    font-size: 0.66rem;
-    padding: 0 6px;
+    height: 31px;
+    font-size: 0.63rem;
+    padding: 0 5px;
     border-radius: 9px;
-    gap: 3px;
+    gap: 2px;
   }
 
   .icon-btn {
-    min-width: 32px;
-    padding: 0 5px;
+    min-width: 30px;
+    padding: 0 4px;
   }
 
   .audio-state-label {
@@ -1789,6 +2289,20 @@ body.touch-controls-on .controls-panel {
 
   .touch-toggle-btn #touch-toggle-label {
     display: none;
+  }
+
+  .yt-pill-btn #yt-btn-label {
+    display: none;
+  }
+
+  .pers-grid,
+  .postcard-hero-row,
+  .admin-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .postcard-actions {
+    grid-template-columns: 1fr;
   }
 
   .bottom-dock {
@@ -1956,6 +2470,7 @@ body.touch-controls-on .controls-panel {
   }
 
   .end-trip-btn,
+  .lang-pill-btn,
   .yt-pill-btn,
   .touch-toggle-btn,
   .map-hud-btn,
@@ -2147,7 +2662,7 @@ body.touch-controls-on .controls-panel {
     font-size: 0.8rem;
   }
 
-  /* Close-up Vignettes (including Casa Verma's Dinner Feast!) in Landscape */
+  /* Close-up Vignettes (including Holiday Feast Climax!) in Landscape */
   .vignette-card {
     max-width: 720px;
     max-height: 95dvh;
@@ -2305,5 +2820,53 @@ body.touch-controls-on .controls-panel {
 
   .p-stat strong {
     font-size: 0.86rem;
+  }
+
+  .postcard-hero-row {
+    gap: 8px;
+    margin-bottom: 7px;
+  }
+
+  .postcard-archetype {
+    padding: 5px 10px;
+    border-radius: 12px;
+  }
+
+  .arch-icon {
+    font-size: 1.25rem;
+  }
+
+  .arch-name {
+    font-size: 0.8rem;
+  }
+
+  .arch-desc {
+    font-size: 0.65rem;
+  }
+
+  .postcard-actions {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .postcard-actions .primary-btn {
+    grid-column: auto;
+  }
+
+  .postcard-actions .secondary-festive-btn,
+  .postcard-actions .primary-btn {
+    min-height: 34px;
+    padding: 6px 8px;
+    font-size: 0.72rem;
+  }
+
+  .postcard-credit {
+    margin-top: 5px;
+    font-size: 0.64rem;
+  }
+
+  .title-disclaimer {
+    margin-top: 5px;
+    font-size: 0.64rem;
   }
 }

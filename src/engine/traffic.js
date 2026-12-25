@@ -90,7 +90,7 @@ export class TrafficManager {
     return closest;
   }
 
-  update(dt, policeVan) {
+  update(dt, policeVan = null) {
     const sprayEvents = [];
 
     for (const v of this.vehicles) {

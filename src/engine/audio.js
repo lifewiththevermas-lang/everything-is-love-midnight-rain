@@ -517,24 +517,36 @@ export class AudioEngine {
     });
   }
 
+  playCoachGreeting() {
+    this._whenReady(() => {
+      if (this.muted) return;
+      const now = this.ctx.currentTime + 0.005;
+      // Cheerful warm rising greeting chime for "¡Hola, Coach!" past Gym Coach Noé
+      [523.25, 659.25, 783.99].forEach((freq, idx) => {
+        this._pluck(freq, now + idx * 0.075, 0.75, 0.11);
+      });
+    });
+  }
+
   playPatrolChirp() {
-    this.init();
-    if (!this.initialized) return;
-    const now = this.ctx.currentTime;
-    // Friendly soft municipal patrol greeting chirp (warm & gentle, never harsh)
-    [0, 0.16].forEach((offset, idx) => {
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(idx === 0 ? 520 : 660, now + offset);
-      osc.frequency.exponentialRampToValueAtTime(idx === 0 ? 640 : 760, now + offset + 0.11);
-      gain.gain.setValueAtTime(0.001, now + offset);
-      gain.gain.linearRampToValueAtTime(0.065, now + offset + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0008, now + offset + 0.12);
-      osc.connect(gain);
-      gain.connect(this.masterGain);
-      osc.start(now + offset);
-      osc.stop(now + offset + 0.14);
+    this._whenReady(() => {
+      if (this.muted) return;
+      const now = this.ctx.currentTime + 0.005;
+      // Friendly soft municipal patrol greeting chirp for Officer Carolina's van
+      [0, 0.16].forEach((offset, idx) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(idx === 0 ? 520 : 660, now + offset);
+        osc.frequency.exponentialRampToValueAtTime(idx === 0 ? 640 : 760, now + offset + 0.11);
+        gain.gain.setValueAtTime(0.001, now + offset);
+        gain.gain.linearRampToValueAtTime(0.07, now + offset + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + offset + 0.12);
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now + offset);
+        osc.stop(now + offset + 0.14);
+      });
     });
   }
 

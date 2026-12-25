@@ -2,6 +2,7 @@ import {
   CITY_BOARD,
   LANDMARKS,
   LANDMARK_LIST,
+  NEIGHBORHOOD_SPOTS,
   OBSTACLES,
   ROAD_Y,
   SHADOW_ALCOVE,
@@ -10,6 +11,7 @@ import {
   VIRTUAL_HEIGHT,
   WORLD_WIDTH,
 } from '../data/shiftData.js';
+import { HOME_THEMES, RIDER_COLORS } from '../data/personalize.js';
 
 export class WorldRenderer {
   constructor(canvas) {
@@ -74,6 +76,7 @@ export class WorldRenderer {
       const cx = cursor + w / 2;
       const overlapsLandmark =
         LANDMARK_LIST.some((lm) => Math.abs(cx - lm.x) < lm.width * 0.54 + w * 0.45) ||
+        NEIGHBORHOOD_SPOTS.some((sp) => Math.abs(cx - sp.x) < sp.width * 0.56 + w * 0.45) ||
         Math.abs(cx - CITY_BOARD.x) < 130 + w * 0.45 ||
         Math.abs(cx - SHADOW_ALCOVE.x) < 110 + w * 0.45;
       if (!overlapsLandmark) {
@@ -215,10 +218,15 @@ export class WorldRenderer {
   render(state) {
     const {
       scooter,
-      policeVan,
+      policeVan = null,
       traffic = [],
       shadowDevil,
       bartoJumpTimer = 0,
+      coachBubbleTimer = 0,
+      coachBubbleText = '¡Hola, Coach! 🙌',
+      homeName = LANDMARKS.home.name,
+      homeTheme = 'terracotta',
+      riderColor = 'red',
       targetLandmarkId,
       helpedEncounters,
       rainIntensity,
@@ -244,8 +252,9 @@ export class WorldRenderer {
 
     // Streetscape
     this._drawFillerBuildings(ctx);
+    this._drawNeighborhoodSpots(ctx);
     this._drawShadowAlcove(ctx, shadowDevil, scooter, policeVan);
-    this._drawLandmarks(ctx, targetLandmarkId, isRideHome, scooter, bartoJumpTimer);
+    this._drawLandmarks(ctx, targetLandmarkId, isRideHome, scooter, bartoJumpTimer, homeName, homeTheme);
     this._drawCityBoard(ctx);
     this._drawPapelPicado(ctx);
     this._drawRoadAndReflections(ctx, helpedEncounters, policeVan, traffic);
@@ -258,7 +267,7 @@ export class WorldRenderer {
     if (policeVan) {
       this._drawPoliceVan(ctx, policeVan, scooter);
     }
-    this._drawScooter(ctx, scooter);
+    this._drawScooter(ctx, scooter, riderColor, coachBubbleTimer, coachBubbleText);
     this._drawStreetlamps(ctx, true); // volumetric glow cones in front
     this._drawParticlesAndTexts(ctx);
 
@@ -612,7 +621,7 @@ export class WorldRenderer {
     ctx.restore();
   }
 
-  _drawShadowAlcove(ctx, shadowDevil, scooter, policeVan) {
+  _drawShadowAlcove(ctx, shadowDevil, scooter, policeVan = null) {
     const ax = SHADOW_ALCOVE.x;
     if (ax < this.cameraX - 200 || ax > this.cameraX + this.width + 200) return;
 
@@ -794,8 +803,186 @@ export class WorldRenderer {
     }
   }
 
-  _drawLandmarks(ctx, targetLandmarkId, isRideHome, scooter, bartoJumpTimer = 0) {
+  _drawNeighborhoodSpots(ctx) {
     const sidewalkY = ROAD_Y - 14;
+    for (const sp of NEIGHBORHOOD_SPOTS) {
+      const left = sp.x - sp.width / 2;
+      if (left + sp.width < this.cameraX - 140 || left > this.cameraX + this.width + 140) {
+        continue;
+      }
+      const topY = sidewalkY - sp.height;
+
+      if (sp.type === 'oxxo') {
+        // Warm glowing 24h corner convenience store
+        ctx.fillStyle = '#E8DFCF';
+        ctx.fillRect(left, topY, sp.width, sp.height);
+        ctx.fillStyle = 'rgba(12, 18, 36, 0.36)';
+        ctx.fillRect(left, topY, sp.width, sp.height);
+        // Signature crimson & warm yellow corner-store fascia band
+        ctx.fillStyle = '#C9383E';
+        ctx.fillRect(left - 4, topY, sp.width + 8, 22);
+        ctx.fillStyle = '#F5C142';
+        ctx.fillRect(left - 4, topY + 22, sp.width + 8, 7);
+        // Illuminated sign badge
+        ctx.fillStyle = '#B82830';
+        ctx.strokeStyle = '#FFE499';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(sp.x - 42, topY + 4, 84, 18, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#FFF9E8';
+        ctx.font = '900 11px Nunito, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('OXXO 24h', sp.x, topY + 17);
+        // Bright glowing convenience glass windows & door
+        ctx.fillStyle = 'rgba(255, 232, 178, 0.78)';
+        ctx.fillRect(left + 12, topY + 46, sp.width - 24, 92);
+        const og = ctx.createRadialGradient(sp.x, topY + 95, 10, sp.x, topY + 95, 105);
+        og.addColorStop(0, 'rgba(255, 222, 146, 0.34)');
+        og.addColorStop(1, 'rgba(255, 200, 100, 0)');
+        ctx.fillStyle = og;
+        ctx.beginPath();
+        ctx.arc(sp.x, topY + 95, 105, 0, Math.PI * 2);
+        ctx.fill();
+        // Door divider & shelves silhouette
+        ctx.strokeStyle = '#384660';
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(sp.x - 16, sidewalkY - 68, 32, 68);
+        ctx.fillStyle = 'rgba(54, 62, 84, 0.36)';
+        ctx.fillRect(left + 18, topY + 66, 26, 8);
+        ctx.fillRect(left + 18, topY + 84, 26, 8);
+        ctx.fillRect(left + sp.width - 44, topY + 66, 26, 8);
+        ctx.fillRect(left + sp.width - 44, topY + 84, 26, 8);
+      } else if (sp.type === 'water') {
+        // Agua Pura El Manantial — cozy illuminated aqua purified water station
+        ctx.fillStyle = '#2A4E6E';
+        ctx.fillRect(left, topY, sp.width, sp.height);
+        ctx.fillStyle = 'rgba(10, 18, 36, 0.32)';
+        ctx.fillRect(left, topY, sp.width, sp.height);
+        ctx.fillStyle = '#17324D';
+        ctx.fillRect(left - 4, topY - 6, sp.width + 8, 12);
+        // Aqua neon fascia sign
+        ctx.fillStyle = '#122940';
+        ctx.strokeStyle = '#6CE2FF';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(left + 8, topY + 12, sp.width - 16, 28, 7);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#D9F8FF';
+        ctx.font = '800 9.5px Nunito, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('💧 AGUA PURA', sp.x, topY + 25);
+        ctx.font = '700 8px Nunito, sans-serif';
+        ctx.fillStyle = '#8FE8FF';
+        ctx.fillText('EL MANANTIAL', sp.x, topY + 35);
+        // Glowing blue garrafón dispenser alcove
+        const wg = ctx.createRadialGradient(sp.x, sidewalkY - 46, 8, sp.x, sidewalkY - 46, 78);
+        wg.addColorStop(0, 'rgba(102, 224, 255, 0.45)');
+        wg.addColorStop(1, 'rgba(102, 224, 255, 0)');
+        ctx.fillStyle = wg;
+        ctx.beginPath();
+        ctx.arc(sp.x, sidewalkY - 46, 78, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#B8F2FF';
+        ctx.beginPath();
+        ctx.roundRect(sp.x - 24, sidewalkY - 68, 48, 52, 8);
+        ctx.fill();
+        // Little blue garrafón silhouette
+        ctx.fillStyle = '#3DA7D6';
+        ctx.beginPath();
+        ctx.roundRect(sp.x - 10, sidewalkY - 42, 20, 22, 5);
+        ctx.fill();
+      } else if (sp.type === 'park') {
+        // Parque del Barrio — wet midnight trees, colonial wrought-iron bench & festive fairy-lit canopy
+        // Low colonial stone park wall
+        ctx.fillStyle = '#53454E';
+        ctx.fillRect(left + 4, sidewalkY - 22, sp.width - 8, 22);
+        ctx.fillStyle = '#73616C';
+        ctx.fillRect(left, sidewalkY - 26, sp.width, 6);
+        // Two leafy trees with gentle swaying canopies
+        [-42, 42].forEach((dx, idx) => {
+          const tx = sp.x + dx;
+          ctx.fillStyle = '#3B2823';
+          ctx.fillRect(tx - 5, sidewalkY - 94, 10, 74);
+          ctx.fillStyle = idx === 0 ? '#1F4B43' : '#25564C';
+          ctx.beginPath();
+          ctx.arc(tx, sidewalkY - 110, 34, 0, Math.PI * 2);
+          ctx.arc(tx - 16, sidewalkY - 96, 22, 0, Math.PI * 2);
+          ctx.arc(tx + 16, sidewalkY - 96, 22, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        // Warm fairy lights strung between park trees
+        this._drawFairyLightStrand(ctx, sp.x - 42, sidewalkY - 96, sp.x + 42, sidewalkY - 96, 12, 7, 23);
+        // Wooden & iron park bench in center
+        ctx.fillStyle = '#7A4630';
+        ctx.fillRect(sp.x - 24, sidewalkY - 38, 48, 6);
+        ctx.fillRect(sp.x - 24, sidewalkY - 30, 48, 5);
+        ctx.fillStyle = '#1D2234';
+        ctx.fillRect(sp.x - 20, sidewalkY - 38, 4, 16);
+        ctx.fillRect(sp.x + 16, sidewalkY - 38, 4, 16);
+        // Subtle park sign plaque
+        ctx.fillStyle = 'rgba(18, 28, 42, 0.86)';
+        ctx.strokeStyle = 'rgba(142, 224, 174, 0.55)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(sp.x - 54, sidewalkY - 72, 108, 20, 6);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#D8F5E3';
+        ctx.font = '700 9.5px Nunito, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Parque del Barrio', sp.x, sidewalkY - 58.5);
+      } else if (sp.type === 'pharmacy') {
+        // Farmacia La Esperanza — cozy warm storefront with glowing emerald cross
+        ctx.fillStyle = '#33525B';
+        ctx.fillRect(left, topY, sp.width, sp.height);
+        ctx.fillStyle = 'rgba(10, 18, 34, 0.34)';
+        ctx.fillRect(left, topY, sp.width, sp.height);
+        ctx.fillStyle = '#203842';
+        ctx.fillRect(left - 4, topY - 8, sp.width + 8, 12);
+        // Glowing emerald pharmacy cross
+        const gx = sp.x + 48;
+        const gy = topY + 31;
+        const fg = ctx.createRadialGradient(gx, gy, 3, gx, gy, 34);
+        fg.addColorStop(0, 'rgba(92, 238, 164, 0.65)');
+        fg.addColorStop(1, 'rgba(92, 238, 164, 0)');
+        ctx.fillStyle = fg;
+        ctx.beginPath();
+        ctx.arc(gx, gy, 34, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#5CEEA4';
+        ctx.fillRect(gx - 3.2, gy - 10, 6.4, 20);
+        ctx.fillRect(gx - 10, gy - 3.2, 20, 6.4);
+        // Sign plaque: Farmacia La Esperanza
+        ctx.fillStyle = '#122633';
+        ctx.strokeStyle = '#6CE6AE';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(left + 8, topY + 14, 94, 30, 6);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#E6FFF2';
+        ctx.font = '800 8.5px Nunito, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('FARMACIA', left + 55, topY + 26);
+        ctx.fillStyle = '#8CF5C4';
+        ctx.font = '700 7.6px Nunito, sans-serif';
+        ctx.fillText('LA ESPERANZA', left + 55, topY + 37);
+        // Warm lit pharmacy counter window
+        ctx.fillStyle = 'rgba(255, 240, 198, 0.78)';
+        ctx.fillRect(left + 16, topY + 60, sp.width - 32, 76);
+        ctx.strokeStyle = '#1D3340';
+        ctx.lineWidth = 2.4;
+        ctx.strokeRect(sp.x - 16, sidewalkY - 68, 32, 68);
+      }
+    }
+  }
+
+  _drawLandmarks(ctx, targetLandmarkId, isRideHome, scooter, bartoJumpTimer = 0, homeName = LANDMARKS.home.name, homeTheme = 'terracotta') {
+    const sidewalkY = ROAD_Y - 14;
+    const themePalette = HOME_THEMES[homeTheme] || HOME_THEMES.terracotta;
     for (const lm of LANDMARK_LIST) {
       const left = lm.x - lm.width / 2;
       if (left + lm.width < this.cameraX - 160 || left > this.cameraX + this.width + 160) {
@@ -803,6 +990,10 @@ export class WorldRenderer {
       }
       const topY = sidewalkY - lm.height;
       const isTarget = targetLandmarkId === lm.id;
+      const displayName = lm.id === 'home' ? homeName : lm.name;
+      const wallColor = lm.id === 'home' ? themePalette.wallColor : lm.wallColor;
+      const trimColor = lm.id === 'home' ? themePalette.trimColor : lm.trimColor;
+      const roofColor = lm.id === 'home' ? themePalette.roofColor : lm.roofColor;
 
       // Active target golden beacon behind building
       if (isTarget) {
@@ -817,15 +1008,15 @@ export class WorldRenderer {
       }
 
       // Facade
-      ctx.fillStyle = lm.wallColor;
+      ctx.fillStyle = wallColor;
       ctx.fillRect(left, topY, lm.width, lm.height);
       ctx.fillStyle = 'rgba(11, 17, 36, 0.34)';
       ctx.fillRect(left, topY, lm.width, lm.height);
 
       // Decorative trim & terracotta tiled roof
-      ctx.fillStyle = lm.roofColor;
+      ctx.fillStyle = roofColor;
       ctx.fillRect(left - 10, topY - 14, lm.width + 20, 18);
-      ctx.fillStyle = lm.trimColor;
+      ctx.fillStyle = trimColor;
       ctx.fillRect(left - 4, topY + 4, lm.width + 8, 5);
 
       // Landmark-specific details
@@ -1088,9 +1279,8 @@ export class WorldRenderer {
         this._drawNochebuenaPot(ctx, left + 18, sidewalkY, 0.95);
         this._drawNochebuenaPot(ctx, left + lm.width - 18, sidewalkY, 0.95);
       } else if (lm.type === 'chef') {
-        // Authentic Don Martín's Tacos storefront (Martín & Cuquita · Desde 1995)
-        // Custom Circular Illuminated Don Martín's Tacos Sign prominently mounted above roof eave!
-        this._drawTacosGamaSign(ctx, lm.x, topY - 46, 48);
+        // Cozy original neighborhood Don Martín's Tacos storefront (Martín & Diana)
+        this._drawDonMartinsSign(ctx, lm.x, topY - 46);
 
         // Warm striped awning + steaming open kitchen counter
         for (let i = 0; i < 8; i++) {
@@ -1112,7 +1302,7 @@ export class WorldRenderer {
         ctx.arc(lm.x, topY + 136, 145, 0, Math.PI * 2);
         ctx.fill();
 
-        // Martín & Cuquita warm silhouettes side-by-side inside Don Martín's Tacos window
+        // Martín & Diana warm silhouettes side-by-side inside Don Martín's Tacos window
         // Martín (left)
         ctx.fillStyle = '#4B281E';
         ctx.beginPath();
@@ -1123,7 +1313,7 @@ export class WorldRenderer {
         ctx.beginPath();
         ctx.arc(lm.x - 24, topY + 116, 11, 0, Math.PI * 2);
         ctx.fill();
-        // Cuquita (right)
+        // Diana (right)
         ctx.fillStyle = '#4B281E';
         ctx.beginPath();
         ctx.arc(lm.x + 24, topY + 134, 11.5, 0, Math.PI * 2);
@@ -1142,7 +1332,7 @@ export class WorldRenderer {
           ctx.fill();
         }
       } else if (lm.type === 'home') {
-        // Warm porch overhang & glowing doorway where Suman awaits
+        // Warm porch overhang & glowing doorway welcoming Mr. Homemaker home
         ctx.fillStyle = '#FFE29E';
         ctx.beginPath();
         ctx.roundRect(lm.x - 24, sidewalkY - 82, 48, 82, [22, 22, 0, 0]);
@@ -1164,8 +1354,7 @@ export class WorldRenderer {
         ctx.stroke();
         this._drawEstrellaNavidena(ctx, starX, starY, isRideHome ? 15 : 12);
 
-        // Suman silhouette waiting by a warm porch lantern & welcoming golden fireflies during Ride Home!
-        // Warm hanging porch lantern
+        // Welcoming silhouettes waiting by a warm porch lantern & golden fireflies during Ride Home!
         const lanX = lm.x + 38;
         const lanY = sidewalkY - 96;
         ctx.strokeStyle = '#3B231B';
@@ -1187,14 +1376,12 @@ export class WorldRenderer {
         ctx.fill();
 
         if (isRideHome) {
-          // Both Sandeep & Suman welcoming Mr. Homemaker home at Home Sweet Home!
-          // Sandeep (left)
+          // Family & loved ones welcoming Mr. Homemaker home!
           ctx.fillStyle = '#362A38';
           ctx.beginPath();
           ctx.arc(lm.x - 9, sidewalkY - 56, 8.5, 0, Math.PI * 2);
           ctx.fill();
           ctx.fillRect(lm.x - 16, sidewalkY - 46, 14, 40);
-          // Suman (right)
           ctx.fillStyle = '#5C2932';
           ctx.beginPath();
           ctx.arc(lm.x + 9, sidewalkY - 52, 8.5, 0, Math.PI * 2);
@@ -1207,7 +1394,7 @@ export class WorldRenderer {
           ctx.closePath();
           ctx.fill();
 
-          // Drifting golden fireflies welcoming Mr. Homemaker home to Suman!
+          // Drifting golden fireflies welcoming Mr. Homemaker home!
           for (let f = 0; f < 14; f++) {
             const fx = lm.x - 110 + ((f * 37) % 220) + Math.sin(this.time * 1.8 + f * 1.3) * 18;
             const fy = sidewalkY - 35 - ((f * 29) % 130) + Math.cos(this.time * 2.2 + f) * 12;
@@ -1364,7 +1551,7 @@ export class WorldRenderer {
 
       // Signboard plaque (skip redundant bar on Gym Coach Noé which has its own glowing marquee)
       if (lm.type !== 'gym') {
-        const plaqueW = Math.max(188, lm.name.length * 7.8 + 26);
+        const plaqueW = Math.max(188, displayName.length * 7.8 + 28);
         ctx.fillStyle = 'rgba(20, 24, 42, 0.85)';
         ctx.strokeStyle = isTarget ? '#FFBE55' : 'rgba(255, 209, 130, 0.45)';
         ctx.lineWidth = isTarget ? 2 : 1;
@@ -1376,13 +1563,13 @@ export class WorldRenderer {
         ctx.fillStyle = isTarget ? '#FFE3A4' : '#E8DFC8';
         ctx.font = '700 12px Nunito, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(lm.name, lm.x, topY + 31);
+        ctx.fillText(displayName, lm.x, topY + 31);
       }
 
       // Floating glowing chevron marker when active target
       if (isTarget) {
         const bob = Math.sin(this.time * 4.5) * 7;
-        const my = (lm.type === 'chef' ? topY - 116 : topY - 40) + bob;
+        const my = (lm.type === 'chef' ? topY - 102 : topY - 40) + bob;
         ctx.fillStyle = '#FFBE55';
         ctx.beginPath();
         ctx.moveTo(lm.x, my + 16);
@@ -1394,116 +1581,91 @@ export class WorldRenderer {
     }
   }
 
-  _drawTacosGamaSign(ctx, cx, cy, r = 48) {
-    // Authentic straight-on glowing circular Don Martín's Tacos sign (de Martín & Cuquita · desde 1995)
+  _drawDonMartinsSign(ctx, cx, cy) {
+    // Cozy original neighborhood marquee sign for Don Martín's Tacos (Martín & Diana)
+    // Warm vintage white / deep navy / gold styling with a glowing taco crest
     ctx.save();
     ctx.translate(cx, cy);
 
-    // Subtle mounting brackets down into the storefront roof
-    ctx.fillStyle = '#2B242B';
-    ctx.fillRect(-16, r - 4, 6, 16);
-    ctx.fillRect(10, r - 4, 6, 16);
-
-    // Warm white illuminated outer glow halo
-    const glow = ctx.createRadialGradient(0, 0, r * 0.4, 0, 0, r * 1.9);
-    glow.addColorStop(0, 'rgba(255, 247, 224, 0.65)');
-    glow.addColorStop(0.55, 'rgba(255, 226, 152, 0.22)');
-    glow.addColorStop(1, 'rgba(255, 210, 120, 0)');
-    ctx.fillStyle = glow;
-    ctx.beginPath();
-    ctx.arc(0, 0, r * 1.9, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Warm white illuminated circular sign body
-    ctx.fillStyle = '#FFFDF5';
-    ctx.beginPath();
-    ctx.arc(0, 0, r, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Double dark-navy curved border arcs along sides and bottom
+    const w = 166;
+    const h = 68;
     const navy = '#162852';
     const gold = '#D99B2B';
+
+    // Mounting brackets down into the roof eave
+    ctx.fillStyle = '#2B242B';
+    ctx.fillRect(-44, h / 2 - 2, 6, 16);
+    ctx.fillRect(38, h / 2 - 2, 6, 16);
+
+    // Warm golden outer halo
+    const glow = ctx.createRadialGradient(0, 0, 22, 0, 0, 108);
+    glow.addColorStop(0, 'rgba(255, 245, 214, 0.62)');
+    glow.addColorStop(0.55, 'rgba(255, 218, 132, 0.22)');
+    glow.addColorStop(1, 'rgba(255, 200, 105, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(0, 0, 108, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Vintage illuminated cream-white scalloped signboard
+    ctx.fillStyle = '#FFFDF4';
     ctx.strokeStyle = navy;
-    ctx.lineCap = 'round';
-    // Outer arc (sweeps left side -> bottom -> right side)
     ctx.lineWidth = 3.2;
     ctx.beginPath();
-    ctx.arc(0, 0, r - 3.5, -0.32, Math.PI + 0.32);
-    ctx.stroke();
-    // Inner matching parallel arc
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.arc(0, 0, r - 8.2, -0.22, Math.PI + 0.22);
-    ctx.stroke();
-    // Top delicate gold accent rim
-    ctx.strokeStyle = 'rgba(217, 155, 43, 0.55)';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.arc(0, 0, r - 3.5, Math.PI + 0.42, Math.PI * 2 - 0.42);
+    ctx.roundRect(-w / 2, -h / 2, w, h, 16);
+    ctx.fill();
     ctx.stroke();
 
-    // Stylized golden-trimmed taco icon centered at the top
+    // Inner delicate gold marquee frame
+    ctx.strokeStyle = gold;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.roundRect(-w / 2 + 5, -h / 2 + 5, w - 10, h - 10, 12);
+    ctx.stroke();
+
+    // Corner decorative gold diamond studs
+    [[-w / 2 + 12, -h / 2 + 12], [w / 2 - 12, -h / 2 + 12], [-w / 2 + 12, h / 2 - 12], [w / 2 - 12, h / 2 - 12]].forEach(([dx, dy]) => {
+      ctx.fillStyle = gold;
+      ctx.beginPath();
+      ctx.arc(dx, dy, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Stylized golden taco crest at top center
     ctx.save();
-    ctx.translate(0, -r * 0.62);
-    // Green cilantro & red salsa filling peeks
+    ctx.translate(0, -18);
     ctx.fillStyle = '#2E8B57';
     ctx.beginPath();
-    ctx.arc(-5, -3, 3.2, 0, Math.PI * 2);
-    ctx.arc(4, -3.5, 3.2, 0, Math.PI * 2);
+    ctx.arc(-4.5, -2.5, 2.8, 0, Math.PI * 2);
+    ctx.arc(4, -3, 2.8, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#D93B48';
     ctx.beginPath();
-    ctx.arc(0, -4.5, 2.8, 0, Math.PI * 2);
+    ctx.arc(0, -4, 2.4, 0, Math.PI * 2);
     ctx.fill();
-    // Folded golden taco shell with dark-navy outline
     ctx.fillStyle = '#F2B944';
     ctx.strokeStyle = navy;
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.arc(0, 2, 12, Math.PI, 0);
+    ctx.arc(0, 2, 10.5, Math.PI, 0);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
     ctx.restore();
 
-    // • TAQUERÍA • lettering
-    ctx.fillStyle = navy;
-    ctx.font = '800 8.5px Nunito, sans-serif';
+    // Bold vintage "DON MARTÍN'S TACOS" lettering with soft gold shadow
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('• TAQUERÍA •', 0, -15.5);
-
-    // Large bold dark-navy DON MARTÍN lettering with crisp gold drop-shadow
-    ctx.font = '900 11.5px Fraunces, Georgia, serif';
+    ctx.font = '900 16px Fraunces, Georgia, serif';
     ctx.fillStyle = gold;
-    ctx.fillText('DON MARTÍN', 1.2, 4.2);
+    ctx.fillText("DON MARTÍN'S", 1.2, 2.2);
     ctx.fillStyle = navy;
-    ctx.fillText('DON MARTÍN', 0, 3);
+    ctx.fillText("DON MARTÍN'S", 0, 1);
 
-    // Curved horizontal divider lines framing DE MARTIN & CUQUITA cleanly inside the inner arc
-    ctx.strokeStyle = gold;
-    ctx.lineWidth = 1.1;
-    ctx.beginPath();
-    ctx.moveTo(-25, 14);
-    ctx.quadraticCurveTo(0, 16.5, 25, 14);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(-22, 24.5);
-    ctx.quadraticCurveTo(0, 27, 22, 24.5);
-    ctx.stroke();
-
-    ctx.fillStyle = navy;
-    ctx.font = '800 5.7px Nunito, sans-serif';
-    ctx.fillText('DE MARTIN & CUQUITA', 0, 19.8);
-
-    // Dark-navy ribbon badge at bottom reading "desde 1995"
-    ctx.fillStyle = navy;
-    ctx.beginPath();
-    ctx.roundRect(-24, 29.5, 48, 11.5, 5.5);
-    ctx.fill();
-    ctx.fillStyle = '#FFFDF5';
-    ctx.font = '700 6.6px Nunito, sans-serif';
-    ctx.fillText('desde 1995', 0, 35.5);
+    // Subtitle line: • TACOS • MARTÍN & DIANA •
+    ctx.fillStyle = '#A8482F';
+    ctx.font = '800 8px Nunito, sans-serif';
+    ctx.fillText('• TACOS • MARTÍN & DIANA •', 0, 18.5);
 
     ctx.restore();
   }
@@ -1661,14 +1823,10 @@ export class WorldRenderer {
     ctx.beginPath();
     ctx.roundRect(-58, -56, 114, 46, [12, 18, 6, 6]);
     ctx.fill();
-
-    // Cream upper band
     ctx.fillStyle = '#ECE4D2';
     ctx.beginPath();
     ctx.roundRect(-56, -54, 104, 20, [10, 14, 0, 0]);
     ctx.fill();
-
-    // Gold municipal trim stripe
     ctx.fillStyle = '#E6B34B';
     ctx.fillRect(-57, -33, 112, 4);
 
@@ -1691,7 +1849,6 @@ export class WorldRenderer {
     ctx.fillRect(17, -48, 15, 4);
     ctx.fillRect(25, -45, 7, 2);
 
-    // Rear side window
     ctx.fillStyle = 'rgba(130, 168, 210, 0.35)';
     ctx.beginPath();
     ctx.roundRect(-48, -50, 44, 16, 4);
@@ -1699,7 +1856,7 @@ export class WorldRenderer {
 
     // "POLICÍA" side lettering
     ctx.save();
-    ctx.scale(policeVan.facing, 1); // keep text readable regardless of travel direction
+    ctx.scale(policeVan.facing, 1);
     ctx.fillStyle = '#F7E7C4';
     ctx.font = '800 9.5px Nunito, sans-serif';
     ctx.textAlign = 'center';
@@ -1718,7 +1875,6 @@ export class WorldRenderer {
     ctx.roundRect(3, -65, 11, 5, 2);
     ctx.fill();
 
-    // Subtle radial halo around roof lights
     const lGlow = ctx.createRadialGradient(2, -63, 2, 2, -63, 44);
     lGlow.addColorStop(0, redOn ? 'rgba(255, 96, 114, 0.42)' : 'rgba(92, 172, 255, 0.42)');
     lGlow.addColorStop(1, 'rgba(92, 172, 255, 0)');
@@ -1727,10 +1883,9 @@ export class WorldRenderer {
     ctx.arc(2, -63, 44, 0, Math.PI * 2);
     ctx.fill();
 
-    // Small festive pine wreath mounted on the front grille of Officer Carolina's police van!
+    // Festive pine wreath mounted on front grille of Officer Carolina's patrol van
     this._drawPineWreath(ctx, 54, -22, 7.5);
 
-    // Wheels
     [-34, 34].forEach((wx) => {
       ctx.save();
       ctx.translate(wx, -10);
@@ -2005,7 +2160,7 @@ export class WorldRenderer {
     }
   }
 
-  _drawRoadAndReflections(ctx, helpedEncounters, policeVan, traffic = []) {
+  _drawRoadAndReflections(ctx, helpedEncounters, policeVan = null, traffic = []) {
     // Sidewalk curb
     ctx.fillStyle = '#2A304A';
     ctx.fillRect(0, ROAD_Y - 14, WORLD_WIDTH, 16);
@@ -2064,29 +2219,16 @@ export class WorldRenderer {
       });
     }
 
-    // Subtle red & blue wet-puddle reflections underneath Officer Carolina's roaming police van
+    // Subtle red-and-blue wet-puddle reflections beneath Officer Carolina's roaming police van
     if (policeVan && policeVan.x > this.cameraX - 240 && policeVan.x < this.cameraX + this.width + 240) {
       const redPhase = Math.sin(policeVan.lightTime * 8.5) > 0;
-      const pGlow = ctx.createRadialGradient(
-        policeVan.x,
-        ROAD_Y + 24,
-        6,
-        policeVan.x,
-        ROAD_Y + 26,
-        105
-      );
-      pGlow.addColorStop(
-        0,
-        redPhase ? 'rgba(255, 92, 112, 0.28)' : 'rgba(84, 168, 255, 0.28)'
-      );
-      pGlow.addColorStop(
-        0.5,
-        redPhase ? 'rgba(84, 168, 255, 0.12)' : 'rgba(255, 92, 112, 0.12)'
-      );
-      pGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.fillStyle = pGlow;
+      const col = redPhase ? 'rgba(255, 84, 102, 0.28)' : 'rgba(84, 166, 255, 0.28)';
+      const pRef = ctx.createRadialGradient(policeVan.x, ROAD_Y + 30, 8, policeVan.x, ROAD_Y + 32, 92);
+      pRef.addColorStop(0, col);
+      pRef.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = pRef;
       ctx.beginPath();
-      ctx.ellipse(policeVan.x, ROAD_Y + 28, 102, 26, 0, 0, Math.PI * 2);
+      ctx.ellipse(policeVan.x, ROAD_Y + 32, 86, 26, 0, 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -2246,7 +2388,7 @@ export class WorldRenderer {
         ctx.beginPath();
         ctx.ellipse(enc.x + 6 + shiver, baseY - 19, 3, 5, 0.3, 0, Math.PI * 2);
         ctx.fill();
-      } else if (enc.id === 'fisiomac_member') {
+      } else if (enc.id === 'gym_coach_noe_member') {
         // Late-night Gym Coach Noé member outside the entrance with gym duffel / towel
         ctx.fillStyle = helped ? '#48C7B2' : '#3C5E78';
         ctx.beginPath();
@@ -2377,10 +2519,11 @@ export class WorldRenderer {
     }
   }
 
-  _drawScooter(ctx, scooter) {
+  _drawScooter(ctx, scooter, riderColor = 'red', coachBubbleTimer = 0, coachBubbleText = '¡Hola, Coach! 🙌') {
     const sx = scooter.x;
     const groundY = ROAD_Y + 14;
     const sy = groundY - scooter.hopY;
+    const riderPalette = RIDER_COLORS[riderColor] || RIDER_COLORS.red;
 
     // Ground shadow
     const shadowScale = Math.max(0.55, 1 - scooter.hopY / 95);
@@ -2649,10 +2792,9 @@ export class WorldRenderer {
       ctx.restore();
     }
 
-    // Mr. Homemaker (warm mustard raincoat, cozy scarf, round helmet)
-    // Flowing red scarf
+    // Mr. Homemaker (warm mustard raincoat, personalized scarf, round helmet & Santa hat)
     const scarfWave = Math.sin(this.time * 9) * (3 + scooter.speedRatio * 5);
-    ctx.strokeStyle = '#E05A4F';
+    ctx.strokeStyle = riderPalette.scarf;
     ctx.lineWidth = 5;
     ctx.lineCap = 'round';
     ctx.beginPath();
@@ -2682,15 +2824,15 @@ export class WorldRenderer {
     // Friendly mustache
     ctx.fillStyle = '#3B251B';
     ctx.fillRect(6, -63, 6, 2.5);
-    // Warm cream helmet topped with Mr. Homemaker's cozy red Santa hat!
+    // Warm cream helmet topped with Mr. Homemaker's festive Santa hat!
     ctx.fillStyle = '#F7EAD2';
     ctx.beginPath();
     ctx.arc(1, -67, 11.5, Math.PI * 0.95, Math.PI * 2.08);
     ctx.fill();
-    // Cozy red Santa hat leaning slightly back with speed
+    // Festive Santa hat leaning slightly back with speed (reflects personalized color!)
     const hatTipX = -13 - scooter.speedRatio * 5;
     const hatTipY = -78 + Math.sin(this.time * 7) * 1.5;
-    ctx.fillStyle = '#D93644';
+    ctx.fillStyle = riderPalette.hat;
     ctx.beginPath();
     ctx.moveTo(-10, -72);
     ctx.quadraticCurveTo(2, -88, 11, -72);
@@ -2719,6 +2861,39 @@ export class WorldRenderer {
     }
 
     ctx.restore();
+
+    // Celebratory loud speech bubble when passing Gym Coach Noé for the first time!
+    if (coachBubbleTimer > 0) {
+      const fade = Math.min(1, coachBubbleTimer * 2.2);
+      const bob = Math.sin(this.time * 10) * 3;
+      const bx = sx;
+      const by = sy - 114 + bob;
+      ctx.save();
+      ctx.globalAlpha = fade;
+      ctx.font = '800 13.5px Nunito, sans-serif';
+      const tw = ctx.measureText(coachBubbleText).width;
+      const bw = Math.max(122, tw + 26);
+      ctx.fillStyle = 'rgba(255, 250, 236, 0.96)';
+      ctx.strokeStyle = '#48C7B2';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.roundRect(bx - bw / 2, by - 16, bw, 30, 14);
+      ctx.fill();
+      ctx.stroke();
+      // Speech tail
+      ctx.fillStyle = 'rgba(255, 250, 236, 0.96)';
+      ctx.beginPath();
+      ctx.moveTo(bx - 6, by + 13);
+      ctx.lineTo(bx + 6, by + 13);
+      ctx.lineTo(bx, by + 22);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#142A3A';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(coachBubbleText, bx, by - 1);
+      ctx.restore();
+    }
   }
 
   _drawParticlesAndTexts(ctx) {

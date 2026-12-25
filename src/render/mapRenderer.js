@@ -2,12 +2,14 @@ import {
   CITY_BOARD,
   LANDMARKS,
   LANDMARK_LIST,
+  NEIGHBORHOOD_SPOTS,
   ORDERS,
   SHADOW_ALCOVE,
   STREETLAMP_POSITIONS,
   STREET_ENCOUNTERS,
   WORLD_WIDTH,
 } from '../data/shiftData.js';
+import { getStrings } from '../data/i18n.js';
 
 export class MapRenderer {
   constructor(minimapCanvas, townMapCanvas) {
@@ -93,15 +95,12 @@ export class MapRenderer {
     ctx.translate(x, y);
     ctx.scale(scale, scale);
     ctx.fillStyle = '#E8C696';
-    // Twin towers + nave
     ctx.fillRect(-8, -7, 4, 14);
     ctx.fillRect(4, -7, 4, 14);
     ctx.fillRect(-4, -3, 8, 10);
-    // Tiny crosses
     ctx.fillStyle = '#FFF2C8';
     ctx.fillRect(-6.5, -10, 1.2, 3);
     ctx.fillRect(5.5, -10, 1.2, 3);
-    // Glowing stained-glass dot
     ctx.fillStyle = '#E85D75';
     ctx.beginPath();
     ctx.arc(0, 1, 2.2, 0, Math.PI * 2);
@@ -128,7 +127,6 @@ export class MapRenderer {
     ctx.arc(0, 0, 7.2, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    // Crisp miniature dumbbell emblem
     ctx.fillStyle = '#E8FFFB';
     ctx.fillRect(-4.6, -1, 9.2, 2);
     ctx.fillRect(-5.4, -3.2, 2.2, 6.4);
@@ -148,7 +146,6 @@ export class MapRenderer {
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(scale, scale);
-    // Dark horned silhouette
     ctx.fillStyle = '#1E152E';
     ctx.strokeStyle = discovered ? '#FFCA68' : '#C98BFF';
     ctx.lineWidth = 1.2;
@@ -156,7 +153,6 @@ export class MapRenderer {
     ctx.arc(0, 1, 6, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    // Tiny horns
     ctx.fillStyle = '#C94B5C';
     ctx.beginPath();
     ctx.moveTo(-4, -3);
@@ -170,7 +166,6 @@ export class MapRenderer {
     ctx.lineTo(1.5, -5);
     ctx.closePath();
     ctx.fill();
-    // Glowing amber eyes
     ctx.fillStyle = '#FFC24A';
     ctx.beginPath();
     ctx.arc(-2.2, 0.5, 1.3, 0, Math.PI * 2);
@@ -199,10 +194,33 @@ export class MapRenderer {
     ctx.roundRect(-8, -4.5, 16, 9, 3);
     ctx.fill();
     ctx.stroke();
-    // Alternating lightbar dot
     ctx.fillStyle = redOn ? '#FF5E6C' : '#66B8FF';
     ctx.beginPath();
     ctx.arc(0, -5.5, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  _drawSpotDot(ctx, x, y, type, scale = 1) {
+    const colors = {
+      oxxo: 'rgba(244, 179, 80, 0.72)',
+      water: 'rgba(104, 208, 242, 0.72)',
+      park: 'rgba(104, 196, 138, 0.72)',
+      pharmacy: 'rgba(116, 224, 166, 0.72)',
+    };
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    ctx.fillStyle = 'rgba(16, 24, 44, 0.85)';
+    ctx.strokeStyle = colors[type] || 'rgba(196, 206, 224, 0.65)';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = colors[type] || 'rgba(196, 206, 224, 0.85)';
+    ctx.beginPath();
+    ctx.arc(0, 0, 2, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
@@ -287,6 +305,7 @@ export class MapRenderer {
     const h = this.minimapCanvas.height;
     ctx.clearRect(0, 0, w, h);
 
+    const homeLabel = state.homeName || LANDMARKS.home.shortName;
     const cssWidth = this.minimapCanvas.getBoundingClientRect().width || w;
     const compact = cssWidth < 245;
     const padL = compact ? 18 : 24;
@@ -310,6 +329,12 @@ export class MapRenderer {
       ctx.beginPath();
       ctx.arc(mx, roadY, 1.2, 0, Math.PI * 2);
       ctx.fill();
+    }
+
+    // Muted neighborhood spot markers (OXXO, Agua Pura, Parque, Farmacia)
+    for (const spot of NEIGHBORHOOD_SPOTS) {
+      const sx = this._worldToX(spot.x, padL, padR, w);
+      this._drawSpotDot(ctx, sx, roadY + 7, spot.type, compact ? 0.85 : 0.72);
     }
 
     // Active glowing route highlight between scooter & target landmark
@@ -359,7 +384,7 @@ export class MapRenderer {
     const devilX = this._worldToX(SHADOW_ALCOVE.x, padL, padR, w);
     this._drawDevilIcon(ctx, devilX, roadY - 11, compact ? 0.92 : 0.78, Boolean(state.shadowDevil?.discovered));
 
-    // Home with Suman (far west)
+    // Destination Home (far west)
     const homeX = this._worldToX(LANDMARKS.home.x, padL, padR, w);
     const homeActive = state.phase === 'RIDE_HOME';
     this._drawHouseIcon(
@@ -371,11 +396,11 @@ export class MapRenderer {
       homeActive ? 'rgba(255, 206, 102, 0.78)' : 'rgba(255, 198, 102, 0.22)'
     );
 
-    // Gym COACH NOÉ icon
+    // Gym Coach Noé icon
     const gymX = this._worldToX(LANDMARKS.gym.x, padL, padR, w);
     this._drawGymIcon(ctx, gymX, roadY - 1, iconScale * 0.9);
 
-    // Tacos Martín (Martín & Cuquita) Kitchen pin
+    // Don Martín's Tacos (Martín & Diana) Kitchen pin
     const chefX = this._worldToX(LANDMARKS.chef.x, padL, padR, w);
     this._drawChefPin(ctx, chefX, roadY - 1, iconScale, state.phase === 'TO_CHEF');
 
@@ -383,7 +408,7 @@ export class MapRenderer {
     const churchX = this._worldToX(LANDMARKS.church.x, padL, padR, w);
     this._drawChurchIcon(ctx, churchX, roadY - 3, iconScale);
 
-    // Customer / Super Bounty doors (Isaac, Alejandra, Officer Carolina, Sofía)
+    // Customer / Super Bounty doors (Isaac, Alejandra, Lucía, Sofía)
     ORDERS.forEach((ord, idx) => {
       const lm = LANDMARKS[ord.landmarkId];
       const cx = this._worldToX(lm.x, padL, padR, w);
@@ -392,7 +417,7 @@ export class MapRenderer {
       this._drawHeartPin(ctx, cx, roadY - 1, iconScale, active, Boolean(ord.superBounty), completed);
     });
 
-    // Subtle muted dots for ambient cars & trucks along the street (never crowding Officer Carolina's distinct van)
+    // Subtle muted dots for ambient cars & trucks along the street
     if (state.traffic && state.traffic.length > 0) {
       for (const v of state.traffic) {
         if (v.x < 160 || v.x > WORLD_WIDTH - 160) continue;
@@ -404,10 +429,17 @@ export class MapRenderer {
       }
     }
 
-    // Officer Carolina's live moving police van beacon
+    // Officer Carolina's live moving police patrol van beacon
     if (state.policeVan) {
       const vanX = this._worldToX(state.policeVan.x, padL, padR, w);
-      this._drawPoliceVanIcon(ctx, vanX, roadY - 9, compact ? 0.96 : 0.74, state.policeVan.facing, state.policeVan.lightTime);
+      this._drawPoliceVanIcon(
+        ctx,
+        vanX,
+        roadY - 9,
+        compact ? 0.96 : 0.74,
+        state.policeVan.facing,
+        state.policeVan.lightTime
+      );
     }
 
     // Mr. Homemaker's live scooter beacon
@@ -437,17 +469,18 @@ export class MapRenderer {
 
     // Clean landmark scale along bottom edge when minimap has room
     if (!compact) {
+      const shortHome = homeLabel.length > 15 ? `${homeLabel.slice(0, 14)}…` : homeLabel;
       ctx.fillStyle = 'rgba(210, 218, 238, 0.56)';
       ctx.font = '700 9px Nunito, sans-serif';
       ctx.textBaseline = 'alphabetic';
       ctx.textAlign = 'left';
-      ctx.fillText("Home Sweet Home", padL - 10, h - 2);
+      ctx.fillText(shortHome, padL - 10, h - 2);
       ctx.textAlign = 'center';
-      ctx.fillText('COACH NOÉ', gymX - 4, h - 2);
-      ctx.fillText('Martín', chefX + 2, h - 2);
+      ctx.fillText('Coach Noé', gymX - 4, h - 2);
+      ctx.fillText("Don Martín's", chefX + 2, h - 2);
       ctx.fillText('Parroquia', churchX + 4, h - 2);
       ctx.textAlign = 'right';
-      ctx.fillText('Clinic (360m)', w - padR + 10, h - 2);
+      ctx.fillText('Clínica (360m)', w - padR + 10, h - 2);
     }
   }
 
@@ -457,6 +490,9 @@ export class MapRenderer {
     const w = this.townMapCanvas.width;
     const h = this.townMapCanvas.height;
     ctx.clearRect(0, 0, w, h);
+
+    const s = getStrings(state.lang || 'en');
+    const homeLabel = state.homeName || LANDMARKS.home.shortName;
 
     // Illustrated Aguascalientes twilight atlas sky
     const sky = ctx.createLinearGradient(0, 0, 0, h);
@@ -581,6 +617,23 @@ export class MapRenderer {
       ctx.setLineDash([]);
     }
 
+    // Muted Neighborhood Spots pinned cleanly below the avenue
+    for (const spot of NEIGHBORHOOD_SPOTS) {
+      const sx = this._worldToX(spot.x, padL, padR, w);
+      const sy = roadYAt(sx) + (spot.id === 'park' ? 92 : 66);
+      ctx.strokeStyle = 'rgba(182, 198, 224, 0.25)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(sx, roadYAt(sx) + 12);
+      ctx.lineTo(sx, sy - 6);
+      ctx.stroke();
+      this._drawSpotDot(ctx, sx, sy, spot.type, 1.25);
+      ctx.fillStyle = 'rgba(198, 212, 236, 0.78)';
+      ctx.font = '700 9.5px Nunito, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(spot.shortName, sx, sy + 15);
+    }
+
     // Aguascalientes City Welcome Board pinned cleanly below the Parroquia courtyard mid-town
     const boardX = this._worldToX(CITY_BOARD.x, padL, padR, w);
     const boardY = roadYAt(boardX) + 74;
@@ -611,13 +664,13 @@ export class MapRenderer {
     ctx.fillStyle = devilFound ? '#FFE29E' : '#DFC2FF';
     ctx.font = '800 10.5px Nunito, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('Shadowy Alcove', devilX, devilY + 20);
+    ctx.fillText(s.legendDevil, devilX, devilY + 20);
     ctx.font = '700 9.5px Nunito, sans-serif';
-    ctx.fillText(devilFound ? '✨ Shadows Notice Love' : '👁️ Watching...', devilX, devilY + 32);
+    ctx.fillText(devilFound ? s.mapShadowsFound : s.mapShadowsWatch, devilX, devilY + 32);
 
-    // Street Kindness Encounters pinned below the avenue (Gym COACH NOÉ has its own dedicated landmark pin above)
+    // Street Kindness Encounters pinned below the avenue (Gym Coach Noé has its own landmark pin above)
     for (const enc of STREET_ENCOUNTERS) {
-      if (enc.id === 'fisiomac_member') continue;
+      if (enc.id === 'gym_coach_noe_member') continue;
       const ex = this._worldToX(enc.x, padL, padR, w);
       const ey = roadYAt(ex) + 38;
       const helped = state.helpedEncounters.has(enc.id);
@@ -646,7 +699,7 @@ export class MapRenderer {
       ctx.fillText(helped ? `${enc.shortName} ✓` : enc.shortName, ex, ey + 19);
     }
 
-    // All 7 Landmarks with clear staggered labels above the avenue
+    // All 8 Landmarks with clear staggered labels above the avenue
     LANDMARK_LIST.forEach((lm, idx) => {
       const lx = this._worldToX(lm.x, padL, padR, w);
       const roadY = roadYAt(lx);
@@ -670,18 +723,16 @@ export class MapRenderer {
           '#FFE08A',
           isTarget ? 'rgba(255, 206, 102, 0.8)' : 'rgba(255, 198, 102, 0.3)'
         );
-        tagText = '♥ Welcome Home';
+        tagText = s.mapHomeTag;
       } else if (lm.id === 'gym') {
         this._drawGymIcon(ctx, lx, pinY, 1.38);
-        tagText = state.helpedEncounters.has('fisiomac_member')
-          ? '✓ Boost Shared'
-          : '🏋️ Warm Boost (+3♥)';
+        tagText = state.helpedEncounters.has('gym_coach_noe_member') ? s.mapBoostShared : s.mapBoostOffer;
       } else if (lm.id === 'chef') {
         this._drawChefPin(ctx, lx, pinY, 1.35, isTarget);
-        tagText = 'Martín & Cuquita · 1995';
+        tagText = 'Martín & Diana';
       } else if (lm.id === 'church') {
         this._drawChurchIcon(ctx, lx, pinY, 1.45);
-        tagText = '🔔 Twin Bell Towers';
+        tagText = s.mapBellsTag;
       } else {
         const orderIdx = ORDERS.findIndex((o) => o.landmarkId === lm.id);
         const order = ORDERS[orderIdx];
@@ -689,13 +740,13 @@ export class MapRenderer {
         const active = isTarget && state.phase === 'TO_CUSTOMER';
         this._drawHeartPin(ctx, lx, pinY, 1.35, active, Boolean(order?.superBounty), completed);
         if (completed) {
-          tagText = '✓ Delivered';
+          tagText = s.mapDeliveredTag;
         } else if (order?.superBounty?.type === 'serenade') {
-          tagText = '🎸 Serenade Bounty';
+          tagText = s.mapSerenadeTag;
         } else if (order?.superBounty?.type === 'dinner') {
-          tagText = '🕯️ Dinner Bounty';
+          tagText = s.mapDinnerTag;
         } else if (order) {
-          tagText = `Order #${order.number} · ${order.customerName.split(' ')[0]}`;
+          tagText = `#${order.number} · ${order.customerName.split(' ')[0]}`;
         }
       }
 
@@ -708,9 +759,10 @@ export class MapRenderer {
       ctx.lineTo(lx, labelY + 16);
       ctx.stroke();
 
-      const title = lm.shortName || lm.name;
+      const rawTitle = lm.id === 'home' ? homeLabel : lm.shortName || lm.name;
+      const title = rawTitle.length > 18 ? `${rawTitle.slice(0, 17)}…` : rawTitle;
       ctx.font = '800 11.5px Nunito, sans-serif';
-      const pillW = Math.max(106, Math.min(156, ctx.measureText(title).width + 20));
+      const pillW = Math.max(106, Math.min(164, ctx.measureText(title).width + 20));
       ctx.fillStyle = isTarget ? 'rgba(42, 29, 20, 0.94)' : 'rgba(15, 22, 42, 0.88)';
       ctx.strokeStyle = isTarget ? '#FFBE55' : 'rgba(255, 206, 122, 0.32)';
       ctx.lineWidth = isTarget ? 1.8 : 1;
@@ -780,10 +832,8 @@ export class MapRenderer {
     ctx.stroke();
     ctx.restore();
 
-    // "YOU • SCOOTER" pill badge cleanly offset above/below rider
-    const riderBadgeY = state.policeVan && Math.abs(this._worldToX(state.policeVan.x, padL, padR, w) - riderX) < 110
-      ? riderY + 36
-      : riderY + 16;
+    // "YOU • SCOOTER" pill badge cleanly offset below rider
+    const riderBadgeY = riderY + 16;
     ctx.fillStyle = '#FFBE55';
     ctx.beginPath();
     ctx.roundRect(riderX - 44, riderBadgeY, 88, 18, 9);
@@ -791,12 +841,12 @@ export class MapRenderer {
     ctx.fillStyle = '#24130B';
     ctx.font = '800 10px Nunito, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('YOU • SCOOTER', riderX, riderBadgeY + 12.5);
+    ctx.fillText(s.mapYouBadge, riderX, riderBadgeY + 12.5);
 
     // Compass rose in bottom-right corner of map
     ctx.fillStyle = 'rgba(255, 224, 178, 0.58)';
     ctx.font = '800 11px Fraunces, Georgia, serif';
     ctx.textAlign = 'right';
-    ctx.fillText("← WEST (HOME SWEET HOME)   ·   EAST (AGUASCALIENTES CLINIC) →", w - 20, h - 13);
+    ctx.fillText(s.mapCompass(homeLabel), w - 20, h - 13);
   }
 }

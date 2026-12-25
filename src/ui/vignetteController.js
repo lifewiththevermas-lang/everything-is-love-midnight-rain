@@ -1,4 +1,5 @@
-import { LANDMARKS } from '../data/shiftData.js';
+import { getStrings } from '../data/i18n.js';
+import { getMealInfo } from '../data/personalize.js';
 import { VignetteRenderer } from '../render/vignetteRenderer.js';
 
 export class VignetteController {
@@ -19,6 +20,7 @@ export class VignetteController {
     this.btnSerenadeStrum = document.getElementById('btn-serenade-strum');
 
     this.dinnerHud = document.getElementById('dinner-hud');
+    this.dinnerBowlTitle = document.getElementById('dinner-bowl-title');
     this.dinnerWarmthText = document.getElementById('dinner-warmth-text');
     this.dinnerBar = document.getElementById('dinner-bar');
 
@@ -29,6 +31,8 @@ export class VignetteController {
     this.scene = null;
     this.serenadeState = null;
     this.homecomingState = null;
+    this.lang = 'en';
+    this.riderColor = 'red';
 
     this.btnSerenadeStrum.addEventListener('click', () => this._handleSerenadeStrum());
     this.canvas.addEventListener('click', () => {
@@ -38,6 +42,14 @@ export class VignetteController {
         this._handleHomecomingGive();
       }
     });
+  }
+
+  setContext({ lang = 'en', riderColor = 'red' }) {
+    this.lang = lang;
+    this.riderColor = riderColor;
+    if (this.scene) {
+      this.scene.riderColor = riderColor;
+    }
   }
 
   _openBase({ eyebrow, title, speaker, text, badgeText = null, pills = [] }) {
@@ -95,26 +107,27 @@ export class VignetteController {
   }
 
   showChefPickup(order, onTime, onComplete) {
+    const s = getStrings(this.lang);
     this.audio.playOrderBell();
     const startTemp = onTime ? 100 : 88;
-    this.scene = { type: 'chef', dishName: order.dish };
+    this.scene = { type: 'chef', dishName: order.dish, riderColor: this.riderColor };
 
     this._openBase({
-      eyebrow: "DON MARTÍN'S TACOS • DE MARTÍN & CUQUITA (DESDE 1995)",
-      title: `Fresh ${order.dish}`,
-      speaker: 'Martín & Cuquita',
+      eyebrow: s.chefEyebrow,
+      title: s.chefTitle(order.dish),
+      speaker: 'Martín & Diana',
       text: onTime ? order.chefLine : order.chefLateLine,
-      badgeText: onTime ? 'On-Time Pickup! +1 ♥' : 'Warm & Ready',
+      badgeText: onTime ? s.chefOnTimeBadge : s.chefWarmBadge,
       pills: [
-        `🌡️ Starting Temp: ${startTemp}%`,
-        '📦 Packaging: 100%',
+        s.chefStartTemp(startTemp),
+        s.chefPack,
         `⚠️ ${order.trait}`,
       ],
     });
 
     this._setChoices([
       {
-        label: 'Pack Into Delivery Box & Ride → [Enter]',
+        label: s.chefPackBtn,
         primary: true,
         onClick: () => {
           this.close();
@@ -125,10 +138,9 @@ export class VignetteController {
   }
 
   showStreetEncounter(encounter, carryingFood, onDecision) {
-    this.scene = { type: encounter.sceneType, helped: false };
-    const tradeNote = carryingFood
-      ? ' (Pausing cools your delivery slightly, but warms the street.)'
-      : '';
+    const s = getStrings(this.lang);
+    this.scene = { type: encounter.sceneType, helped: false, riderColor: this.riderColor };
+    const tradeNote = carryingFood ? s.kindnessTradeNote : '';
 
     this._openBase({
       eyebrow: encounter.eyebrow,
@@ -150,7 +162,7 @@ export class VignetteController {
           this.badge.classList.remove('hidden');
           this._setChoices([
             {
-              label: 'Back to the Scooter [Enter]',
+              label: s.kindnessBackBtn,
               primary: true,
               onClick: () => {
                 this.close();
@@ -172,16 +184,17 @@ export class VignetteController {
   }
 
   showDelivery(order, metrics, onComplete) {
+    const s = getStrings(this.lang);
     const { foodTemp, packaging, resistedTemptation = false } = metrics;
     const avgCare = Math.round((foodTemp + packaging) / 2);
     let careBonus = 0;
-    let careLabel = 'Warm Delivery';
+    let careLabel = s.careWarm;
     if (foodTemp >= 72 && packaging >= 78) {
       careBonus = 2;
-      careLabel = 'Piping Hot & Pristine! (+2 ♥)';
+      careLabel = s.carePristine;
     } else if (avgCare >= 60) {
       careBonus = 1;
-      careLabel = 'Cozy & Thoughtful (+1 ♥)';
+      careLabel = s.careCozy;
     }
     const shadowMovedBonus = resistedTemptation && avgCare >= 72 ? 1 : 0;
     let earnedHearts = Math.max(2, order.baseHearts + careBonus + shadowMovedBonus);
@@ -193,20 +206,21 @@ export class VignetteController {
       customerName: order.customerName,
       hasBarto: Boolean(order.hasBarto),
       bartoPetted: false,
+      riderColor: this.riderColor,
     };
 
     const pills = [
       `🌡️ Temp: ${foodTemp}%`,
-      `📦 Packaging: ${packaging}%`,
+      `📦 Pack: ${packaging}%`,
       `✨ ${careLabel}`,
     ];
     if (shadowMovedBonus > 0) {
-      pills.push('😈✨ Shadows Moved by Love (+1 ♥)');
+      pills.push(s.shadowMovedPill);
     }
 
     this._openBase({
-      eyebrow: `ORDER #${order.number} DELIVERED`,
-      title: `${order.dish} for ${order.customerName}`,
+      eyebrow: s.deliveryEyebrow(order.number),
+      title: s.deliveryTitle(order.dish, order.customerName),
       speaker: order.customerName,
       text: order.deliveryGreeting,
       badgeText: `♥ +${earnedHearts}`,
@@ -218,7 +232,7 @@ export class VignetteController {
         const btns = [];
         if (!this.scene.bartoPetted) {
           btns.push({
-            label: '🐾 Greet & Pet Puppy Barto (+1\u00A0♥)',
+            label: s.petBartoBtn,
             primary: false,
             onClick: () => {
               this.scene.bartoPetted = true;
@@ -227,18 +241,18 @@ export class VignetteController {
               this.audio.playHeartChime(2);
               this.badge.textContent = `♥ +${earnedHearts}`;
               this.speaker.textContent = 'Isaac & Barto';
-              this.text.textContent =
-                '"Haha, Barto loves you almost as much as he loves Don Martín\'s Tacos! Look at that holiday scarf go—extra Heart from Barto!"';
+              this.text.textContent = s.bartoPettedLine;
               renderIsaacChoices();
             },
           });
         }
         btns.push({
-          label: 'Next Order → [Enter]',
+          label: s.nextOrderBtn,
           primary: true,
           onClick: () => {
+            const petted = Boolean(this.scene.bartoPetted);
             this.close();
-            onComplete({ earnedHearts, avgCare, bountyHearts: 0, bountyDone: false });
+            onComplete({ earnedHearts, avgCare, bountyHearts: 0, bountyDone: false, bartoPetted: petted });
           },
         });
         this._setChoices(btns);
@@ -246,9 +260,7 @@ export class VignetteController {
       renderIsaacChoices();
     } else if (order.superBounty) {
       const bountyBtnLabel =
-        order.superBounty.type === 'serenade'
-          ? '🎸 Accept Super Bounty: Sing a Midnight Bolero (+♥)'
-          : '🕯️ Accept Super Bounty: Stay Until She Finishes Dinner (+♥)';
+        order.superBounty.type === 'serenade' ? s.bountySerenadeBtn : s.bountyDinnerBtn;
 
       this._setChoices([
         {
@@ -267,7 +279,7 @@ export class VignetteController {
           },
         },
         {
-          label: 'Smile warmly & continue shift',
+          label: s.bountySkipBtn,
           primary: false,
           onClick: () => {
             this.close();
@@ -278,7 +290,7 @@ export class VignetteController {
     } else {
       this._setChoices([
         {
-          label: order.number === 4 ? 'Finish Shift & Head Home → [Enter]' : 'Next Order → [Enter]',
+          label: order.number === 4 ? s.finishShiftBtn : s.nextOrderBtn,
           primary: true,
           onClick: () => {
             this.close();
@@ -290,6 +302,7 @@ export class VignetteController {
   }
 
   showSerenadeBounty(order, onComplete) {
+    const s = getStrings(this.lang);
     this.audio.setMusicMix('serenade');
     const bounty = order.superBounty;
     const notes = bounty.notes.map((n) => ({ ...n, hit: false, missed: false }));
@@ -306,14 +319,15 @@ export class VignetteController {
 
     this._openBase({
       eyebrow: bounty.eyebrow,
-      title: `Singing "${bounty.songTitle}"`,
-      speaker: `${order.customerName} on the Balcony`,
-      text: 'Press SPACE / J / K or click the glowing button as each golden lantern-note drifts into the ring.',
+      title: `"${bounty.songTitle}"`,
+      speaker: `${order.customerName}`,
+      text: s.serenadeHint,
     });
 
     this.serenadeHud.classList.remove('hidden');
     this.serenadeLyric.textContent = bounty.lyrics[0];
-    this.serenadeScore.textContent = `Harmony: 0 / ${notes.length}`;
+    this.serenadeScore.textContent = s.serenadeHarmony(0, notes.length);
+    this.btnSerenadeStrum.textContent = s.serenadeStrumBtn;
     this._setChoices([]);
 
     this.serenadeState = {
@@ -330,6 +344,7 @@ export class VignetteController {
   _handleSerenadeStrum() {
     const st = this.serenadeState;
     if (!st || st.finished) return;
+    const s = getStrings(this.lang);
 
     this.scene.ringPulse = 1.0;
 
@@ -351,7 +366,7 @@ export class VignetteController {
       this.scene.feedback = bestDiff <= 0.14 ? 'Warm Harmony ♥' : 'Sweet Note ♪';
       this.scene.feedbackTimer = 1.0;
       this.audio.playSerenadeNote(bestNote.pitch, true);
-      this.serenadeScore.textContent = `Harmony: ${st.hits} / ${st.notes.length}`;
+      this.serenadeScore.textContent = s.serenadeHarmony(st.hits, st.notes.length);
     } else {
       this.audio.playSerenadeNote(261.63, false);
       this.scene.feedback = 'Soft Hum...';
@@ -363,6 +378,7 @@ export class VignetteController {
     const st = this.serenadeState;
     if (!st || st.finished) return;
     st.finished = true;
+    const s = getStrings(this.lang);
 
     const ratio = st.hits / st.notes.length;
     const bonusHearts = Math.max(4, Math.min(st.bounty.maxBonusHearts, Math.round(3 + ratio * 4.2)));
@@ -379,7 +395,7 @@ export class VignetteController {
 
     this._setChoices([
       {
-        label: 'Wave Goodbye & Continue Shift → [Enter]',
+        label: s.serenadeDoneBtn,
         primary: true,
         onClick: () => {
           const doneCb = st.onComplete;
@@ -391,6 +407,7 @@ export class VignetteController {
   }
 
   showDinnerBounty(order, onComplete) {
+    const s = getStrings(this.lang);
     this.audio.setMusicMix('ducked');
     const bounty = order.superBounty;
     let stepIndex = 0;
@@ -413,13 +430,16 @@ export class VignetteController {
       });
 
       this.dinnerHud.classList.remove('hidden');
+      if (this.dinnerBowlTitle) {
+        this.dinnerBowlTitle.textContent = s.dinnerBowlLabel;
+      }
       this.dinnerBar.style.width = `${pct}%`;
       this.dinnerWarmthText.textContent =
         stepIndex === 0
           ? 'Steam rises between you...'
           : stepIndex === 1
-            ? 'Halfway through a warm dinner...'
-            : 'Almost finished — the room feels bright';
+            ? 'Warm conversation fills the room...'
+            : 'Last warm spoonful of pozole...';
 
       this._setChoices(
         step.choices.map((ch) => ({
@@ -428,29 +448,29 @@ export class VignetteController {
           onClick: () => {
             this.audio.playHeartChime(2);
             stepIndex += 1;
-            const nextPct = Math.round(((bounty.steps.length - stepIndex) / bounty.steps.length) * 100);
+            const nextPct = Math.max(0, Math.round(((bounty.steps.length - stepIndex) / bounty.steps.length) * 100));
             this.scene.bowlFullness = nextPct / 100;
             this.dinnerBar.style.width = `${nextPct}%`;
-            this.speaker.textContent = 'Diana';
-            this.text.textContent = ch.reply;
 
             if (stepIndex < bounty.steps.length) {
+              this.text.textContent = ch.reply;
               this._setChoices([
                 {
-                  label: 'Stay a little longer... [Enter]',
+                  label: 'Stay & Keep Chatting → [Enter]',
                   primary: true,
                   onClick: () => renderStep(),
                 },
               ]);
             } else {
               const bonusHearts = bounty.maxBonusHearts;
-              this.audio.playHeartChime(5);
-              this.dinnerWarmthText.textContent = 'Empty bowl & full heart ♥';
+              this.audio.playHeartChime(bonusHearts);
+              this.dinnerWarmthText.textContent = 'Finished warm & happy ♥';
               this.badge.textContent = `Super Bounty ♥ +${bonusHearts}`;
               this.badge.classList.remove('hidden');
+              this.text.textContent = ch.reply;
               this._setChoices([
                 {
-                  label: 'Step Back Into the Midnight Rain → [Enter]',
+                  label: s.dinnerBackBtn,
                   primary: true,
                   onClick: () => {
                     this.close();
@@ -468,19 +488,20 @@ export class VignetteController {
   }
 
   showPoliceCoffeeCheckIn(onComplete) {
+    const s = getStrings(this.lang);
     this.audio.playPatrolChirp();
     this.scene = { type: 'police_coffee', shared: false };
 
     this._openBase({
       eyebrow: 'NIGHT-WATCH CHECK-IN • AGUASCALIENTES PATROL',
-      title: "Officer Carolina's Coffee Break",
+      title: s.carolinaTitle,
       speaker: 'Officer Carolina',
-      text: '"¡Buenas noches, Mr. Homemaker! Saw your Santa hat and fairy lights shining through the rain. Pull up beside the patrol van—I\'ve got a fresh thermos of hot café de olla!"',
+      text: s.carolinaIntro,
     });
 
     this._setChoices([
       {
-        label: '☕ Clink warm coffee mugs & chat (+4\u00A0♥)',
+        label: s.carolinaClinkBtn,
         primary: true,
         onClick: () => {
           this.scene.shared = true;
@@ -488,11 +509,10 @@ export class VignetteController {
           this.badge.textContent = 'Night-Watch ♥ +4';
           this.badge.classList.remove('hidden');
           this.speaker.textContent = 'Officer Carolina';
-          this.text.textContent =
-            `"Nothing beats hot coffee on a rainy Aguascalientes Christmas shift! Keep those Don Martín's Tacos orders warm—and tell Sandeep & Suman at ${LANDMARKS.home.name} ¡Feliz Navidad!"`;
+          this.text.textContent = s.carolinaSharedLine;
           this._setChoices([
             {
-              label: 'Wave & Roll Back Onto the Avenue → [Enter]',
+              label: s.carolinaBackBtn,
               primary: true,
               onClick: () => {
                 this.close();
@@ -503,7 +523,7 @@ export class VignetteController {
         },
       },
       {
-        label: 'Give a friendly wave & keep rolling',
+        label: s.carolinaWaveBtn,
         primary: false,
         onClick: () => {
           this.close();
@@ -513,30 +533,47 @@ export class VignetteController {
     ]);
   }
 
-  showHomecoming(totalHearts, onComplete) {
+  showHomecoming({ totalHearts, homeName, from, to, wish, mealId, riderColor }, onComplete) {
+    const s = getStrings(this.lang);
+    const meal = getMealInfo(mealId, this.lang);
     this.audio.setMusicMix('homecoming');
     this.audio.playHomecomingChord();
     const displayTotal = Math.max(1, totalHearts);
+
     this.scene = {
       type: 'homecoming',
       totalHearts: displayTotal,
       transferredHearts: 0,
       givenRatio: 0,
       toasted: false,
+      homeName,
+      mealId: meal.id,
+      mealCaption: `${meal.icon} ${meal.label}`,
+      riderColor: riderColor || this.riderColor,
     };
 
+    const fromTo = s.fromToLine(from, to);
+    const speakerLabel = fromTo || s.climaxSpeaker;
+    const introWithWish = wish
+      ? `${s.climaxIntro(homeName, meal.label)} "${wish}"`
+      : s.climaxIntro(homeName, meal.label);
+
     this._openBase({
-      eyebrow: `${LANDMARKS.home.name.toUpperCase()} • CHRISTMAS DINNER FEAST`,
-      title: `Christmas Feast at ${LANDMARKS.home.name}`,
-      speaker: 'Sandeep & Suman',
-      text: `"Welcome home to ${LANDMARKS.home.name}! Pull up a chair beneath the fairy lights and star lantern—we made steaming copper bowls of rich Butter Chicken and fresh Special Garlic & Butter Naan just for tonight!"`,
-      badgeText: `0 / ${totalHearts} ♥ Fireflies`,
+      eyebrow: s.climaxEyebrow(homeName),
+      title: s.climaxTitle(homeName),
+      speaker: speakerLabel,
+      text: introWithWish,
+      badgeText: s.climaxFireflyBadge(0, totalHearts),
     });
 
     this.homecomingState = {
       totalHearts,
       transferred: 0,
       done: false,
+      homeName,
+      from,
+      to,
+      wish,
       onComplete,
     };
 
@@ -546,13 +583,12 @@ export class VignetteController {
   _renderHomecomingButton() {
     const st = this.homecomingState;
     if (!st) return;
+    const s = getStrings(this.lang);
 
     if (!st.done) {
       const remaining = Math.max(0, st.totalHearts - st.transferred);
       const label =
-        st.totalHearts === 0
-          ? '🥂 Toast the Night & Light the Christmas Fireflies [Space / Enter]'
-          : `🥂 Share Hearts into Golden Fireflies (${remaining} left) [Space / Enter]`;
+        st.totalHearts === 0 ? s.climaxToastZero : s.climaxToastMore(remaining);
       this._setChoices([
         {
           label,
@@ -561,12 +597,14 @@ export class VignetteController {
         },
       ]);
     } else {
-      this.speaker.textContent = 'Sandeep & Suman';
-      this.text.textContent =
-        `"¡Feliz Navidad from ${LANDMARKS.home.name}! As the rain softens and the golden fireflies dance over our Butter Chicken & Special Naan, here is to warmth, kindness, and love all year long."`;
+      const fromTo = s.fromToLine(st.from, st.to);
+      this.speaker.textContent = fromTo || st.homeName;
+      const parts = [s.climaxCaption];
+      if (st.wish) parts.push(`"${st.wish}"`);
+      this.text.textContent = parts.join(' ');
       this._setChoices([
         {
-          label: `🎄 Open "Feliz Navidad from ${LANDMARKS.home.name}" Postcard [Enter]`,
+          label: s.climaxOpenPostcard,
           primary: true,
           onClick: () => {
             const cb = st.onComplete;
@@ -581,13 +619,14 @@ export class VignetteController {
   _handleHomecomingGive() {
     const st = this.homecomingState;
     if (!st || st.done) return;
+    const s = getStrings(this.lang);
 
     if (st.totalHearts <= 0) {
       st.done = true;
       this.scene.transferredHearts = 16;
       this.scene.givenRatio = 1;
       this.scene.toasted = true;
-      this.badge.textContent = '✨ Christmas Toast ♥';
+      this.badge.textContent = s.climaxToastDoneBadge;
       this.audio.playHomecomingChord();
       this.audio.playHeartChime(5);
       this._renderHomecomingButton();
@@ -598,7 +637,7 @@ export class VignetteController {
     st.transferred = Math.min(st.totalHearts, st.transferred + chunk);
     this.scene.transferredHearts = st.transferred;
     this.scene.givenRatio = st.transferred / Math.max(1, st.totalHearts);
-    this.badge.textContent = `${st.transferred} / ${st.totalHearts} ♥ Fireflies`;
+    this.badge.textContent = s.climaxFireflyBadge(st.transferred, st.totalHearts);
     this.audio.playHomecomingChord();
 
     if (st.transferred >= st.totalHearts) {

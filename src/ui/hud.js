@@ -1,4 +1,4 @@
-import { LANDMARKS } from '../data/shiftData.js';
+import { getStrings } from '../data/i18n.js';
 
 export class HudManager {
   constructor() {
@@ -12,6 +12,7 @@ export class HudManager {
     this.signpostObjective = document.getElementById('signpost-objective');
     this.signpostDistance = document.getElementById('signpost-distance');
     this.pickupTimerPill = document.getElementById('pickup-timer-pill');
+    this.pickupTimerLabel = document.getElementById('pickup-timer-label');
     this.pickupTimerVal = document.getElementById('pickup-timer-val');
 
     this.floatingPrompt = document.getElementById('floating-prompt');
@@ -28,6 +29,14 @@ export class HudManager {
     this.touchInteractLabel = document.getElementById('touch-interact-label');
 
     this.toastTimer = 0;
+    this.toastPriority = false;
+    this.lang = 'en';
+    this.homeName = 'Home Sweet Home';
+  }
+
+  setContext({ lang = 'en', homeName = 'Home Sweet Home' }) {
+    this.lang = lang;
+    this.homeName = homeName;
   }
 
   setVisible(visible) {
@@ -35,9 +44,10 @@ export class HudManager {
   }
 
   setAudioMuted(muted) {
+    const s = getStrings(this.lang);
     this.audioIcon.textContent = muted ? '🔇' : '🔊';
     if (this.audioLabel) {
-      this.audioLabel.textContent = muted ? 'OFF' : 'ON';
+      this.audioLabel.textContent = muted ? s.audioOff : s.audioOn;
     }
     if (this.btnAudio) {
       this.btnAudio.classList.toggle('muted', Boolean(muted));
@@ -61,46 +71,57 @@ export class HudManager {
   }
 
   updateSignpost({ objective, deltaX, targetName = '', pickupTimer = null }) {
+    const s = getStrings(this.lang);
     this.signpostObjective.textContent = objective;
     const distMeters = Math.max(0, Math.round(Math.abs(deltaX) / 14));
-    let shortDir = 'Here ★';
+    let shortDir = s.hereShort;
     if (distMeters <= 4) {
       this.signpostArrow.textContent = '★';
-      this.signpostDistance.textContent = 'Here!';
+      this.signpostDistance.textContent = s.hereLabel;
     } else if (deltaX > 0) {
       this.signpostArrow.textContent = '→';
-      this.signpostDistance.textContent = `${distMeters} m East`;
+      this.signpostDistance.textContent = s.eastMeters(distMeters);
       shortDir = `${distMeters} m →`;
     } else {
       this.signpostArrow.textContent = '←';
-      this.signpostDistance.textContent = `${distMeters} m West`;
+      this.signpostDistance.textContent = s.westMeters(distMeters);
       shortDir = `← ${distMeters} m`;
     }
 
     if (this.minimapRouteDist) {
-      this.minimapRouteDist.textContent = targetName
-        ? `${targetName} · ${shortDir}`
+      const compactTarget = targetName.length > 16 ? `${targetName.slice(0, 15)}…` : targetName;
+      this.minimapRouteDist.textContent = compactTarget
+        ? `${compactTarget} · ${shortDir}`
         : shortDir;
     }
 
     if (this.mapStatusLine) {
-      this.mapStatusLine.textContent = `Active Route: ${objective} (${this.signpostDistance.textContent})`;
+      this.mapStatusLine.textContent = `${s.activeRoutePrefix}: ${objective} (${this.signpostDistance.textContent})`;
     }
 
     if (pickupTimer !== null) {
       this.pickupTimerPill.classList.remove('hidden');
+      if (this.pickupTimerLabel) {
+        this.pickupTimerLabel.textContent = `${s.pickupLabel}: `;
+      }
       const sec = Math.max(0, Math.ceil(pickupTimer));
-      this.pickupTimerVal.textContent = sec > 0 ? `${sec}s` : 'Late';
+      this.pickupTimerVal.textContent = sec > 0 ? `${sec}s` : s.lateLabel;
       this.pickupTimerPill.classList.toggle('urgent', sec <= 8);
     } else {
       this.pickupTimerPill.classList.add('hidden');
     }
   }
 
-  updateBag() {}
-  triggerBagJolt() {}
+  updateBag() {
+    // Food Temp & Packaging gauges are rendered diegetically on Mr. Homemaker's scooter delivery bag
+  }
+
+  triggerBagJolt() {
+    // Visual wobble & flash happen directly on the scooter's delivery bag
+  }
 
   setPrompt(text, interaction = null) {
+    const s = getStrings(this.lang);
     if (!text) {
       this.floatingPrompt.classList.add('hidden');
     } else {
@@ -113,37 +134,52 @@ export class HudManager {
       this.touchInteractBtn.classList.toggle('ready', ready);
       if (!ready) {
         this.touchInteractIcon.textContent = '♥';
-        this.touchInteractLabel.textContent = 'Collect Bounty';
+        this.touchInteractLabel.textContent = s.touchCollect;
       } else if (interaction.type === 'chef') {
-        this.touchInteractIcon.textContent = '🍲';
-        this.touchInteractLabel.textContent = 'Pick Up';
+        this.touchInteractIcon.textContent = '🌮';
+        this.touchInteractLabel.textContent = s.touchPickUp;
       } else if (interaction.type === 'deliver') {
         this.touchInteractIcon.textContent = '♥';
-        this.touchInteractLabel.textContent = 'Deliver / Bounty';
+        this.touchInteractLabel.textContent = s.touchDeliver;
       } else if (interaction.type === 'police_van') {
         this.touchInteractIcon.textContent = '☕';
         this.touchInteractLabel.textContent = 'Officer Carolina';
       } else if (interaction.type === 'encounter') {
         this.touchInteractIcon.textContent = '✨';
-        this.touchInteractLabel.textContent = 'Help Neighbor';
+        this.touchInteractLabel.textContent = s.touchHelp;
       } else if (interaction.type === 'home') {
-        this.touchInteractIcon.textContent = '🍛';
-        this.touchInteractLabel.textContent = LANDMARKS.home.shortName;
+        this.touchInteractIcon.textContent = '🏠';
+        this.touchInteractLabel.textContent =
+          this.homeName.length > 14 ? `${this.homeName.slice(0, 13)}…` : this.homeName;
       }
     }
   }
 
   showToast(message, duration = 2.6) {
     this.toastBanner.textContent = message;
-    this.toastBanner.classList.remove('hidden');
+    this.toastBanner.classList.remove('hidden', 'subtle');
     this.toastTimer = duration;
+    this.toastPriority = true;
+  }
+
+  showSubtleToast(message, duration = 3.2) {
+    // Non-intrusive 1-line passby toast: never clobbers an active gameplay toast!
+    if (this.toastTimer > 0) return;
+    this.toastBanner.textContent = message;
+    this.toastBanner.classList.remove('hidden');
+    this.toastBanner.classList.add('subtle');
+    this.toastTimer = duration;
+    this.toastPriority = false;
   }
 
   update(dt) {
     if (this.toastTimer > 0) {
       this.toastTimer -= dt;
       if (this.toastTimer <= 0) {
+        this.toastTimer = 0;
+        this.toastPriority = false;
         this.toastBanner.classList.add('hidden');
+        this.toastBanner.classList.remove('subtle');
       }
     }
   }

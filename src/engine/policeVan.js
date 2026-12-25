@@ -33,6 +33,7 @@ export class PoliceVan {
       this.pauseTimer = Math.max(0, this.pauseTimer - dt);
       this.vx *= Math.max(0, 1 - dt * 5);
     } else {
+      // Gently slow down when Mr. Homemaker pulls right alongside so greeting feels effortless
       const dist = Math.abs(this.x - scooterX);
       const speedScale = dist < 130 ? 0.35 : 1.0;
       const targetVx = this.facing * this.baseSpeed * speedScale;

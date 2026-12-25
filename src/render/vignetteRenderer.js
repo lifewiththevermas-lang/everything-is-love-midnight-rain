@@ -1,3 +1,5 @@
+import { RIDER_COLORS } from '../data/personalize.js';
+
 export class VignetteRenderer {
   constructor(canvas) {
     this.canvas = canvas;
@@ -112,38 +114,36 @@ export class VignetteRenderer {
       ctx.fill();
     }
 
-    // Mini illuminated Don Martín's Tacos circular emblem on the back kitchen wall
+    // Cozy vintage Don Martín's Tacos illuminated marquee emblem on the back kitchen wall
     ctx.save();
-    ctx.translate(w * 0.5, 68);
+    ctx.translate(w * 0.5, 64);
     ctx.fillStyle = '#FFFDF4';
-    ctx.beginPath();
-    ctx.arc(0, 0, 34, 0, Math.PI * 2);
-    ctx.fill();
     ctx.strokeStyle = '#162852';
-    ctx.lineWidth = 2.4;
+    ctx.lineWidth = 2.6;
     ctx.beginPath();
-    ctx.arc(0, 0, 31, -0.3, Math.PI + 0.3);
+    ctx.roundRect(-74, -30, 148, 60, 14);
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = '#D99B2B';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.roundRect(-69, -25, 138, 50, 10);
     ctx.stroke();
     ctx.fillStyle = '#F2B944';
     ctx.beginPath();
-    ctx.arc(0, -16, 7.5, Math.PI, 0);
+    ctx.arc(0, -14, 7, Math.PI, 0);
     ctx.closePath();
     ctx.fill();
     ctx.fillStyle = '#162852';
     ctx.font = '900 13px Fraunces, Georgia, serif';
     ctx.textAlign = 'center';
-    ctx.fillText('MARTÍN', 0, 4);
-    ctx.font = '800 5.5px Nunito, sans-serif';
-    ctx.fillText('MARTIN & CUQUITA', 0, 14);
-    ctx.fillStyle = '#162852';
-    ctx.beginPath();
-    ctx.roundRect(-17, 19, 34, 9, 4.5);
-    ctx.fill();
-    ctx.fillStyle = '#FFFDF5';
-    ctx.fillText('desde 1995', 0, 25.5);
+    ctx.fillText("DON MARTÍN'S", 0, 4);
+    ctx.fillStyle = '#A8482F';
+    ctx.font = '800 7px Nunito, sans-serif';
+    ctx.fillText('• TACOS • MARTÍN & DIANA •', 0, 18);
     ctx.restore();
 
-    // Martín (left) & Cuquita (right) welcoming Mr. Homemaker at Don Martín's Tacos!
+    // Martín (left) & Diana (right) welcoming Mr. Homemaker at Don Martín's Tacos!
     // Martín
     const mx = w * 0.3;
     const cy = 176;
@@ -185,7 +185,7 @@ export class VignetteRenderer {
     ctx.arc(mx + 12, cy - 54, 14, 0, Math.PI * 2);
     ctx.fill();
 
-    // Cuquita alongside Martín in the Don Martín's Tacos kitchen
+    // Diana alongside Martín in the Don Martín's Tacos kitchen
     const qx = w * 0.48;
     ctx.fillStyle = '#D94B58';
     ctx.beginPath();
@@ -193,7 +193,7 @@ export class VignetteRenderer {
     ctx.fill();
     ctx.fillStyle = '#FFF6E6';
     ctx.fillRect(qx - 24, cy + 36, 48, 72); // crisp kitchen apron
-    // Cuquita's hair bun & crimson holiday ribbon
+    // Diana's hair bun & crimson holiday ribbon
     ctx.fillStyle = '#36211B';
     ctx.beginPath();
     ctx.arc(qx + 24, cy - 18, 12, 0, Math.PI * 2);
@@ -573,8 +573,9 @@ export class VignetteRenderer {
     ctx.beginPath();
     ctx.arc(mx, 114, 28, Math.PI, 0);
     ctx.fill();
-    // Cozy Santa hat on Mr. Homemaker
-    ctx.fillStyle = '#D93644';
+    // Cozy Santa hat on Mr. Homemaker (reflects personalized scarf/hat color!)
+    const riderPalette = RIDER_COLORS[scene.riderColor] || RIDER_COLORS.red;
+    ctx.fillStyle = riderPalette.hat;
     ctx.beginPath();
     ctx.moveTo(mx - 24, 102);
     ctx.quadraticCurveTo(mx - 4, 62, mx + 24, 102);
@@ -867,7 +868,7 @@ export class VignetteRenderer {
     ctx.fillStyle = candleGlow;
     ctx.fillRect(0, 0, w, h);
 
-    // Diana at her cozy residence (left) & Mr. Homemaker (right)
+    // Lucía at her cozy residence (left) & Mr. Homemaker (right)
     const ax = w * 0.25;
     ctx.fillStyle = '#7D3B4D'; // Cozy warm wine-colored holiday knit sweater
     ctx.beginPath();
@@ -949,7 +950,6 @@ export class VignetteRenderer {
     // Cozy midnight patrol coffee check-in beside Officer Carolina's municipal van
     this._drawNightBackdrop(ctx, w, h, 0.34);
 
-    // Subtle red/blue lightbar wash in the rainy night sky
     const redPhase = Math.sin(this.time * 6) > 0;
     const pGlow = ctx.createRadialGradient(w * 0.68, 48, 10, w * 0.68, 48, 190);
     pGlow.addColorStop(0, redPhase ? 'rgba(255, 96, 114, 0.36)' : 'rgba(92, 174, 255, 0.36)');
@@ -957,7 +957,6 @@ export class VignetteRenderer {
     ctx.fillStyle = pGlow;
     ctx.fillRect(0, 0, w, h);
 
-    // Police van side frame on right
     ctx.fillStyle = '#203354';
     ctx.beginPath();
     ctx.roundRect(w * 0.44, 62, 330, 240, [24, 0, 0, 0]);
@@ -967,7 +966,6 @@ export class VignetteRenderer {
     ctx.fillStyle = '#E6B34B';
     ctx.fillRect(w * 0.44, 166, 330, 10);
 
-    // Open cab window showing Officer Carolina smiling warmly
     ctx.fillStyle = '#2E3D5C';
     ctx.beginPath();
     ctx.roundRect(w * 0.49, 82, 162, 82, 14);
@@ -984,7 +982,6 @@ export class VignetteRenderer {
     ctx.beginPath();
     ctx.roundRect(vx - 34, 134, 68, 52, 16);
     ctx.fill();
-    // Dark hair bun behind police cap
     ctx.fillStyle = '#2B1B1A';
     ctx.beginPath();
     ctx.arc(vx + 22, 118, 11, 0, Math.PI * 2);
@@ -993,7 +990,6 @@ export class VignetteRenderer {
     ctx.beginPath();
     ctx.arc(vx, 116, 22, 0, Math.PI * 2);
     ctx.fill();
-    // Friendly smile & police cap with gold emblem
     ctx.strokeStyle = '#3B2218';
     ctx.lineWidth = 2.6;
     ctx.beginPath();
@@ -1009,7 +1005,7 @@ export class VignetteRenderer {
     ctx.arc(vx, 93, 4.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Mr. Homemaker on left holding a steaming thermos / mug
+    // Mr. Homemaker on left holding a steaming mug
     const mx = w * 0.27;
     ctx.fillStyle = '#F2B93B';
     ctx.beginPath();
@@ -1024,7 +1020,6 @@ export class VignetteRenderer {
     ctx.arc(mx, 114, 27, Math.PI, 0);
     ctx.fill();
 
-    // Two steaming night-watch coffee cups clinking between them
     [w * 0.41, w * 0.47].forEach((cx, i) => {
       const cy = 186 + Math.sin(this.time * 3 + i) * 2;
       ctx.fillStyle = i === 0 ? '#C95A3A' : '#ECE4D2';
@@ -1050,26 +1045,278 @@ export class VignetteRenderer {
     this._drawRainOverlay(ctx, w * 0.45, h, 26, 0.24);
   }
 
+  _drawFeastCenterpiece(ctx, w, h, tableY, mealId = 'tamales', mealCaption = '') {
+    if (mealId === 'butter-chicken') {
+      // Gleaming Copper Handi Bowl of Rich Butter Chicken + Special Garlic & Butter Naan Platter
+      const bcX = w * 0.42;
+      const bcY = tableY + 26;
+      const copperGrad = ctx.createLinearGradient(bcX - 48, bcY - 12, bcX + 48, bcY + 22);
+      copperGrad.addColorStop(0, '#9E4D2B');
+      copperGrad.addColorStop(0.5, '#DC814C');
+      copperGrad.addColorStop(1, '#8C3F22');
+      ctx.fillStyle = copperGrad;
+      ctx.beginPath();
+      ctx.ellipse(bcX, bcY + 12, 46, 22, 0, 0, Math.PI);
+      ctx.fill();
+      ctx.strokeStyle = '#F6C78E';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(bcX, bcY + 2, 47, 13, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#DF6528';
+      ctx.beginPath();
+      ctx.ellipse(bcX, bcY + 2, 43, 11, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#FFF5DF';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(bcX, bcY + 2, 14, 0.2, Math.PI * 1.4);
+      ctx.stroke();
+      ctx.fillStyle = '#3DA35D';
+      [[-14, 1], [12, 3], [2, -2], [-4, 5]].forEach(([dx, dy]) => {
+        ctx.beginPath();
+        ctx.arc(bcX + dx, bcY + dy, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      for (let s = 0; s < 4; s++) {
+        const sp = (this.time * 0.72 + s * 0.25) % 1;
+        ctx.fillStyle = `rgba(255, 248, 232, ${(1 - sp) * 0.52})`;
+        ctx.beginPath();
+        ctx.arc(bcX - 18 + s * 12 + Math.sin(this.time * 2.8 + s) * 7, bcY - 12 - sp * 46, 5 + sp * 6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      const naanX = w * 0.59;
+      const naanY = tableY + 24;
+      ctx.fillStyle = '#5B2E1E';
+      ctx.beginPath();
+      ctx.ellipse(naanX, naanY + 12, 54, 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#D49A5E';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      [{ dx: -12, dy: 4, rot: -0.22 }, { dx: 12, dy: 3, rot: 0.2 }, { dx: 0, dy: -2, rot: -0.04 }].forEach((n) => {
+        ctx.save();
+        ctx.translate(naanX + n.dx, naanY + n.dy);
+        ctx.rotate(n.rot);
+        ctx.fillStyle = '#F2C97D';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 32, 13, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#9E582B';
+        [[-14, -2], [8, 3], [16, -3], [-2, 4]].forEach(([bx, by]) => {
+          ctx.beginPath();
+          ctx.ellipse(bx, by, 4, 2, 0.2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.fillStyle = '#3B9E5B';
+        [[-8, 2], [4, -2], [11, 2], [-1, 0]].forEach(([gx, gy]) => {
+          ctx.beginPath();
+          ctx.arc(gx, gy, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.restore();
+      });
+    } else if (mealId === 'pizza') {
+      const px = w * 0.44;
+      const py = tableY + 28;
+      ctx.fillStyle = '#8C5230';
+      ctx.beginPath();
+      ctx.ellipse(px, py + 8, 62, 22, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#EAB866';
+      ctx.beginPath();
+      ctx.ellipse(px, py + 4, 54, 17, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#D94B38';
+      ctx.beginPath();
+      ctx.ellipse(px, py + 4, 46, 13, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FBE28A';
+      ctx.beginPath();
+      ctx.ellipse(px, py + 4, 42, 11, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#B82C28';
+      [[-20, 2], [-4, -2], [14, 5], [24, 1], [-10, 8], [8, -4]].forEach(([dx, dy]) => {
+        ctx.beginPath();
+        ctx.ellipse(px + dx, py + dy, 6, 3, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.fillStyle = '#2E8B57';
+      [[-12, 0], [4, 4], [18, -1]].forEach(([dx, dy]) => {
+        ctx.beginPath();
+        ctx.arc(px + dx, py + dy, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      [w * 0.59, w * 0.65].forEach((cx, i) => {
+        ctx.fillStyle = i === 0 ? '#C9444B' : '#2C6E5B';
+        ctx.beginPath();
+        ctx.roundRect(cx - 12, tableY + 6, 24, 26, 6);
+        ctx.fill();
+        ctx.fillStyle = '#522C1C';
+        ctx.beginPath();
+        ctx.ellipse(cx, tableY + 8, 10, 4, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FFF9EE';
+        ctx.beginPath();
+        ctx.arc(cx - 3, tableY + 7, 2.8, 0, Math.PI * 2);
+        ctx.arc(cx + 3, tableY + 8, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    } else if (mealId === 'ramen') {
+      [w * 0.42, w * 0.58].forEach((rx) => {
+        const ry = tableY + 28;
+        ctx.fillStyle = '#1D2940';
+        ctx.beginPath();
+        ctx.ellipse(rx, ry + 10, 44, 21, 0, 0, Math.PI);
+        ctx.fill();
+        ctx.strokeStyle = '#E8A84C';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(rx, ry, 44, 12, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = '#D98E38';
+        ctx.beginPath();
+        ctx.ellipse(rx, ry, 40, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#192E22';
+        ctx.fillRect(rx - 28, ry - 14, 14, 14);
+        ctx.fillStyle = '#FFF8EB';
+        ctx.beginPath();
+        ctx.ellipse(rx + 12, ry - 1, 10, 6, 0.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#F59B23';
+        ctx.beginPath();
+        ctx.arc(rx + 12, ry - 1, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#C98A52';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(rx - 22, ry + 5);
+        ctx.lineTo(rx + 36, ry - 10);
+        ctx.stroke();
+        const sp = (this.time * 0.8 + rx * 0.01) % 1;
+        ctx.fillStyle = `rgba(255, 248, 232, ${(1 - sp) * 0.5})`;
+        ctx.beginPath();
+        ctx.arc(rx + Math.sin(this.time * 3) * 6, ry - 16 - sp * 42, 6, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    } else if (mealId === 'roast') {
+      const rx = w * 0.42;
+      const ry = tableY + 26;
+      ctx.fillStyle = '#ECE4D2';
+      ctx.beginPath();
+      ctx.ellipse(rx, ry + 10, 56, 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#A64D24';
+      ctx.beginPath();
+      ctx.ellipse(rx, ry + 2, 38, 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#D97B38';
+      ctx.beginPath();
+      ctx.ellipse(rx - 8, ry - 3, 20, 9, -0.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#2E8B57';
+      [[-32, 10], [30, 8], [16, 14]].forEach(([dx, dy]) => {
+        ctx.beginPath();
+        ctx.arc(rx + dx, ry + dy, 4, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      const px = w * 0.6;
+      const py = tableY + 28;
+      ctx.fillStyle = '#D48C46';
+      ctx.beginPath();
+      ctx.ellipse(px, py + 8, 44, 17, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#F2C16E';
+      ctx.beginPath();
+      ctx.ellipse(px, py + 4, 38, 13, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#B86B2B';
+      ctx.lineWidth = 2;
+      for (let k = -24; k <= 24; k += 12) {
+        ctx.beginPath();
+        ctx.moveTo(px + k, py - 6);
+        ctx.lineTo(px + k + 6, py + 12);
+        ctx.stroke();
+      }
+    } else {
+      // Default: Cozy Mexican Navidad Tamales in Corn Husks & Warm Ponche Navideño Mugs
+      const tx = w * 0.42;
+      const ty = tableY + 26;
+      ctx.fillStyle = '#9C4C30';
+      ctx.beginPath();
+      ctx.ellipse(tx, ty + 10, 56, 19, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#F2C572';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      [{ dx: -16, dy: 4, rot: -0.18 }, { dx: 14, dy: 5, rot: 0.16 }, { dx: 0, dy: -3, rot: -0.04 }].forEach((tm) => {
+        ctx.save();
+        ctx.translate(tx + tm.dx, ty + tm.dy);
+        ctx.rotate(tm.rot);
+        ctx.fillStyle = '#E8C57B';
+        ctx.beginPath();
+        ctx.roundRect(-24, -9, 48, 18, 8);
+        ctx.fill();
+        ctx.strokeStyle = '#B88438';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.fillStyle = '#C94436';
+        ctx.fillRect(-3, -9, 6, 18);
+        ctx.restore();
+      });
+      for (let s = 0; s < 4; s++) {
+        const sp = (this.time * 0.72 + s * 0.25) % 1;
+        ctx.fillStyle = `rgba(255, 248, 232, ${(1 - sp) * 0.52})`;
+        ctx.beginPath();
+        ctx.arc(tx - 16 + s * 11 + Math.sin(this.time * 2.8 + s) * 6, ty - 14 - sp * 42, 5 + sp * 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      [w * 0.57, w * 0.64].forEach((cx) => {
+        ctx.fillStyle = '#B85032';
+        ctx.beginPath();
+        ctx.roundRect(cx - 13, tableY + 6, 26, 28, 8);
+        ctx.fill();
+        ctx.fillStyle = '#9E2A2B';
+        ctx.beginPath();
+        ctx.ellipse(cx, tableY + 8, 11, 4.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#D99B52';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(cx + 3, tableY + 8);
+        ctx.lineTo(cx + 12, tableY - 6);
+        ctx.stroke();
+      });
+    }
+
+    if (mealCaption) {
+      ctx.fillStyle = 'rgba(255, 240, 196, 0.92)';
+      ctx.font = '700 11.5px Nunito, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(mealCaption, w * 0.5, h - 14);
+    }
+  }
+
   _drawHomecomingScene(ctx, w, h, scene) {
-    // Upgraded Climax: Warm fairy-lit Christmas Dinner Feast at Home Sweet Home (Butter Chicken & Special Naan!)
+    // Climax: "Bringing the Love Home" — open delivery bag releases Hearts as golden Christmas fireflies over the chosen feast!
     const warmth = 0.48 + (scene.givenRatio || 0) * 0.42;
+    const riderPalette = RIDER_COLORS[scene.riderColor] || RIDER_COLORS.red;
+    const homeName = scene.homeName || 'Home Sweet Home';
     this._drawNightBackdrop(ctx, w, h, warmth);
 
-    // Warm golden patio glow framing the festive Christmas dinner table
     const patioGlow = ctx.createRadialGradient(w * 0.5, h * 0.54, 25, w * 0.5, h * 0.54, 360);
     patioGlow.addColorStop(0, `rgba(255, 222, 140, ${0.62 + (scene.givenRatio || 0) * 0.3})`);
     patioGlow.addColorStop(1, 'rgba(255, 170, 78, 0)');
     ctx.fillStyle = patioGlow;
     ctx.fillRect(0, 0, w, h);
 
-    // Rustic patio wood pergola arch draped with twinkling Navidad fairy lights
     ctx.strokeStyle = '#6B3629';
     ctx.lineWidth = 16;
     ctx.beginPath();
     ctx.roundRect(78, 12, w - 156, h + 24, [100, 100, 0, 0]);
     ctx.stroke();
 
-    // Twinkling warm golden & crimson fairy lights strung across Home Sweet Home patio
     for (let i = 0; i < 17; i++) {
       const t = i / 16;
       const fx = 112 + t * (w - 224);
@@ -1128,8 +1375,7 @@ export class VignetteRenderer {
     ctx.fill();
     ctx.restore();
 
-    // Three warm friends gathered around the Home Sweet Home Christmas Feast table!
-    // 1. Sandeep (left-center, emerald Christmas sweater)
+    // Welcoming family & invited guests gathered around the Holiday Feast table
     const sx = w * 0.28;
     ctx.fillStyle = '#2A6D5B';
     ctx.beginPath();
@@ -1149,13 +1395,12 @@ export class VignetteRenderer {
     ctx.arc(sx, 129, 7.5, 0.15 * Math.PI, 0.85 * Math.PI);
     ctx.stroke();
 
-    // 2. Suman (center, festive crimson holiday shawl)
     const sux = w * 0.5;
     ctx.fillStyle = '#C84E5A';
     ctx.beginPath();
     ctx.roundRect(sux - 34, 154, 68, 90, 22);
     ctx.fill();
-    ctx.fillStyle = '#F4C674'; // Gold shawl trim
+    ctx.fillStyle = '#F4C674';
     ctx.fillRect(sux - 28, 166, 56, 4);
     ctx.fillStyle = '#2E1B1A';
     ctx.beginPath();
@@ -1172,7 +1417,6 @@ export class VignetteRenderer {
     ctx.arc(sux, 131, 7.5, 0.15 * Math.PI, 0.85 * Math.PI);
     ctx.stroke();
 
-    // 3. Mr. Homemaker (right-center, yellow raincoat & cozy Santa hat!)
     const mx = w * 0.72;
     ctx.fillStyle = '#F2B93B';
     ctx.beginPath();
@@ -1187,8 +1431,7 @@ export class VignetteRenderer {
     ctx.arc(mx, 117, 23, Math.PI, 0);
     ctx.fill();
     ctx.fillRect(mx - 8, 131, 13, 3.2);
-    // Santa hat
-    ctx.fillStyle = '#D93644';
+    ctx.fillStyle = riderPalette.hat;
     ctx.beginPath();
     ctx.moveTo(mx - 21, 108);
     ctx.quadraticCurveTo(mx, 72, mx + 22, 108);
@@ -1202,22 +1445,55 @@ export class VignetteRenderer {
     ctx.arc(mx + 22, 92, 6, 0, Math.PI * 2);
     ctx.fill();
 
-    // Festive Candlelit Wooden Dining Table at Home Sweet Home
+    // Festive Candlelit Wooden Dining Table
     const tableY = 224;
     ctx.fillStyle = '#6B3724';
     ctx.fillRect(62, tableY, w - 124, h - tableY);
     ctx.fillStyle = '#8F5036';
     ctx.fillRect(62, tableY, w - 124, 13);
-    // Festive crimson-and-gold table runner down the center
     ctx.fillStyle = '#A82F3C';
     ctx.fillRect(w * 0.5 - 120, tableY, 240, h - tableY);
     ctx.fillStyle = '#F2C15A';
     ctx.fillRect(w * 0.5 - 120, tableY, 4, h - tableY);
     ctx.fillRect(w * 0.5 + 116, tableY, 4, h - tableY);
 
+    // Mr. Homemaker's open insulated delivery bag releasing collected Hearts as fireflies
+    const bagX = w * 0.76;
+    const bagY = tableY + 20;
+    const bagGlow = ctx.createRadialGradient(bagX, bagY - 10, 4, bagX, bagY - 10, 56);
+    bagGlow.addColorStop(0, 'rgba(255, 224, 128, 0.72)');
+    bagGlow.addColorStop(1, 'rgba(255, 190, 85, 0)');
+    ctx.fillStyle = bagGlow;
+    ctx.beginPath();
+    ctx.arc(bagX, bagY - 10, 56, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#9E3228';
+    ctx.beginPath();
+    ctx.moveTo(bagX - 24, bagY - 12);
+    ctx.lineTo(bagX + 24, bagY - 12);
+    ctx.lineTo(bagX + 32, bagY - 30);
+    ctx.lineTo(bagX - 16, bagY - 30);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#FFE499';
+    ctx.beginPath();
+    ctx.ellipse(bagX, bagY - 12, 22, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#C44536';
+    ctx.strokeStyle = '#F5DFB8';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(bagX - 24, bagY - 12, 48, 32, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#FFE3A3';
+    ctx.font = 'bold 14px Nunito, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('♥', bagX, bagY + 9);
+
     // Flickering Warm Brass Dinner Candles flanking the feast
     const flicker = 0.88 + Math.sin(this.time * 10) * 0.12;
-    [w * 0.19, w * 0.81].forEach((cx) => {
+    [w * 0.19, w * 0.85].forEach((cx) => {
       ctx.fillStyle = '#D49A3A';
       ctx.fillRect(cx - 10, tableY - 4, 20, 6);
       ctx.fillStyle = '#FFF3D4';
@@ -1235,108 +1511,17 @@ export class VignetteRenderer {
       ctx.fill();
     });
 
-    // === FEAST CENTERPIECE 1: Gleaming Copper Handi Bowl of Rich Butter Chicken ===
-    const bcX = w * 0.42;
-    const bcY = tableY + 26;
-    // Copper handi base
-    const copperGrad = ctx.createLinearGradient(bcX - 48, bcY - 12, bcX + 48, bcY + 22);
-    copperGrad.addColorStop(0, '#9E4D2B');
-    copperGrad.addColorStop(0.5, '#DC814C');
-    copperGrad.addColorStop(1, '#8C3F22');
-    ctx.fillStyle = copperGrad;
-    ctx.beginPath();
-    ctx.ellipse(bcX, bcY + 12, 46, 22, 0, 0, Math.PI);
-    ctx.fill();
-    ctx.strokeStyle = '#F6C78E';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.ellipse(bcX, bcY + 2, 47, 13, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    // Rich orange-gold Butter Chicken gravy inside copper bowl
-    ctx.fillStyle = '#DF6528';
-    ctx.beginPath();
-    ctx.ellipse(bcX, bcY + 2, 43, 11, 0, 0, Math.PI * 2);
-    ctx.fill();
-    // Silky cream swirl & fresh green cilantro flecks
-    ctx.strokeStyle = '#FFF5DF';
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.arc(bcX, bcY + 2, 14, 0.2, Math.PI * 1.4);
-    ctx.stroke();
-    ctx.fillStyle = '#3DA35D';
-    [[-14, 1], [12, 3], [2, -2], [-4, 5]].forEach(([dx, dy]) => {
-      ctx.beginPath();
-      ctx.arc(bcX + dx, bcY + dy, 2.5, 0, Math.PI * 2);
-      ctx.fill();
-    });
-    // Rising aromatic Butter Chicken steam wisps
-    for (let s = 0; s < 4; s++) {
-      const sp = (this.time * 0.72 + s * 0.25) % 1;
-      const stx = bcX - 18 + s * 12 + Math.sin(this.time * 2.8 + s) * 7;
-      const sty = bcY - 12 - sp * 46;
-      ctx.fillStyle = `rgba(255, 248, 232, ${(1 - sp) * 0.52})`;
-      ctx.beginPath();
-      ctx.arc(stx, sty, 5 + sp * 6, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    this._drawFeastCenterpiece(ctx, w, h, tableY, scene.mealId || 'tamales', scene.mealCaption || '');
 
-    // === FEAST CENTERPIECE 2: Freshly Baked Special Naan (Garlic & Butter Naan Platter) ===
-    const naanX = w * 0.59;
-    const naanY = tableY + 24;
-    // Wooden serving platter
-    ctx.fillStyle = '#5B2E1E';
-    ctx.beginPath();
-    ctx.ellipse(naanX, naanY + 12, 54, 18, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#D49A5E';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    // Stacked blistered golden Special Garlic-Butter Naan flatbreads!
-    [
-      { dx: -12, dy: 4, rot: -0.22 },
-      { dx: 12, dy: 3, rot: 0.2 },
-      { dx: 0, dy: -2, rot: -0.04 },
-    ].forEach((n) => {
-      ctx.save();
-      ctx.translate(naanX + n.dx, naanY + n.dy);
-      ctx.rotate(n.rot);
-      ctx.fillStyle = '#F2C97D';
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 32, 13, 0, 0, Math.PI * 2);
-      ctx.fill();
-      // Charred tandoor blisters & melted butter sheen
-      ctx.fillStyle = '#9E582B';
-      [[-14, -2], [8, 3], [16, -3], [-2, 4]].forEach(([bx, by]) => {
-        ctx.beginPath();
-        ctx.ellipse(bx, by, 4, 2, 0.2, 0, Math.PI * 2);
-        ctx.fill();
-      });
-      // Fresh garlic & green cilantro garnish
-      ctx.fillStyle = '#3B9E5B';
-      [[-8, 2], [4, -2], [11, 2], [-1, 0]].forEach(([gx, gy]) => {
-        ctx.beginPath();
-        ctx.arc(gx, gy, 1.8, 0, Math.PI * 2);
-        ctx.fill();
-      });
-      ctx.restore();
-    });
-
-    // Subtle crisp dish caption along the table edge
-    ctx.fillStyle = 'rgba(255, 240, 196, 0.9)';
-    ctx.font = '700 11.5px Nunito, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('🍛 Butter Chicken  •  🫓 Special Garlic & Butter Naan', w * 0.5, h - 14);
-
-    // === HEARTS RISING FROM THE TABLE INTO GOLDEN CHRISTMAS FIREFLIES! ===
+    // === HEARTS RISING FROM THE OPEN DELIVERY BAG & TABLE INTO GOLDEN CHRISTMAS FIREFLIES! ===
     const transferred = scene.transferredHearts || 0;
     const total = Math.max(1, scene.totalHearts || 1);
-
-    // Hearts rising gently from the Butter Chicken & Naan feast upward into golden fireflies
-    const streamCount = Math.min(14, Math.max(3, Math.ceil((transferred / total) * 14)));
+    const streamCount = Math.min(16, Math.max(4, Math.ceil((transferred / total) * 16)));
     for (let i = 0; i < streamCount; i++) {
       const p = (this.time * 0.55 + i / streamCount) % 1;
-      const hx = w * 0.34 + ((i * 53) % (w * 0.32)) + Math.sin(this.time * 2.5 + i) * 16;
-      const hy = tableY - p * 175;
+      const startX = i % 2 === 0 ? bagX + Math.sin(i * 2.1) * 14 : w * 0.36 + ((i * 53) % (w * 0.3));
+      const hx = startX + (w * 0.5 - startX) * p * 0.55 + Math.sin(this.time * 2.5 + i) * 16;
+      const hy = tableY - 8 - p * 178;
       if (p < 0.42) {
         ctx.fillStyle = `rgba(255, 107, 122, ${0.92 - p * 0.4})`;
         ctx.font = `bold ${Math.round(14 + p * 8)}px Nunito, sans-serif`;
@@ -1357,7 +1542,7 @@ export class VignetteRenderer {
       }
     }
 
-    // Orbiting cloud of dancing golden Christmas fireflies around Sandeep, Suman & Mr. Homemaker
+    // Orbiting cloud of dancing golden Christmas fireflies around family, guests & Mr. Homemaker
     const fireflyCount = Math.min(54, Math.max(8, transferred + 4));
     for (let f = 0; f < fireflyCount; f++) {
       const angle = this.time * (0.45 + (f % 5) * 0.12) + f * 1.37;
@@ -1381,15 +1566,13 @@ export class VignetteRenderer {
       ctx.fill();
     }
 
-    // Warm festive toast banner shimmering overhead once toasted!
     if (scene.toasted) {
       ctx.fillStyle = 'rgba(255, 240, 186, 0.96)';
       ctx.font = 'italic 700 15px Fraunces, Georgia, serif';
       ctx.textAlign = 'center';
-      ctx.fillText("✨ ¡Feliz Navidad from Home Sweet Home! ✨", w * 0.5, 102);
+      ctx.fillText(`✨ ¡Feliz Navidad — ${homeName}! ✨`, w * 0.5, 102);
     }
 
-    // Hushed silver drizzle at outer edges
     this._drawRainOverlay(ctx, 84, h, 8, 0.12);
     ctx.save();
     ctx.translate(w - 84, 0);
