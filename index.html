@@ -4,6 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Everything is Love: Midnight Rain</title>
+  <meta name="description" content="A cozy, rainy midnight scooter delivery story through festive Aguascalientes. Collect Hearts of kindness and bring them home to share with family and friends." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Everything is Love: Midnight Rain" />
+  <meta property="og:description" content="Ride through rainy Christmas Aguascalientes as Mr. Homemaker, pick up warm tacos, greet the neighborhood, and bring every Heart of love home." />
+  <meta property="og:url" content="https://lifewiththevermas-lang.github.io/everything-is-love-midnight-rain/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Everything is Love: Midnight Rain" />
+  <meta name="twitter:description" content="A cozy midnight rain scooter delivery game inspired by Aguascalientes. Personalize your own home link and share with family &amp; friends." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230c1428'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-size='38' fill='%23ff6b7a'%3E%E2%99%A5%3C/text%3E%3C/svg%3E" />
   <meta name="telemetry-endpoint" content="" />
   <meta name="telemetry-stats-endpoint" content="" />
   <meta name="telemetry-auth-endpoint" content="" />
@@ -60,9 +69,9 @@
             <span class="lang-sep">|</span>
             <span data-lang="es" class="lang-opt">ES</span>
           </button>
-          <button id="btn-yt-music" class="yt-pill-btn" title="Play/Hide Bairan - Banjaare (YouTube Audio)" aria-label="Toggle Bairan YouTube Audio">
+          <button id="btn-yt-music" class="yt-pill-btn" title="Play/Hide Music Queue: La Chona → Christmas → Bairan" aria-label="Toggle 3-Track YouTube Music Queue">
             <span class="yt-dot" id="yt-dot" aria-hidden="true">♪</span>
-            <span id="yt-btn-label">Bairan · YT</span>
+            <span id="yt-btn-label">1/3 • La Chona</span>
           </button>
           <button id="btn-touch-toggle" class="touch-toggle-btn" title="Show or Hide On-Screen Touch Controls" aria-label="Toggle On-Screen Controls">
             <span aria-hidden="true">🎮</span>
@@ -80,20 +89,36 @@
         </div>
       </div>
 
-      <!-- Mini YouTube Audio Player Popover (Bairan - Animated Love Story | Banjaare) -->
-      <div id="yt-player-popover" class="hud-panel yt-popover hidden" aria-label="YouTube Bairan Audio Player">
+      <!-- Mini YouTube 3-Track Playlist Popover (1. La Chona → 2. Christmas → 3. Bairan) -->
+      <div id="yt-player-popover" class="hud-panel yt-popover hidden" aria-label="YouTube 3-Track Music Player">
         <div class="yt-popover-head">
           <div>
-            <div class="yt-track-title">Bairan — Animated Love Story</div>
-            <div class="yt-track-sub" id="yt-track-sub">Banjaare · Tap play if browser pauses autoplay</div>
+            <div class="yt-track-badge" id="yt-track-badge">1/3 • La Chona</div>
+            <div class="yt-track-title" id="yt-track-title">La Chona</div>
+            <div class="yt-track-sub" id="yt-track-sub">Los Tucanes de Tijuana · Tap play if browser pauses autoplay</div>
           </div>
           <div class="yt-head-actions">
-            <button id="btn-yt-min" class="yt-stop-btn" title="Minimize player (keeps playing)">–</button>
-            <a class="yt-ext-link" href="https://www.youtube.com/watch?v=oafxkMv4xnc" target="_blank" rel="noopener noreferrer" title="Open on YouTube">↗</a>
-            <button id="btn-yt-stop" class="yt-stop-btn" title="Stop & Close">✕</button>
+            <button id="btn-yt-min" class="yt-stop-btn" type="button" title="Minimize player (keeps playing)">–</button>
+            <a id="yt-ext-link" class="yt-ext-link" href="https://www.youtube.com/watch?v=1u-79aJ_WlE" target="_blank" rel="noopener noreferrer" title="Open on YouTube">↗</a>
+            <button id="btn-yt-stop" class="yt-stop-btn" type="button" title="Stop & Close">✕</button>
           </div>
         </div>
         <div id="yt-iframe-host" class="yt-iframe-host"></div>
+        <div class="yt-queue-controls">
+          <button id="btn-yt-prev" class="yt-queue-btn" type="button" aria-label="Previous Track">
+            <span aria-hidden="true">⏮</span>
+            <span id="yt-prev-label">Prev</span>
+          </button>
+          <div class="yt-queue-dots" id="yt-queue-dots" aria-hidden="true">
+            <span class="yt-queue-dot active" data-idx="0"></span>
+            <span class="yt-queue-dot" data-idx="1"></span>
+            <span class="yt-queue-dot" data-idx="2"></span>
+          </div>
+          <button id="btn-yt-next" class="yt-queue-btn" type="button" aria-label="Next Track">
+            <span id="yt-next-label">Next</span>
+            <span aria-hidden="true">⏭</span>
+          </button>
+        </div>
       </div>
 
       <!-- Floating Action Prompt & Toast (directly tappable on touch & desktop) -->

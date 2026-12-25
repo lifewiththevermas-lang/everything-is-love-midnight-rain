@@ -140,9 +140,15 @@ export function getMealInfo(mealId, lang = 'en') {
 export function buildShareUrl(config, lang = 'en') {
   const base = `${window.location.origin}${window.location.pathname}`;
   const parts = [];
+  const encodeStrict = (str) =>
+    encodeURIComponent(String(str)).replace(
+      /[!'()*]/g,
+      (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`
+    );
+
   const add = (key, val) => {
     if (val !== undefined && val !== null && String(val).length > 0) {
-      parts.push(`${key}=${encodeURIComponent(String(val))}`);
+      parts.push(`${key}=${encodeStrict(val)}`);
     }
   };
 

@@ -288,11 +288,78 @@ body {
   font-weight: 800;
   font-size: 0.84rem;
   color: var(--cream);
+  line-height: 1.25;
+}
+
+.yt-track-badge {
+  display: inline-block;
+  margin-bottom: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 190, 85, 0.16);
+  border: 1px solid rgba(255, 190, 85, 0.42);
+  color: var(--amber-soft);
+  font-size: 0.67rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
 }
 
 .yt-track-sub {
   font-size: 0.72rem;
   color: var(--amber-soft);
+  line-height: 1.3;
+}
+
+.yt-queue-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.yt-queue-btn {
+  flex: 1;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 198, 109, 0.34);
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--cream);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.yt-queue-btn:hover {
+  border-color: var(--amber);
+  background: rgba(255, 190, 85, 0.2);
+}
+
+.yt-queue-dots {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 4px;
+}
+
+.yt-queue-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+
+.yt-queue-dot.active {
+  background: var(--amber);
+  transform: scale(1.3);
 }
 
 .yt-head-actions {
@@ -2101,6 +2168,50 @@ body.touch-controls-on .controls-panel {
 }
 
 /* ================= RESPONSIVE / MOBILE FIT ================= */
+@media (max-width: 1220px) {
+  .hud-top {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .hearts-panel {
+    order: 1;
+    min-width: 168px;
+    padding: 8px 13px;
+  }
+
+  .hud-actions {
+    order: 2;
+    margin-left: auto;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .end-trip-btn,
+  .lang-pill-btn,
+  .yt-pill-btn,
+  .touch-toggle-btn,
+  .map-hud-btn,
+  .icon-btn {
+    height: 38px;
+    padding: 0 10px;
+    font-size: 0.78rem;
+  }
+
+  .signpost-panel {
+    order: 3;
+    flex: 1 1 100%;
+    max-width: 540px;
+    margin: 0 auto;
+    padding: 8px 14px;
+  }
+
+  .yt-popover {
+    top: 112px;
+  }
+}
+
 @media (max-width: 1120px) {
   .controls-panel {
     display: none;

@@ -30,7 +30,29 @@ import { HudManager } from './ui/hud.js';
 import { downloadPostcardPng } from './ui/postcardExporter.js';
 import { VignetteController } from './ui/vignetteController.js';
 
-const BAIRAN_YOUTUBE_ID = 'oafxkMv4xnc';
+const YT_PLAYLIST = [
+  {
+    id: '1u-79aJ_WlE',
+    shortEn: 'La Chona',
+    shortEs: 'La Chona',
+    title: 'La Chona',
+    artist: 'Los Tucanes de Tijuana',
+  },
+  {
+    id: 'N8j07keR6aA',
+    shortEn: 'Christmas',
+    shortEs: 'Navidad',
+    title: 'Feliz Navidad',
+    artist: 'José Feliciano',
+  },
+  {
+    id: 'oafxkMv4xnc',
+    shortEn: 'Bairan',
+    shortEs: 'Bairan',
+    title: 'Bairan — Animated Love Story',
+    artist: 'Banjaare',
+  },
+];
 
 class MidnightRainGame {
   constructor() {
@@ -126,9 +148,23 @@ class MidnightRainGame {
     this.ytBtnLabel = document.getElementById('yt-btn-label');
     this.ytPopover = document.getElementById('yt-player-popover');
     this.ytIframeHost = document.getElementById('yt-iframe-host');
+    this.ytTrackBadge = document.getElementById('yt-track-badge');
+    this.ytTrackTitle = document.getElementById('yt-track-title');
+    this.ytTrackSub = document.getElementById('yt-track-sub');
+    this.ytExtLink = document.getElementById('yt-ext-link');
+    this.ytQueueDots = document.getElementById('yt-queue-dots');
+    this.btnYtPrev = document.getElementById('btn-yt-prev');
+    this.btnYtNext = document.getElementById('btn-yt-next');
     this.btnYtMin = document.getElementById('btn-yt-min');
     this.btnYtStop = document.getElementById('btn-yt-stop');
     this.ytIframe = null;
+    this.ytPlayer = null;
+    this.ytApiPromise = null;
+    this.ytTrackIndex = 0; // Strictly ordered: 0 = La Chona, 1 = Christmas, 2 = Bairan
+    this.ytErrorSkipCount = 0;
+    this.ytStatusHint = '';
+    this.ytUserPaused = false;
+    this.ytSessionToken = 0;
     this.ytOpen = false;
     this.ytLoaded = false;
 
@@ -405,8 +441,9 @@ class MidnightRainGame {
     setText('hearts-label', s.heartsLabel);
     setText('end-trip-label', s.endTripBtn);
     if (this.btnEndTrip) this.btnEndTrip.title = s.endTripTitle(home);
-    if (this.ytBtnLabel) this.ytBtnLabel.textContent = this.ytLoaded ? s.ytBtnPlaying : s.ytBtnIdle;
-    setText('yt-track-sub', s.ytSub);
+    setText('yt-prev-label', s.ytPrev);
+    setText('yt-next-label', s.ytNext);
+    this._syncYoutubeTrackUI();
     if (this.touchToggleLabel) {
       this.touchToggleLabel.textContent = this.touchControlsEnabled ? s.controlsOn : s.controlsOff;
     }
@@ -925,15 +962,70 @@ class MidnightRainGame {
       this.customSongStatus.classList.add('hidden');
     });
 
-    // Mini YouTube Audio Widget Toggle (Bairan - Animated Love Story | Banjaare)
+    // Mini YouTube 3-Track Playlist Controls (1. La Chona -> 2. Christmas -> 3. Bairan)
     this.btnYtMusic.addEventListener('click', () => this.toggleYoutubeWidget());
+    if (this.btnYtPrev) {
+      this.btnYtPrev.addEventListener('click', () => this.stepYoutubeTrack(-1));
+    }
+    if (this.btnYtNext) {
+      this.btnYtNext.addEventListener('click', () => this.stepYoutubeTrack(1));
+    }
     if (this.btnYtMin) {
       this.btnYtMin.addEventListener('click', () => this.minimizeYoutubeWidget());
     }
     this.btnYtStop.addEventListener('click', () => this.stopYoutubeWidget());
   }
 
+  _getCurrentYoutubeTrack() {
+    return YT_PLAYLIST[this.ytTrackIndex] || YT_PLAYLIST[0];
+  }
+
+  _formatYoutubeBadge(idx = this.ytTrackIndex) {
+    const track = YT_PLAYLIST[idx] || YT_PLAYLIST[0];
+    const shortName = this.lang === 'es' ? track.shortEs : track.shortEn;
+    return `${idx + 1}/${YT_PLAYLIST.length} • ${shortName}`;
+  }
+
+  _syncYoutubeTrackUI() {
+    const track = this._getCurrentYoutubeTrack();
+    const badge = this._formatYoutubeBadge(this.ytTrackIndex);
+    if (this.ytBtnLabel) {
+      this.ytBtnLabel.textContent = badge;
+    }
+    if (this.ytTrackBadge) {
+      this.ytTrackBadge.textContent = badge;
+    }
+    if (this.ytTrackTitle) {
+      this.ytTrackTitle.textContent = track.title;
+    }
+    if (this.ytTrackSub) {
+      this.ytTrackSub.textContent = this.ytStatusHint || `${track.artist} · ${this.s.ytSub}`;
+    }
+    if (this.ytExtLink) {
+      this.ytExtLink.href = `https://www.youtube.com/watch?v=${track.id}`;
+    }
+    if (this.ytQueueDots) {
+      this.ytQueueDots.querySelectorAll('.yt-queue-dot').forEach((dot) => {
+        dot.classList.toggle('active', Number(dot.dataset.idx) === this.ytTrackIndex);
+      });
+    }
+  }
+
   _syncYoutubeMute(muted) {
+    if (this.ytPlayer) {
+      try {
+        if (muted && typeof this.ytPlayer.mute === 'function') {
+          this.ytPlayer.mute();
+          return;
+        }
+        if (!muted && typeof this.ytPlayer.unMute === 'function') {
+          this.ytPlayer.unMute();
+          return;
+        }
+      } catch {
+        // Fall through to postMessage fallback
+      }
+    }
     if (!this.ytIframe || !this.ytIframe.contentWindow) return;
     try {
       const func = muted ? 'mute' : 'unMute';
@@ -943,6 +1035,206 @@ class MidnightRainGame {
       );
     } catch {
       // Ignore cross-origin frame postMessage issues
+    }
+  }
+
+  _ensureYoutubeApi() {
+    if (window.YT && typeof window.YT.Player === 'function') {
+      return Promise.resolve(window.YT);
+    }
+    if (this.ytApiPromise) {
+      return this.ytApiPromise;
+    }
+    this.ytApiPromise = new Promise((resolve) => {
+      let settled = false;
+      const finish = (ytObj) => {
+        if (settled) return;
+        settled = true;
+        resolve(ytObj);
+      };
+
+      const prevReady = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => {
+        if (typeof prevReady === 'function') {
+          try {
+            prevReady();
+          } catch {
+            // Ignore prior callback errors
+          }
+        }
+        finish(window.YT && typeof window.YT.Player === 'function' ? window.YT : null);
+      };
+
+      const existing = document.querySelector('script[data-yt-iframe-api="1"]');
+      if (!existing) {
+        const script = document.createElement('script');
+        script.src = 'https://www.youtube.com/iframe_api';
+        script.async = true;
+        script.dataset.ytIframeApi = '1';
+        script.onerror = () => finish(null);
+        document.head.appendChild(script);
+      }
+
+      setTimeout(() => {
+        finish(window.YT && typeof window.YT.Player === 'function' ? window.YT : null);
+      }, 4500);
+    });
+    return this.ytApiPromise;
+  }
+
+  _destroyYoutubePlayerInstance() {
+    if (this.ytPlayer) {
+      try {
+        if (typeof this.ytPlayer.destroy === 'function') {
+          this.ytPlayer.destroy();
+        }
+      } catch {
+        // Ignore teardown issues
+      }
+      this.ytPlayer = null;
+    }
+    this.ytIframe = null;
+    if (this.ytIframeHost) {
+      this.ytIframeHost.innerHTML = '';
+    }
+  }
+
+  _mountFallbackYoutubeIframe(track) {
+    this._destroyYoutubePlayerInstance();
+    const iframe = document.createElement('iframe');
+    const muteFlag = this.audio.muted ? 1 : 0;
+    iframe.src = `https://www.youtube.com/embed/${track.id}?autoplay=1&playsinline=1&mute=${muteFlag}&rel=0&modestbranding=1&enablejsapi=1`;
+    iframe.title = `${track.title} — ${track.artist}`;
+    iframe.allow = 'autoplay; encrypted-media; picture-in-picture';
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+    this.ytIframeHost.appendChild(iframe);
+    this.ytIframe = iframe;
+  }
+
+  async _startYoutubePlayback(resetToFirst = false) {
+    if (resetToFirst) {
+      this.ytTrackIndex = 0;
+    }
+    this.ytErrorSkipCount = 0;
+    this.ytStatusHint = '';
+    this.ytUserPaused = false;
+    this.ytSessionToken += 1;
+    const token = this.ytSessionToken;
+
+    const track = this._getCurrentYoutubeTrack();
+    this._syncYoutubeTrackUI();
+
+    const YT = await this._ensureYoutubeApi();
+    if (token !== this.ytSessionToken || !this.ytLoaded) return;
+
+    if (!YT || typeof YT.Player !== 'function') {
+      this._mountFallbackYoutubeIframe(track);
+      return;
+    }
+
+    this._destroyYoutubePlayerInstance();
+    const mountEl = document.createElement('div');
+    mountEl.id = `yt-player-mount-${token}`;
+    this.ytIframeHost.appendChild(mountEl);
+
+    try {
+      this.ytPlayer = new YT.Player(mountEl.id, {
+        width: '100%',
+        height: '152',
+        videoId: track.id,
+        playerVars: {
+          autoplay: 1,
+          playsinline: 1,
+          rel: 0,
+          modestbranding: 1,
+          enablejsapi: 1,
+          mute: this.audio.muted ? 1 : 0,
+        },
+        events: {
+          onReady: (ev) => {
+            if (token !== this.ytSessionToken || !this.ytLoaded) return;
+            try {
+              this.ytIframe = typeof ev.target.getIframe === 'function' ? ev.target.getIframe() : null;
+              if (this.audio.muted) {
+                ev.target.mute();
+              } else {
+                ev.target.unMute();
+              }
+              if (!this.ytUserPaused && typeof ev.target.playVideo === 'function') {
+                ev.target.playVideo();
+              }
+            } catch {
+              // Respect browser autoplay policies gracefully
+            }
+          },
+          onStateChange: (ev) => {
+            if (token !== this.ytSessionToken || !this.ytLoaded) return;
+            // 1 = PLAYING, 2 = PAUSED, 0 = ENDED
+            if (ev.data === 1) {
+              this.ytErrorSkipCount = 0;
+              this.ytStatusHint = '';
+              this.ytUserPaused = false;
+              this._syncYoutubeTrackUI();
+            } else if (ev.data === 2) {
+              this.ytUserPaused = true;
+            } else if (ev.data === 0) {
+              this.ytUserPaused = false;
+              this._advanceYoutubeTrack(1, false);
+            }
+          },
+          onError: () => {
+            if (token !== this.ytSessionToken || !this.ytLoaded) return;
+            this.ytErrorSkipCount += 1;
+            if (this.ytErrorSkipCount < YT_PLAYLIST.length) {
+              this.ytStatusHint = this.s.ytSkippedHint;
+              this._advanceYoutubeTrack(1, true);
+            } else {
+              // Full 3-track cycle failed — stop auto-skipping to prevent infinite loops
+              this.ytStatusHint = this.s.ytAllFailedHint;
+              this._syncYoutubeTrackUI();
+            }
+          },
+        },
+      });
+    } catch {
+      this._mountFallbackYoutubeIframe(track);
+    }
+  }
+
+  _advanceYoutubeTrack(delta, fromError = false) {
+    this.ytTrackIndex = (this.ytTrackIndex + delta + YT_PLAYLIST.length) % YT_PLAYLIST.length;
+    if (!fromError) {
+      this.ytErrorSkipCount = 0;
+      this.ytStatusHint = '';
+    }
+    this.ytUserPaused = false;
+    const track = this._getCurrentYoutubeTrack();
+    this._syncYoutubeTrackUI();
+
+    if (!this.ytLoaded) return;
+
+    if (this.ytPlayer && typeof this.ytPlayer.loadVideoById === 'function') {
+      try {
+        this.ytPlayer.loadVideoById(track.id);
+        this._syncYoutubeMute(this.audio.muted);
+        return;
+      } catch {
+        // Fall through to clean remount
+      }
+    }
+    this._mountFallbackYoutubeIframe(track);
+  }
+
+  stepYoutubeTrack(delta) {
+    this.audio.unlock();
+    if (!this.ytLoaded) {
+      this.ytTrackIndex = (this.ytTrackIndex + delta + YT_PLAYLIST.length) % YT_PLAYLIST.length;
+      this._syncYoutubeTrackUI();
+      return;
+    }
+    this._advanceYoutubeTrack(delta, false);
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
     }
   }
 
@@ -1004,24 +1296,17 @@ class MidnightRainGame {
         this.audio.setMuted(false);
         this.hud.setAudioMuted(false);
       }
-      const iframe = document.createElement('iframe');
-      iframe.src = `https://www.youtube.com/embed/${BAIRAN_YOUTUBE_ID}?autoplay=1&playsinline=1&mute=0&loop=1&playlist=${BAIRAN_YOUTUBE_ID}&rel=0&modestbranding=1&enablejsapi=1`;
-      iframe.title = 'Bairan - Animated Love Story | Banjaare';
-      iframe.allow = 'autoplay; encrypted-media; picture-in-picture';
-      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
-      this.ytIframeHost.innerHTML = '';
-      this.ytIframeHost.appendChild(iframe);
-      this.ytIframe = iframe;
       this.ytLoaded = true;
       this.ytOpen = true;
       this.ytPopover.classList.remove('hidden');
       this.btnYtMusic.classList.add('playing');
       this.btnYtMusic.setAttribute('aria-pressed', 'true');
-      this.ytBtnLabel.textContent = this.s.ytBtnPlaying;
       this.audio.setYoutubeActive(true);
+      this._startYoutubePlayback(true);
     } else if (!this.ytOpen) {
       this.ytOpen = true;
       this.ytPopover.classList.remove('hidden');
+      this._syncYoutubeTrackUI();
     } else {
       this.stopYoutubeWidget();
       return;
@@ -1041,14 +1326,17 @@ class MidnightRainGame {
   }
 
   stopYoutubeWidget() {
+    this.ytSessionToken += 1;
     this.ytLoaded = false;
     this.ytOpen = false;
-    this.ytIframe = null;
-    this.ytIframeHost.innerHTML = '';
+    this.ytUserPaused = false;
+    this.ytErrorSkipCount = 0;
+    this.ytStatusHint = '';
+    this._destroyYoutubePlayerInstance();
     this.ytPopover.classList.add('hidden');
     this.btnYtMusic.classList.remove('playing');
     this.btnYtMusic.setAttribute('aria-pressed', 'false');
-    this.ytBtnLabel.textContent = this.s.ytBtnIdle;
+    this._syncYoutubeTrackUI();
     this.audio.setYoutubeActive(false);
     if (document.activeElement instanceof HTMLElement) {
       document.activeElement.blur();
