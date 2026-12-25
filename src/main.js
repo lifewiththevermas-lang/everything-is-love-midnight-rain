@@ -373,10 +373,13 @@ class MidnightRainGame {
       // Keep ISO timestamp fallback
     }
     setText('adm-last-updated', `Last Updated: ${formattedTime}`);
-    setText(
-      'adm-source-badge',
-      sum.source === 'server' ? 'Server Aggregate' : 'Local Dev Ring Buffer'
-    );
+    const sourceLabel =
+      sum.source === 'server'
+        ? 'Server Aggregate'
+        : sum.source === 'live-counter'
+          ? 'Live Play Counter'
+          : 'Local Dev Fallback';
+    setText('adm-source-badge', sourceLabel);
 
     if (this.adminAuthGate) this.adminAuthGate.classList.add('hidden');
     if (this.adminMetricsBody) this.adminMetricsBody.classList.remove('hidden');
