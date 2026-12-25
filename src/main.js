@@ -32,14 +32,14 @@ import { VignetteController } from './ui/vignetteController.js';
 
 const YT_PLAYLIST = [
   {
-    id: '1u-79aJ_WlE',
+    id: '4gA5iaZ11lU',
     shortEn: 'La Chona',
     shortEs: 'La Chona',
     title: 'La Chona',
     artist: 'Los Tucanes de Tijuana',
   },
   {
-    id: 'N8j07keR6aA',
+    id: 'N8NcQzMQN_U',
     shortEn: 'Christmas',
     shortEs: 'Navidad',
     title: 'Feliz Navidad',
@@ -159,6 +159,7 @@ class MidnightRainGame {
     this.btnYtStop = document.getElementById('btn-yt-stop');
     this.ytIframe = null;
     this.ytPlayer = null;
+    this.ytPlayerReady = false;
     this.ytApiPromise = null;
     this.ytTrackIndex = 0; // Strictly ordered: 0 = La Chona, 1 = Christmas, 2 = Bairan
     this.ytErrorSkipCount = 0;
@@ -966,17 +967,39 @@ class MidnightRainGame {
     });
 
     // Mini YouTube 3-Track Playlist Controls (1. La Chona -> 2. Christmas -> 3. Bairan)
-    this.btnYtMusic.addEventListener('click', () => this.toggleYoutubeWidget());
+    this.btnYtMusic.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.toggleYoutubeWidget();
+    });
+    if (this.ytPopover) {
+      this.ytPopover.addEventListener('click', (e) => e.stopPropagation());
+    }
     if (this.btnYtPrev) {
-      this.btnYtPrev.addEventListener('click', () => this.stepYoutubeTrack(-1));
+      this.btnYtPrev.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        this.stepYoutubeTrack(-1);
+      });
     }
     if (this.btnYtNext) {
-      this.btnYtNext.addEventListener('click', () => this.stepYoutubeTrack(1));
+      this.btnYtNext.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        this.stepYoutubeTrack(1);
+      });
     }
     if (this.btnYtMin) {
-      this.btnYtMin.addEventListener('click', () => this.minimizeYoutubeWidget());
+      this.btnYtMin.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        this.minimizeYoutubeWidget();
+      });
     }
-    this.btnYtStop.addEventListener('click', () => this.stopYoutubeWidget());
+    this.btnYtStop.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      this.stopYoutubeWidget();
+    });
   }
 
   _getCurrentYoutubeTrack() {
@@ -1086,6 +1109,7 @@ class MidnightRainGame {
   }
 
   _destroyYoutubePlayerInstance() {
+    this.ytPlayerReady = false;
     if (this.ytPlayer) {
       try {
         if (typeof this.ytPlayer.destroy === 'function') {
@@ -1106,7 +1130,11 @@ class MidnightRainGame {
     this._destroyYoutubePlayerInstance();
     const iframe = document.createElement('iframe');
     const muteFlag = this.audio.muted ? 1 : 0;
-    iframe.src = `https://www.youtube.com/embed/${track.id}?autoplay=1&playsinline=1&mute=${muteFlag}&rel=0&modestbranding=1&enablejsapi=1`;
+    const originParam =
+      window.location && /^https?:/.test(window.location.origin)
+        ? `&origin=${encodeURIComponent(window.location.origin)}`
+        : '';
+    iframe.src = `https://www.youtube.com/embed/${track.id}?autoplay=1&playsinline=1&mute=${muteFlag}&rel=0&modestbranding=1&enablejsapi=1${originParam}`;
     iframe.title = `${track.title} — ${track.artist}`;
     iframe.allow = 'autoplay; encrypted-media; picture-in-picture';
     iframe.referrerPolicy = 'strict-origin-when-cross-origin';
@@ -1140,22 +1168,28 @@ class MidnightRainGame {
     mountEl.id = `yt-player-mount-${token}`;
     this.ytIframeHost.appendChild(mountEl);
 
+    const playerVars = {
+      autoplay: 1,
+      playsinline: 1,
+      rel: 0,
+      modestbranding: 1,
+      enablejsapi: 1,
+      mute: this.audio.muted ? 1 : 0,
+    };
+    if (window.location && /^https?:/.test(window.location.origin)) {
+      playerVars.origin = window.location.origin;
+    }
+
     try {
       this.ytPlayer = new YT.Player(mountEl.id, {
         width: '100%',
         height: '152',
         videoId: track.id,
-        playerVars: {
-          autoplay: 1,
-          playsinline: 1,
-          rel: 0,
-          modestbranding: 1,
-          enablejsapi: 1,
-          mute: this.audio.muted ? 1 : 0,
-        },
+        playerVars,
         events: {
           onReady: (ev) => {
             if (token !== this.ytSessionToken || !this.ytLoaded) return;
+            this.ytPlayerReady = true;
             try {
               this.ytIframe = typeof ev.target.getIframe === 'function' ? ev.target.getIframe() : null;
               if (this.audio.muted) {
@@ -1216,7 +1250,7 @@ class MidnightRainGame {
 
     if (!this.ytLoaded) return;
 
-    if (this.ytPlayer && typeof this.ytPlayer.loadVideoById === 'function') {
+    if (this.ytPlayerReady && this.ytPlayer && typeof this.ytPlayer.loadVideoById === 'function') {
       try {
         this.ytPlayer.loadVideoById(track.id);
         this._syncYoutubeMute(this.audio.muted);
@@ -1225,7 +1259,7 @@ class MidnightRainGame {
         // Fall through to clean remount
       }
     }
-    this._mountFallbackYoutubeIframe(track);
+    this._startYoutubePlayback(false);
   }
 
   stepYoutubeTrack(delta) {
